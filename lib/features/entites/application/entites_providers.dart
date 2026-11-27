@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:projet_univers/core/domain/relations_natives.dart';
 import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
 import 'package:projet_univers/core/preferences/shared_preferences_provider.dart';
 import 'package:projet_univers/core/result/failure.dart';
@@ -9,10 +10,15 @@ import 'package:projet_univers/features/coffres/application/coffres_providers.da
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
+import 'package:projet_univers/features/entites/application/manuscrit_service.dart';
+import 'package:projet_univers/features/entites/application/renommage_service.dart';
 import 'package:projet_univers/features/entites/data/entite_repository.dart';
 import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
+import 'package:projet_univers/features/entites/data/requetes_liens.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
+import 'package:projet_univers/features/entites/domain/relation.dart';
 import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
+import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'entites_providers.g.dart';
@@ -57,6 +63,24 @@ Future<BilanSynchronisation?> synchronisationFiches(Ref ref) async {
   final EntiteService? service = ref.read(entiteServiceProvider);
   if (service == null) return null;
   final Result<BilanSynchronisation> r = await service.synchroniser();
+  try {
+    await service.indexeur.synchroniserTypesRelation(
+      ref.read(catalogueRelationsProvider),
+      libelle: (TypeRelation t) =>
+          t.libelle ??
+          relationsNatives
+              .firstWhere(((String, String, String) n) => n.$1 == t.code)
+              .$2,
+    );
+  } on Object catch (erreur, pile) {
+    JournalErreurs.consigner(
+      EchecIndex(
+        message: 'Catalogue des relations non copié dans l’index.',
+        cause: erreur,
+        pileAppels: pile,
+      ),
+    );
+  }
   if (r case Echec<BilanSynchronisation>(:final Failure failure)) {
     JournalErreurs.consigner(failure);
   }
@@ -116,4 +140,54 @@ class QuestionsMasquees extends _$QuestionsMasquees {
       );
     }
   }
+}
+
+/// Types de relation du coffre ouvert (natifs + personnalisés).
+@riverpod
+CatalogueRelations catalogueRelations(Ref ref) {
+  final List<Object?>? brut = ref.watch(
+    coffreOuvertControleurProvider.select(
+      (CoffreOuvert? o) => o?.coffre.config.typesRelation,
+    ),
+  );
+  return CatalogueRelations.depuisConfig(brut ?? const <Object?>[]);
+}
+
+@riverpod
+RequetesLiens? requetesLiens(Ref ref) {
+  final IndexCoffre? index = ref.watch(
+    coffreOuvertControleurProvider.select((CoffreOuvert? o) => o?.index),
+  );
+  return index == null ? null : RequetesLiens(index);
+}
+
+/// Titres et alias de toutes les fiches, en direct.
+@riverpod
+Stream<List<NomFiche>> nomsFiches(Ref ref) =>
+    ref.watch(requetesLiensProvider)?.noms() ??
+    Stream<List<NomFiche>>.value(const <NomFiche>[]);
+
+/// Fiches qui citent la fiche [id].
+@riverpod
+Stream<List<Retrolien>> retroliens(Ref ref, String id) =>
+    ref.watch(requetesLiensProvider)?.retroliens(id) ??
+    Stream<List<Retrolien>>.value(const <Retrolien>[]);
+
+/// Relations d'autres fiches vers la fiche [id].
+@riverpod
+Stream<List<RelationEntrante>> relationsEntrantes(Ref ref, String id) =>
+    ref.watch(requetesLiensProvider)?.relationsEntrantes(id) ??
+    Stream<List<RelationEntrante>>.value(const <RelationEntrante>[]);
+
+@riverpod
+RenommageService? renommageService(Ref ref) {
+  final EntiteService? service = ref.watch(entiteServiceProvider);
+  if (service == null) return null;
+  return RenommageService(depot: service.depot, indexeur: service.indexeur);
+}
+
+@riverpod
+ManuscritService? manuscritService(Ref ref) {
+  final EntiteService? service = ref.watch(entiteServiceProvider);
+  return service == null ? null : ManuscritService(service);
 }

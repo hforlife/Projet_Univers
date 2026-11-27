@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
@@ -13,22 +15,28 @@ import 'package:projet_univers/features/coffres/domain/structure_coffre.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/entites/application/renommage_service.dart';
 import 'package:projet_univers/features/entites/domain/definition_champ.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
+import 'package:projet_univers/features/entites/domain/relation.dart';
+import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
+import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
+import 'package:projet_univers/features/entites/presentation/editeur/editeur_markdown.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/champ_formulaire.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/images_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/panneau_questions.dart';
+import 'package:projet_univers/features/entites/presentation/widgets/panneaux_liens.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesFicheEcran {
   static const Key titre = Key('fiche.titre');
   static const Key alias = Key('fiche.alias');
   static const Key tags = Key('fiche.tags');
-  static const Key corps = Key('fiche.corps');
+  static const Key concentration = Key('fiche.concentration');
   static const Key enregistrer = Key('fiche.enregistrer');
   static Key champ(String cle) => Key('fiche.champ.$cle');
 }
@@ -45,15 +53,28 @@ class FicheScreen extends ConsumerStatefulWidget {
 }
 
 class _FicheScreenState extends ConsumerState<FicheScreen> {
+  /// Délai de la sauvegarde automatique après la dernière frappe.
+  static const Duration delaiSauvegarde = Duration(seconds: 2);
+
+  /// Largeur à partir de laquelle formulaire et éditeur sont côte à côte.
+  static const double largeurDeuxColonnes = 1100;
+
   Entite? _fiche;
   Failure? _erreur;
   bool _enregistrement = false;
+  bool _concentration = false;
 
-  /// L'utilisateur a choisi de quitter sans enregistrer.
+  /// L'utilisateur a choisi de quitter sans enregistrer (après un échec).
   bool _abandon = false;
 
   /// Change à chaque rechargement : recrée les champs de saisie.
   int _generation = 0;
+
+  Timer? _minuteur;
+
+  /// L'éditeur est déplacé (pas recréé) quand on change de disposition
+  /// ou de mode concentration ; nouvelle clé à chaque rechargement.
+  GlobalKey _cleEditeur = GlobalKey(debugLabel: 'editeur');
 
   EntiteService? get _service => ref.read(entiteServiceProvider);
 
@@ -61,6 +82,12 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
   void initState() {
     super.initState();
     unawaited(_charger());
+  }
+
+  @override
+  void dispose() {
+    _minuteur?.cancel();
+    super.dispose();
   }
 
   Future<void> _charger() async {
@@ -72,18 +99,32 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       _fiche = r.valeurOuNull;
       _erreur = r.failureOuNull;
       _generation++;
+      _cleEditeur = GlobalKey(debugLabel: 'editeur-$_generation');
     });
   }
 
   void _modifier(Entite Function(Entite f) modification) {
     final Entite? f = _fiche;
-    if (f != null) setState(() => _fiche = modification(f));
+    if (f == null) return;
+    setState(() => _fiche = modification(f));
+    // Sauvegarde automatique 2 s après la dernière modification.
+    _minuteur?.cancel();
+    _minuteur = Timer(delaiSauvegarde, () => unawaited(_enregistrer()));
   }
 
-  Future<bool> _enregistrer() async {
+  /// Enregistre la fiche si elle est modifiée. [confirmer] affiche un
+  /// message de réussite (enregistrement manuel).
+  Future<bool> _enregistrer({bool confirmer = false}) async {
+    _minuteur?.cancel();
     final Entite? f = _fiche;
     final EntiteService? service = _service;
     if (f == null || service == null) return false;
+    if (!f.estModifiee) return true;
+    if (_enregistrement) {
+      // Un enregistrement est en cours : on réessaiera juste après.
+      _minuteur = Timer(delaiSauvegarde, () => unawaited(_enregistrer()));
+      return false;
+    }
     final AppLocalizations l10n = AppLocalizations.of(context);
     if (f.titre.trim().isEmpty) {
       ScaffoldMessenger.of(context)
@@ -96,9 +137,21 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     setState(() => _enregistrement = false);
     switch (r) {
       case Succes<Entite>(:final Entite valeur):
-        setState(() => _fiche = valeur);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.ficheEnregistree)));
+        setState(() {
+          final Entite? courante = _fiche;
+          // Frappes pendant l'enregistrement : on les garde, en prenant
+          // le fichier écrit comme nouvelle référence.
+          _fiche = identical(courante, f) || courante == null
+              ? valeur
+              : courante.avecSource(valeur.source);
+        });
+        if (_fiche?.estModifiee ?? false) {
+          _minuteur = Timer(delaiSauvegarde, () => unawaited(_enregistrer()));
+        }
+        if (confirmer) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.ficheEnregistree)));
+        }
         return true;
       case Echec<Entite>(:final Failure failure):
         afficherEchec(context, failure);
@@ -106,7 +159,12 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     }
   }
 
-  Future<void> _quitterSiConfirme() async {
+  Future<void> _quitter() async {
+    if (await _enregistrer()) {
+      if (mounted) context.pop();
+      return;
+    }
+    if (!mounted) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool quitter = await DialoguesFiche.confirmer(
       context,
@@ -132,6 +190,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       action: l10n.ficheSupprimer,
     );
     if (!ok || !mounted) return;
+    _minuteur?.cancel();
     final Result<void> r = await service.supprimer(f);
     if (!mounted) return;
     switch (r) {
@@ -143,7 +202,52 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     }
   }
 
+  Future<void> _renommer() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (!await _enregistrer() || !mounted) return;
+    final Entite? f = _fiche;
+    final RenommageService? service = ref.read(renommageServiceProvider);
+    if (f == null || service == null) return;
+    final String? titre = await DialoguesFiche.demanderTexte(
+      context,
+      titre: l10n.ficheRenommerTitre,
+      libelle: l10n.ficheTitre,
+      messageVide: l10n.ficheTitreVide,
+      valeurInitiale: f.titre,
+      action: l10n.ficheRenommerAction,
+      aide: l10n.ficheRenommerAide,
+    );
+    if (titre == null || titre == f.titre || !mounted) return;
+    final Result<ResultatRenommage> r = await service.renommer(f, titre);
+    if (!mounted) return;
+    switch (r) {
+      case Succes<ResultatRenommage>(:final ResultatRenommage valeur):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.ficheRenommee(valeur.liensReecrits, valeur.fichiersModifies),
+            ),
+          ),
+        );
+        context.pushReplacement(
+          Uri(
+            path: RouteApp.fiche.chemin,
+            queryParameters: <String, String>{
+              RouteApp.parametreChemin: valeur.fiche.chemin!,
+            },
+          ).toString(),
+        );
+      case Echec<ResultatRenommage>(failure: EchecValidation(champ: 'titre')):
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.ficheRenommerTitreExiste)));
+      case Echec<ResultatRenommage>(:final Failure failure):
+        afficherEchec(context, failure);
+    }
+  }
+
   Future<void> _deplacer(RegistreTypes registre) async {
+    if (!await _enregistrer() || !mounted) return;
     final Entite? f = _fiche;
     final EntiteService? service = _service;
     if (f == null || service == null) return;
@@ -162,15 +266,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     if (!mounted) return;
     switch (r) {
       case Succes<Entite>(:final Entite valeur):
-        // Les modifications en cours sont reportées sur la fiche déplacée.
-        setState(
-          () => _fiche = Entite(
-            donnees: f.donnees,
-            corps: f.corps,
-            chemin: valeur.chemin,
-            source: valeur.source,
-          ),
-        );
+        setState(() => _fiche = valeur);
       case Echec<Entite>(:final Failure failure):
         afficherEchec(context, failure);
     }
@@ -214,10 +310,33 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     }
   }
 
+  Future<void> _ouvrirLien(String nom) async {
+    // Le lien quitte la fiche : on enregistre d'abord.
+    await _enregistrer();
+    if (mounted) await ActionsFiches.ouvrirParNom(context, ref, nom);
+  }
+
+  Widget _etatSauvegarde(AppLocalizations l10n, Entite fiche) {
+    final (IconData icone, String texte) = _enregistrement
+        ? (Icons.sync, l10n.editeurSauvegardeEnCours)
+        : fiche.estModifiee
+        ? (Icons.edit_note, l10n.editeurModifie)
+        : (Icons.cloud_done_outlined, l10n.editeurSauvegardeAuto);
+    return Tooltip(
+      message: texte,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Espacements.s),
+        child: Icon(icone, key: const Key('fiche.etat')),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final RegistreTypes registre = ref.watch(registreTypesProvider);
+    final List<NomFiche> noms =
+        ref.watch(nomsFichesProvider).value ?? const <NomFiche>[];
     final Entite? fiche = _fiche;
     final Failure? erreur = _erreur;
 
@@ -240,54 +359,203 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       cheminRelatif: fiche.chemin,
     );
     final bool modifiee = fiche.estModifiee;
+    bool existe(String nom) => ActionsFiches.cheminPourNom(noms, nom) != null;
+
+    Widget editeur(DispositionEditeur disposition) => EditeurMarkdown(
+      key: _cleEditeur,
+      texteInitial: fiche.corps,
+      noms: noms,
+      existe: existe,
+      surLien: (String nom) => unawaited(_ouvrirLien(nom)),
+      disposition: disposition,
+      surChangement: (String v) => _modifier((Entite f) => f.avecCorps(v)),
+    );
+
+    Widget formulaire({required bool avecLiens}) => _Formulaire(
+      key: ValueKey<int>(_generation),
+      fiche: fiche,
+      type: type,
+      avecLiens: avecLiens,
+      surModification: _modifier,
+      surImporterImage: _importerImage,
+      surAjouterChamp: () => _ajouterChamp(type),
+      cheminAbsolu: (String relatif) =>
+          _service?.depot.absolu(relatif) ?? relatif,
+    );
+
+    final List<Widget> actions = <Widget>[
+      _etatSauvegarde(l10n, fiche),
+      IconButton(
+        key: ClesFicheEcran.enregistrer,
+        tooltip: l10n.ficheEnregistrer,
+        icon: const Icon(Icons.save_outlined),
+        onPressed: modifiee && !_enregistrement
+            ? () => _enregistrer(confirmer: true)
+            : null,
+      ),
+      IconButton(
+        key: ClesFicheEcran.concentration,
+        tooltip: _concentration
+            ? l10n.ficheQuitterConcentration
+            : l10n.ficheConcentration,
+        icon: Icon(
+          _concentration ? Icons.fullscreen_exit : Icons.center_focus_strong,
+        ),
+        onPressed: () => setState(() => _concentration = !_concentration),
+      ),
+      if (!_concentration)
+        PopupMenuButton<VoidCallback>(
+          onSelected: (VoidCallback action) => action(),
+          itemBuilder: (BuildContext context) => <PopupMenuEntry<VoidCallback>>[
+            PopupMenuItem<VoidCallback>(
+              value: _renommer,
+              child: Text(l10n.ficheRenommer),
+            ),
+            PopupMenuItem<VoidCallback>(
+              value: () => _deplacer(registre),
+              child: Text(l10n.ficheDeplacer),
+            ),
+            PopupMenuItem<VoidCallback>(
+              value: _supprimer,
+              child: Text(l10n.ficheSupprimer),
+            ),
+          ],
+        ),
+    ];
+
+    final Widget corps = _concentration
+        ? CallbackShortcuts(
+            bindings: <ShortcutActivator, VoidCallback>{
+              const SingleActivator(LogicalKeyboardKey.escape): () =>
+                  setState(() => _concentration = false),
+            },
+            child: editeur(DispositionEditeur.concentration),
+          )
+        : LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) {
+              if (c.maxWidth >= largeurDeuxColonnes) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    SizedBox(width: 440, child: formulaire(avecLiens: true)),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: editeur(
+                        c.maxWidth - 440 >= EditeurMarkdown.largeurCoteACote
+                            ? DispositionEditeur.coteACote
+                            : DispositionEditeur.onglets,
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return DefaultTabController(
+                length: 3,
+                child: Column(
+                  children: <Widget>[
+                    TabBar(
+                      tabs: <Widget>[
+                        Tab(text: l10n.ficheTexte),
+                        Tab(text: l10n.ficheChamps),
+                        Tab(text: l10n.relationsTitre),
+                      ],
+                    ),
+                    Expanded(
+                      child: TabBarView(
+                        // Glisser sert à sélectionner du texte, pas à
+                        // changer d'onglet.
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: <Widget>[
+                          editeur(DispositionEditeur.onglets),
+                          formulaire(avecLiens: false),
+                          _Liens(fiche: fiche, surModification: _modifier),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
 
     return PopScope(
       canPop: !modifiee || _abandon,
       onPopInvokedWithResult: (bool fait, Object? _) {
-        if (!fait) unawaited(_quitterSiConfirme());
+        if (!fait) unawaited(_quitter());
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(fiche.titre),
-          actions: <Widget>[
-            IconButton(
-              key: ClesFicheEcran.enregistrer,
-              tooltip: l10n.ficheEnregistrer,
-              icon: _enregistrement
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(modifiee ? Icons.save : Icons.save_outlined),
-              onPressed: modifiee && !_enregistrement ? _enregistrer : null,
-            ),
-            PopupMenuButton<VoidCallback>(
-              onSelected: (VoidCallback action) => action(),
-              itemBuilder: (BuildContext context) =>
-                  <PopupMenuEntry<VoidCallback>>[
-                    PopupMenuItem<VoidCallback>(
-                      value: () => _deplacer(registre),
-                      child: Text(l10n.ficheDeplacer),
-                    ),
-                    PopupMenuItem<VoidCallback>(
-                      value: _supprimer,
-                      child: Text(l10n.ficheSupprimer),
-                    ),
-                  ],
-            ),
-          ],
+          title: Text(_concentration ? '' : fiche.titre),
+          actions: actions,
         ),
-        body: _Formulaire(
-          key: ValueKey<int>(_generation),
-          fiche: fiche,
-          type: type,
-          surModification: _modifier,
-          surImporterImage: _importerImage,
-          surAjouterChamp: () => _ajouterChamp(type),
-          cheminAbsolu: (String relatif) =>
-              _service?.depot.absolu(relatif) ?? relatif,
-        ),
+        body: corps,
       ),
+    );
+  }
+}
+
+/// Relations et rétroliens d'une fiche.
+class _Liens extends StatelessWidget {
+  const new({required this.fiche, required this.surModification});
+
+  final Entite fiche;
+  final void Function(Entite Function(Entite f) modification) surModification;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final String? id = fiche.id;
+    return ListView(
+      padding: const EdgeInsets.all(Espacements.l),
+      children: <Widget>[
+        _SectionLiens(
+          fiche: fiche,
+          surModification: surModification,
+          titre: theme.textTheme.titleMedium,
+          l10n: l10n,
+          id: id,
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionLiens extends StatelessWidget {
+  const new({
+    required this.fiche,
+    required this.surModification,
+    required this.titre,
+    required this.l10n,
+    required this.id,
+  });
+
+  final Entite fiche;
+  final void Function(Entite Function(Entite f) modification) surModification;
+  final TextStyle? titre;
+  final AppLocalizations l10n;
+  final String? id;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? identifiant = id;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(l10n.relationsTitre, style: titre),
+        const SizedBox(height: Espacements.s),
+        PanneauRelations(
+          relations: fiche.relations,
+          surChangement: (List<RelationFiche> r) =>
+              surModification((Entite f) => f.avecRelations(r)),
+        ),
+        if (identifiant != null) ...<Widget>[
+          const SizedBox(height: Espacements.l),
+          Text(l10n.retroliensTitre, style: titre),
+          const SizedBox(height: Espacements.s),
+          PanneauRetroliens(id: identifiant),
+        ],
+      ],
     );
   }
 }
@@ -296,6 +564,7 @@ class _Formulaire extends StatelessWidget {
   const new({
     required this.fiche,
     required this.type,
+    required this.avecLiens,
     required this.surModification,
     required this.surImporterImage,
     required this.surAjouterChamp,
@@ -305,6 +574,9 @@ class _Formulaire extends StatelessWidget {
 
   final Entite fiche;
   final TypeFiche type;
+
+  /// Relations et rétroliens affichés sous le formulaire (grand écran).
+  final bool avecLiens;
   final void Function(Entite Function(Entite f) modification) surModification;
   final Future<String?> Function() surImporterImage;
   final VoidCallback surAjouterChamp;
@@ -437,20 +709,6 @@ class _Formulaire extends StatelessWidget {
                   onChanged: (String v) =>
                       surModification((Entite f) => f.avecTags(_decouper(v))),
                 ),
-                titreSection(l10n.ficheTexte),
-                TextFormField(
-                  key: ClesFicheEcran.corps,
-                  initialValue: fiche.corps,
-                  minLines: 8,
-                  maxLines: null,
-                  keyboardType: TextInputType.multiline,
-                  decoration: InputDecoration(
-                    helperText: l10n.ficheTexteAide,
-                    alignLabelWithHint: true,
-                  ),
-                  onChanged: (String v) =>
-                      surModification((Entite f) => f.avecCorps(v)),
-                ),
                 titreSection(l10n.ficheGalerie),
                 GalerieFiche(
                   cheminsAbsolus: <String>[
@@ -469,6 +727,16 @@ class _Formulaire extends StatelessWidget {
                         f.avecGalerie(<String>[...f.galerie]..removeAt(i)),
                   ),
                 ),
+                if (avecLiens) ...<Widget>[
+                  const SizedBox(height: Espacements.l),
+                  _SectionLiens(
+                    fiche: fiche,
+                    surModification: surModification,
+                    titre: theme.textTheme.titleMedium,
+                    l10n: l10n,
+                    id: fiche.id,
+                  ),
+                ],
               ],
             ),
           ),

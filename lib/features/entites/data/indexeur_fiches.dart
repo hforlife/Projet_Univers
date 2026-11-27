@@ -3,12 +3,18 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
+import 'package:projet_univers/core/domain/wikilien.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/entites/data/entite_repository.dart';
 import 'package:projet_univers/features/entites/data/serialiseur_fiche.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
+import 'package:projet_univers/features/entites/domain/relation.dart';
+
+/// Fiche à indexer : son contenu lu et le texte exact du fichier.
+typedef FicheAIndexer = ({Entite entite, String texte, DateTime? modifieLe});
 
 /// Bilan d'une synchronisation fichiers → index.
 typedef BilanSynchronisation = ({
@@ -46,103 +52,263 @@ class IndexeurFiches {
     Entite entite, {
     required String texte,
     DateTime? modifieLe,
+    bool resoudre = true,
+  }) => indexerLot(<FicheAIndexer>[
+    (entite: entite, texte: texte, modifieLe: modifieLe),
+  ], resoudre: resoudre);
+
+  /// Indexe plusieurs fiches en UNE transaction, avec des requêtes
+  /// groupées : quelques requêtes en tout au lieu de dizaines par fiche
+  /// (renommage, synchronisation d'un gros coffre).
+  Future<void> indexerLot(
+    List<FicheAIndexer> lot, {
+    bool resoudre = true,
   }) async {
-    final String? id = entite.id;
-    final String? chemin = entite.chemin;
-    if (id == null || chemin == null) return;
-    final DateTime maintenant = (modifieLe ?? DateTime.now()).toUtc();
-    final String type = registre
-        .typePourFiche(code: entite.codeType, cheminRelatif: chemin)
-        .code;
-    final Map<String, Object?> champs = <String, Object?>{
-      for (final MapEntry<String, Object?> e in entite.donnees.entries)
-        if (!_horsChamps.contains(e.key)) e.key: e.value,
-    };
-    final String champsJson = jsonEncode(champs);
+    final List<_Ligne> lignes = <_Ligne>[
+      for (final FicheAIndexer f in lot)
+        if (_ligne(f) case final _Ligne l) l,
+    ];
+    if (lignes.isEmpty) return;
 
     await index.transaction(() async {
-      // Une autre fiche indexée au même chemin (id modifié à la main) :
-      // on la remplace.
-      await (index.delete(index.entites)..where(
-            ($EntitesTable t) =>
-                t.chemin.equals(chemin) & t.id.equals(id).not(),
-          ))
-          .go();
+      // Par paquets : SQLite limite le nombre de paramètres d'une requête.
+      for (final List<_Ligne> paquet in _paquets(lignes)) {
+        final List<String> pIds = <String>[for (final _Ligne l in paquet) l.id];
+        final List<String> chemins = <String>[
+          for (final _Ligne l in paquet) l.chemin,
+        ];
+        final Map<String, DateTime> creations = <String, DateTime>{
+          for (final EntiteIndexee e in await (index.select(
+            index.entites,
+          )..where(($EntitesTable t) => t.id.isIn(pIds))).get())
+            e.id: e.creeLe,
+        };
+        // Une autre fiche indexée au même chemin (id modifié à la main) :
+        // elle est remplacée.
+        await (index.delete(index.entites)..where(
+              ($EntitesTable t) => t.chemin.isIn(chemins) & t.id.isNotIn(pIds),
+            ))
+            .go();
+        await (index.delete(
+          index.aliasEntites,
+        )..where(($AliasEntitesTable t) => t.entiteId.isIn(pIds))).go();
+        await (index.delete(
+          index.entiteTags,
+        )..where(($EntiteTagsTable t) => t.entiteId.isIn(pIds))).go();
+        await (index.delete(
+          index.liens,
+        )..where(($LiensTable t) => t.sourceId.isIn(pIds))).go();
+        await (index.delete(
+          index.relations,
+        )..where(($RelationsTable t) => t.sourceId.isIn(pIds))).go();
+        await index.customStatement(
+          'DELETE FROM ${IndexCoffre.tableRecherche} WHERE entite_id IN '
+          '(${List<String>.filled(pIds.length, '?').join(', ')})',
+          pIds,
+        );
 
-      final EntiteIndexee? existante = await (index.select(
-        index.entites,
-      )..where(($EntitesTable t) => t.id.equals(id))).getSingleOrNull();
-
-      await index
-          .into(index.entites)
-          .insertOnConflictUpdate(
-            EntitesCompanion.insert(
-              id: id,
-              type: type,
-              titre: entite.titre,
-              chemin: chemin,
-              champs: Value<String>(champsJson),
-              creeLe: existante?.creeLe ?? maintenant,
-              modifieLe: maintenant,
-              hashContenu: empreinte(texte),
-            ),
-          );
-
-      await (index.delete(
-        index.aliasEntites,
-      )..where(($AliasEntitesTable t) => t.entiteId.equals(id))).go();
-      await index.batch((Batch b) {
-        b.insertAll(index.aliasEntites, <AliasEntitesCompanion>[
-          for (final String a in entite.alias)
-            AliasEntitesCompanion.insert(entiteId: id, alias: a),
-        ], mode: InsertMode.insertOrIgnore);
-      });
-
-      await (index.delete(
-        index.entiteTags,
-      )..where(($EntiteTagsTable t) => t.entiteId.equals(id))).go();
-      for (final String tag in entite.tags) {
-        await index
-            .into(index.tags)
-            .insert(
-              TagsCompanion.insert(chemin: tag),
-              mode: InsertMode.insertOrIgnore,
+        final Set<String> tags = <String>{
+          for (final _Ligne l in paquet) ...l.entite.tags,
+        };
+        await index.batch((Batch b) {
+          b
+            ..insertAllOnConflictUpdate(index.entites, <EntitesCompanion>[
+              for (final _Ligne l in paquet)
+                EntitesCompanion.insert(
+                  id: l.id,
+                  type: l.type,
+                  titre: l.entite.titre,
+                  chemin: l.chemin,
+                  champs: Value<String>(jsonEncode(l.champs)),
+                  creeLe: creations[l.id] ?? l.modifieLe,
+                  modifieLe: l.modifieLe,
+                  hashContenu: empreinte(l.texte),
+                ),
+            ])
+            ..insertAll(index.aliasEntites, <AliasEntitesCompanion>[
+              for (final _Ligne l in paquet)
+                for (final String a in l.entite.alias)
+                  AliasEntitesCompanion.insert(entiteId: l.id, alias: a),
+            ], mode: InsertMode.insertOrIgnore)
+            ..insertAll(index.tags, <TagsCompanion>[
+              for (final String t in tags) TagsCompanion.insert(chemin: t),
+            ], mode: InsertMode.insertOrIgnore)
+            ..insertAll(index.liens, <LiensCompanion>[
+              for (final _Ligne l in paquet)
+                for (final LienTrouve lien in Wikilien.extraire(l.texte))
+                  if (lien.cible.isNotEmpty)
+                    LiensCompanion.insert(
+                      sourceId: l.id,
+                      cibleTexte: lien.cible,
+                      position: lien.debut,
+                    ),
+            ], mode: InsertMode.insertOrReplace)
+            ..insertAll(index.relations, <RelationsCompanion>[
+              for (final _Ligne l in paquet)
+                for (final (int i, RelationFiche r)
+                    in l.entite.relations.indexed)
+                  RelationsCompanion.insert(
+                    id: '${l.id}/$i',
+                    sourceId: l.id,
+                    cibleTexte: Value<String?>(r.nomCible),
+                    typeRelation: r.type,
+                    libelle: Value<String?>(r.libelle),
+                  ),
+            ]);
+          for (final _Ligne l in paquet) {
+            b.customStatement(
+              'INSERT INTO ${IndexCoffre.tableRecherche} '
+              '(entite_id, titre, contenu, champs) VALUES (?, ?, ?, ?)',
+              <Object?>[l.id, l.entite.titre, l.entite.corps, l.texteChamps],
             );
-        final TagIndexe ligne = await (index.select(
-          index.tags,
-        )..where(($TagsTable t) => t.chemin.equals(tag))).getSingle();
-        await index
-            .into(index.entiteTags)
-            .insert(
-              EntiteTagsCompanion.insert(entiteId: id, tagId: ligne.id),
-              mode: InsertMode.insertOrIgnore,
-            );
+          }
+        });
+
+        if (tags.isNotEmpty) {
+          final Map<String, int> idsTags = <String, int>{
+            for (final TagIndexe t in await (index.select(
+              index.tags,
+            )..where(($TagsTable t) => t.chemin.isIn(tags))).get())
+              t.chemin: t.id,
+          };
+          await index.batch((Batch b) {
+            b.insertAll(index.entiteTags, <EntiteTagsCompanion>[
+              for (final _Ligne l in paquet)
+                for (final String t in l.entite.tags.toSet())
+                  EntiteTagsCompanion.insert(
+                    entiteId: l.id,
+                    tagId: idsTags[t]!,
+                  ),
+            ], mode: InsertMode.insertOrIgnore);
+          });
+        }
       }
+      await _nettoyerTags();
+    });
+    if (resoudre) await resoudreCibles();
+  }
 
+  /// Taille des paquets (paramètres SQL par requête `IN (...)`).
+  static const int _taillePaquet = 400;
+
+  static Iterable<List<_Ligne>> _paquets(List<_Ligne> lignes) sync* {
+    for (int i = 0; i < lignes.length; i += _taillePaquet) {
+      yield lignes.sublist(
+        i,
+        i + _taillePaquet > lignes.length ? lignes.length : i + _taillePaquet,
+      );
+    }
+  }
+
+  _Ligne? _ligne(FicheAIndexer f) {
+    final String? id = f.entite.id;
+    final String? chemin = f.entite.chemin;
+    if (id == null || chemin == null) return null;
+    final Map<String, Object?> champs = <String, Object?>{
+      for (final MapEntry<String, Object?> e in f.entite.donnees.entries)
+        if (!_horsChamps.contains(e.key)) e.key: e.value,
+    };
+    return _Ligne(
+      id: id,
+      chemin: chemin,
+      entite: f.entite,
+      texte: f.texte,
+      type: registre
+          .typePourFiche(code: f.entite.codeType, cheminRelatif: chemin)
+          .code,
+      champs: champs,
+      texteChamps: _texteChamps(champs),
+      modifieLe: (f.modifieLe ?? DateTime.now()).toUtc(),
+    );
+  }
+
+  /// Noms sous lesquels on peut viser chaque fiche, normalisés, vers son
+  /// id. Priorité (comme Obsidian) : nom du fichier, puis titre, puis
+  /// alias.
+  Future<Map<String, String>> nomsDesFiches() async {
+    final Map<String, String> noms = <String, String>{};
+    for (final AliasIndexe a in await index.select(index.aliasEntites).get()) {
+      noms[Wikilien.normaliser(a.alias)] = a.entiteId;
+    }
+    final List<EntiteIndexee> fiches = await index.select(index.entites).get();
+    for (final EntiteIndexee f in fiches) {
+      noms[Wikilien.normaliser(f.titre)] = f.id;
+    }
+    for (final EntiteIndexee f in fiches) {
+      noms[Wikilien.normaliser(p.posix.basenameWithoutExtension(f.chemin))] =
+          f.id;
+    }
+    return noms;
+  }
+
+  /// Recalcule la fiche visée par chaque lien et chaque relation : un lien
+  /// cassé est réparé dès que sa cible existe, un lien vers une fiche
+  /// renommée ou supprimée redevient cassé.
+  Future<void> resoudreCibles() async {
+    final Map<String, String> noms = await nomsDesFiches();
+    final List<LienIndexe> liens = await index.select(index.liens).get();
+    final List<RelationIndexee> relations = await index
+        .select(index.relations)
+        .get();
+    await index.transaction(() async {
+      for (final LienIndexe l in liens) {
+        final String? cible = noms[Wikilien.normaliser(l.cibleTexte)];
+        if (cible != l.cibleId) {
+          await (index.update(index.liens)..where(
+                ($LiensTable t) =>
+                    t.sourceId.equals(l.sourceId) &
+                    t.position.equals(l.position),
+              ))
+              .write(LiensCompanion(cibleId: Value<String?>(cible)));
+        }
+      }
+      for (final RelationIndexee r in relations) {
+        final String? texte = r.cibleTexte;
+        final String? cible = texte == null
+            ? null
+            : noms[Wikilien.normaliser(texte)];
+        if (cible != r.cibleId) {
+          await (index.update(index.relations)
+                ..where(($RelationsTable t) => t.id.equals(r.id)))
+              .write(RelationsCompanion(cibleId: Value<String?>(cible)));
+        }
+      }
+    });
+  }
+
+  /// Copie le catalogue des types de relation dans la table
+  /// `types_relation` (natifs et personnalisés).
+  Future<void> synchroniserTypesRelation(
+    CatalogueRelations catalogue, {
+    required String Function(TypeRelation type) libelle,
+  }) => index.batch((Batch b) {
+    b.insertAllOnConflictUpdate(index.typesRelation, <TypesRelationCompanion>[
+      for (final TypeRelation t in catalogue.types)
+        TypesRelationCompanion.insert(
+          code: t.code,
+          libelle: libelle(t),
+          inverse: Value<String?>(t.inverse),
+        ),
+    ]);
+  });
+
+  /// Retire une fiche de l'index (les alias et tags suivent en cascade).
+  /// Les liens et relations QUI POINTAIENT vers elle redeviennent
+  /// cassés (clé étrangère `SET NULL`).
+  Future<void> retirer(String id, {bool resoudre = true}) async {
+    await index.transaction(() async {
+      await (index.delete(
+        index.entites,
+      )..where(($EntitesTable t) => t.id.equals(id))).go();
       await index.customStatement(
         'DELETE FROM ${IndexCoffre.tableRecherche} WHERE entite_id = ?',
         <Object?>[id],
       );
-      await index.customStatement(
-        'INSERT INTO ${IndexCoffre.tableRecherche} '
-        '(entite_id, titre, contenu, champs) VALUES (?, ?, ?, ?)',
-        <Object?>[id, entite.titre, entite.corps, _texteChamps(champs)],
-      );
       await _nettoyerTags();
     });
+    // Une autre fiche portant le même nom peut reprendre les liens.
+    if (resoudre) await resoudreCibles();
   }
-
-  /// Retire une fiche de l'index (les alias et tags suivent en cascade).
-  Future<void> retirer(String id) => index.transaction(() async {
-    await (index.delete(
-      index.entites,
-    )..where(($EntitesTable t) => t.id.equals(id))).go();
-    await index.customStatement(
-      'DELETE FROM ${IndexCoffre.tableRecherche} WHERE entite_id = ?',
-      <Object?>[id],
-    );
-    await _nettoyerTags();
-  });
 
   /// Met l'index en accord avec les fichiers du coffre : fiches nouvelles
   /// ou modifiées (empreinte différente) réindexées, fiches disparues
@@ -158,6 +324,7 @@ class IndexeurFiches {
     int inchangees = 0;
     int sansId = 0;
     int illisibles = 0;
+    final List<FicheAIndexer> aIndexer = <FicheAIndexer>[];
 
     for (final String chemin in depot.listerFiches()) {
       final String texte;
@@ -178,11 +345,11 @@ class IndexeurFiches {
       }
       switch (SerialiseurFiche.lire(texte, chemin: chemin)) {
         case Succes<Entite>(valeur: final Entite e) when e.id != null:
-          await indexer(
-            e,
+          aIndexer.add((
+            entite: e,
             texte: texte,
             modifieLe: File(depot.absolu(chemin)).lastModifiedSync(),
-          );
+          ));
           vues.add(e.id!);
           indexees++;
         case Succes<Entite>():
@@ -192,13 +359,16 @@ class IndexeurFiches {
       }
     }
 
+    await indexerLot(aIndexer, resoudre: false);
+
     int retirees = 0;
     for (final EntiteIndexee l in lignes) {
       if (!vues.contains(l.id)) {
-        await retirer(l.id);
+        await retirer(l.id, resoudre: false);
         retirees++;
       }
     }
+    if (indexees > 0 || retirees > 0) await resoudreCibles();
     return (
       indexees: indexees,
       inchangees: inchangees,
@@ -234,4 +404,26 @@ class IndexeurFiches {
     ajouter(champs);
     return b.toString().trim();
   }
+}
+
+class _Ligne {
+  new({
+    required this.id,
+    required this.chemin,
+    required this.entite,
+    required this.texte,
+    required this.type,
+    required this.champs,
+    required this.texteChamps,
+    required this.modifieLe,
+  });
+
+  final String id;
+  final String chemin;
+  final Entite entite;
+  final String texte;
+  final String type;
+  final Map<String, Object?> champs;
+  final String texteChamps;
+  final DateTime modifieLe;
 }

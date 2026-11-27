@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+import 'package:projet_univers/features/entites/domain/relation.dart';
 
 /// Clés du front-matter gérées à part du schéma des types.
 abstract final class ClesFiche {
@@ -108,6 +109,34 @@ class Entite {
   String? get image => _texte(donnees[ClesFiche.image]);
 
   List<String> get galerie => _liste(donnees[ClesFiche.galerie]);
+
+  /// Relations typées (clé `relations`). Les entrées incomplètes sont
+  /// ignorées ici mais conservées dans le fichier.
+  List<RelationFiche> get relations {
+    final Object? brut = donnees[ClesFiche.relations];
+    if (brut is! List<Object?>) return const <RelationFiche>[];
+    return <RelationFiche>[
+      for (final Object? e in brut) ?RelationFiche.depuisYaml(e),
+    ];
+  }
+
+  /// Remplace les relations. Les entrées illisibles d'origine (écrites à
+  /// la main) sont gardées en fin de liste : rien n'est perdu.
+  Entite avecRelations(List<RelationFiche> nouvelles) {
+    final Object? brut = donnees[ClesFiche.relations];
+    final List<Object?> illisibles = <Object?>[
+      if (brut is List<Object?>)
+        for (final Object? e in brut)
+          if (RelationFiche.depuisYaml(e) == null) e,
+    ];
+    final List<Object?> valeur = <Object?>[
+      for (final RelationFiche r in nouvelles) r.versYaml(),
+      ...illisibles,
+    ];
+    final List<RelationFiche> actuelles = relations;
+    if (listEquals(actuelles, nouvelles)) return this;
+    return avecValeur(ClesFiche.relations, valeur);
+  }
 
   /// Valeur brute d'un champ.
   Object? valeur(String cle) => donnees[cle];

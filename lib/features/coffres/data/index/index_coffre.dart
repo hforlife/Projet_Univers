@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:projet_univers/core/domain/relations_natives.dart';
 import 'package:projet_univers/features/coffres/data/index/tables_index.dart';
 
 part 'index_coffre.g.dart';
@@ -41,20 +42,7 @@ class IndexCoffre extends _$IndexCoffre {
 
   /// Catalogue initial des types de relation (code, libellé, inverse).
   static const List<(String, String, String)> typesRelationInitiaux =
-      <(String, String, String)>[
-        ('parent_de', 'Parent de', 'enfant_de'),
-        ('enfant_de', 'Enfant de', 'parent_de'),
-        ('allie_de', 'Allié de', 'allie_de'),
-        ('ennemi_de', 'Ennemi de', 'ennemi_de'),
-        ('membre_de', 'Membre de', 'a_pour_membre'),
-        ('a_pour_membre', 'A pour membre', 'membre_de'),
-        ('situe_a', 'Situé à', 'contient'),
-        ('contient', 'Contient', 'situe_a'),
-        ('possede', 'Possède', 'possede_par'),
-        ('possede_par', 'Possédé par', 'possede'),
-        ('participe_a', 'Participe à', 'a_pour_participant'),
-        ('a_pour_participant', 'A pour participant', 'participe_a'),
-      ];
+      relationsNatives;
 
   @override
   int get schemaVersion => 1;

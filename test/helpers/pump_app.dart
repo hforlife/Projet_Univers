@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/app/projet_univers_app.dart';
@@ -16,6 +17,7 @@ Future<ProviderContainer> monterApp(
   WidgetTester tester, {
   Map<String, Object> preferencesInitiales = const <String, Object>{},
   PlateformeCoffres? plateforme,
+  List<Override> overrides = const <Override>[],
 }) async {
   SharedPreferences.setMockInitialValues(preferencesInitiales);
   final SharedPreferences preferences = await SharedPreferences.getInstance();
@@ -26,6 +28,7 @@ Future<ProviderContainer> monterApp(
       plateformeCoffresProvider.overrideWithValue(
         plateforme ?? PlateformeFactice(dossierParDefaut: '/coffres-test'),
       ),
+      ...overrides,
     ],
   );
   addTearDown(conteneur.dispose);

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:projet_univers/core/domain/wikilien.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
@@ -14,6 +15,7 @@ import 'package:projet_univers/features/entites/application/entites_providers.da
 import 'package:projet_univers/features/entites/domain/definition_champ.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
+import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
 
@@ -27,6 +29,69 @@ abstract final class ActionsFiches {
           queryParameters: <String, String>{RouteApp.parametreChemin: chemin},
         ).toString(),
       );
+
+  /// Chemin de la fiche qui répond au nom [nom] (titre ou alias, sans
+  /// tenir compte de la casse), ou `null`.
+  static String? cheminPourNom(List<NomFiche> noms, String nom) {
+    final String n = Wikilien.normaliser(nom);
+    String? parAlias;
+    for (final NomFiche f in noms) {
+      if (Wikilien.normaliser(f.nom) != n) continue;
+      if (!f.estAlias) return f.chemin;
+      parAlias ??= f.chemin;
+    }
+    for (final NomFiche f in noms) {
+      final String fichier = Wikilien.normaliser(
+        f.chemin.split('/').last.replaceFirst(RegExp(r'\.md$'), ''),
+      );
+      if (fichier == n) return f.chemin;
+    }
+    return parAlias;
+  }
+
+  /// Clic sur un lien `[[nom]]` : ouvre la fiche, ou propose de la créer
+  /// si elle n'existe pas (lien cassé).
+  static Future<void> ouvrirParNom(
+    BuildContext context,
+    WidgetRef ref,
+    String nom,
+  ) async {
+    final List<NomFiche> noms =
+        ref.read(nomsFichesProvider).value ?? const <NomFiche>[];
+    final String? chemin = cheminPourNom(noms, nom);
+    if (chemin != null) {
+      await ouvrir(context, chemin);
+      return;
+    }
+
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool creer = await DialoguesFiche.confirmer(
+      context,
+      titre: l10n.lienCasseTitre,
+      message: l10n.lienCasseMessage(nom),
+      action: l10n.actionCreer,
+    );
+    if (!creer || !context.mounted) return;
+    final ChoixType? choix = await DialoguesFiche.choisirType(
+      context,
+      ref.read(registreTypesProvider),
+    );
+    if (choix == null || !context.mounted) return;
+    final TypeFiche? type = switch (choix) {
+      TypeExistant(:final TypeFiche type) => type,
+      NouveauType() => await _creerType(context, ref),
+    };
+    final EntiteService? service = ref.read(entiteServiceProvider);
+    if (type == null || service == null || !context.mounted) return;
+    final Result<Entite> r = await service.creer(type: type, titre: nom);
+    if (!context.mounted) return;
+    switch (r) {
+      case Succes<Entite>(:final Entite valeur):
+        await ouvrir(context, valeur.chemin!);
+      case Echec<Entite>(:final Failure failure):
+        afficherEchec(context, failure);
+    }
+  }
 
   /// « Nouvelle fiche » : choix du type (ou création d'un type), titre,
   /// création du fichier, puis ouverture de la fiche.

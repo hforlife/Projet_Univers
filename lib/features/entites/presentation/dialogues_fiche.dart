@@ -72,6 +72,9 @@ abstract final class DialoguesFiche {
     required String libelle,
     required String messageVide,
     String? Function(String valeur)? valider,
+    String valeurInitiale = '',
+    String? action,
+    String? aide,
   }) => showDialog<String>(
     context: context,
     builder: (BuildContext context) => _DialogueTexte(
@@ -79,6 +82,9 @@ abstract final class DialoguesFiche {
       libelle: libelle,
       messageVide: messageVide,
       valider: valider,
+      valeurInitiale: valeurInitiale,
+      action: action,
+      aide: aide,
     ),
   );
 
@@ -147,12 +153,18 @@ class _DialogueTexte extends StatefulWidget {
     required this.libelle,
     required this.messageVide,
     this.valider,
+    this.valeurInitiale = '',
+    this.action,
+    this.aide,
   });
 
   final String titre;
   final String libelle;
   final String messageVide;
   final String? Function(String valeur)? valider;
+  final String valeurInitiale;
+  final String? action;
+  final String? aide;
 
   @override
   State<_DialogueTexte> createState() => _DialogueTexteState();
@@ -160,7 +172,9 @@ class _DialogueTexte extends StatefulWidget {
 
 class _DialogueTexteState extends State<_DialogueTexte> {
   final GlobalKey<FormState> _formulaire = GlobalKey<FormState>();
-  final TextEditingController _texte = TextEditingController();
+  late final TextEditingController _texte = TextEditingController(
+    text: widget.valeurInitiale,
+  );
 
   @override
   void dispose() {
@@ -185,7 +199,11 @@ class _DialogueTexteState extends State<_DialogueTexte> {
           key: const Key('dialogue.texte'),
           controller: _texte,
           autofocus: true,
-          decoration: InputDecoration(labelText: widget.libelle),
+          decoration: InputDecoration(
+            labelText: widget.libelle,
+            helperText: widget.aide,
+            helperMaxLines: 3,
+          ),
           onFieldSubmitted: (_) => _valider(),
           validator: (String? v) {
             final String t = (v ?? '').trim();
@@ -202,7 +220,7 @@ class _DialogueTexteState extends State<_DialogueTexte> {
         FilledButton(
           key: const Key('dialogue.valider'),
           onPressed: _valider,
-          child: Text(l10n.actionCreer),
+          child: Text(widget.action ?? l10n.actionCreer),
         ),
       ],
     );

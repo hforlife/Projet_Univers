@@ -4,6 +4,7 @@ enum RouteApp {
   espace(chemin: '/espace'),
   nouveauCoffre(chemin: '/coffres/nouveau'),
   fiche(chemin: '/fiche'),
+  manuscrit(chemin: '/manuscrit'),
   parametres(chemin: '/parametres');
 
   new({required this.chemin});

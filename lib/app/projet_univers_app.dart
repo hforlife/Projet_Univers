@@ -35,6 +35,15 @@ class ProjetUniversApp extends ConsumerWidget {
         ...AppLocalizations.localizationsDelegates,
       ],
       routerConfig: routeur,
+      // Pont vers l'ancien package:flutter/material, encore utilisé par
+      // l'éditeur (re_editor) et l'aperçu (flutter_markdown_plus) : il leur
+      // transmet notre thème et nos traductions Material. Utilitaire
+      // temporaire par conception (d'où la dépréciation) : à retirer quand
+      // ces paquets auront migré vers package:material_ui.
+      builder: (BuildContext context, Widget? enfant) =>
+          // Dépréciation assumée : pont temporaire (voir ci-dessus).
+          // ignore: deprecated_member_use
+          MaterialUiCompatibilityBridge(child: enfant ?? const SizedBox()),
     );
   }
 }

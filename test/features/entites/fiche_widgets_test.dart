@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/preferences/shared_preferences_provider.dart';
 import 'package:projet_univers/features/entites/domain/schemas_natifs.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
+import 'package:projet_univers/features/entites/presentation/editeur/apercu_markdown.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/champ_formulaire.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/panneau_questions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -67,6 +69,58 @@ void main() {
     await tester.tap(find.text('Mort').last);
     await tester.pumpAndSettle();
     expect(valeur, 'mort');
+  });
+
+  testWidgets('aperçu : liens cliquables, liens cassés distincts', (
+    WidgetTester tester,
+  ) async {
+    final List<String> cliques = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            height: 400,
+            child: ApercuMarkdown(
+              texte:
+                  'Ami de [[Zoro|le sabreur]] et de [[Inconnu]].\n\n'
+                  '`[[En code]]`',
+              existe: (String nom) => nom == 'Zoro',
+              surLien: cliques.add,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    TextSpan span(String texte) {
+      for (final RichText r in tester.widgetList<RichText>(
+        find.byType(RichText),
+      )) {
+        TextSpan? trouve;
+        r.text.visitChildren((InlineSpan s) {
+          if (s is TextSpan && s.text == texte) trouve = s;
+          return trouve == null;
+        });
+        if (trouve != null) return trouve!;
+      }
+      throw StateError('Texte introuvable : $texte');
+    }
+
+    final TextSpan ok = span('le sabreur');
+    final TextSpan casse = span('Inconnu');
+    expect(ok.style?.decorationStyle, TextDecorationStyle.solid);
+    expect(casse.style?.decorationStyle, TextDecorationStyle.dashed);
+    expect(casse.style?.color, isNot(ok.style?.color));
+    // Le lien dans du code reste du texte.
+    expect(
+      find.textContaining('[[En code]]', findRichText: true),
+      findsOneWidget,
+    );
+
+    (ok.recognizer! as TapGestureRecognizer).onTap!();
+    (casse.recognizer! as TapGestureRecognizer).onTap!();
+    expect(cliques, <String>['Zoro', 'Inconnu']);
   });
 
   testWidgets('champ lien : saisie sans crochets, valeur avec', (

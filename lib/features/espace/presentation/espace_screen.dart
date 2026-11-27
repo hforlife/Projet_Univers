@@ -50,6 +50,11 @@ class EspaceScreen extends ConsumerWidget {
         title: Text(coffre.nom),
         actions: <Widget>[
           IconButton(
+            tooltip: l10n.manuscritTitre,
+            icon: const Icon(Icons.menu_book_outlined),
+            onPressed: () => context.push(RouteApp.manuscrit.chemin),
+          ),
+          IconButton(
             tooltip: l10n.espaceExporter,
             icon: const Icon(Icons.archive_outlined),
             onPressed: () => _exporter(context, ref, coffre),

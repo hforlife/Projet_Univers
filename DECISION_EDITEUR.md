@@ -1,6 +1,6 @@
 ---
 type: decision
-statut: proposée
+statut: adoptée
 date: 2026-11-27
 lot: 0
 ---
@@ -69,19 +69,27 @@ seuls les **écarts relatifs** comptent.
   `prototypes/editeur_re/lib/wikilinks.dart`) ; le fichier, lui, n'est jamais
   modifié.
 
-## Travail restant pour le lot 3
+## Mise en œuvre (lot 3)
 
-1. Mode de coloration dédié aux wikilinks (un `Mode` re_highlight qui étend
-   `langMarkdown`), avec un style distinct pour les liens cassés.
-2. Remplacer la conversion par expression régulière de l'aperçu par une
-   `InlineSyntax` du paquet `markdown` (liens cassés, `#Section`).
-3. **À vérifier sur un vrai appareil Android** : saisie au clavier virtuel
-   (IME, correction automatique), sélection tactile et défilement de re_editor.
-   Si cette vérification échoue, la solution de repli est un `TextField`
-   multiligne avec le même aperçu : il est aussi sans perte, mais moins rapide
-   sur les longs textes.
-4. Sauvegarde automatique 2 s après la dernière frappe (debounce sur le
-   `CodeLineEditingController`).
+| Point prévu | État |
+|---|---|
+| Coloration des wikilinks dans l'éditeur | ✅ `ColorationMarkdown` : mode `re_highlight` qui étend `langMarkdown` |
+| Aperçu : `InlineSyntax` au lieu d'une expression régulière, liens cassés distincts | ✅ `SyntaxeWikilien` + `ConstructeurWikilien` (rouge, souligné en pointillés) ; les liens dans le code restent du texte |
+| Sauvegarde automatique 2 s après la dernière frappe | ✅ dans l'écran de fiche (toute la fiche, pas seulement le texte) |
+| Fins de ligne Windows conservées | ✅ `CodeLineOptions(lineBreak: crlf)` si la fiche en contient |
+| **Vérification sur un vrai appareil Android** (clavier virtuel, sélection tactile, défilement) | ⏳ **à faire** : non vérifiable sans appareil. Repli prévu : `TextField` multiligne avec le même aperçu |
+
+Points d'intégration à connaître :
+
+- `re_editor` et `flutter_markdown_plus` utilisent encore l'ancien
+  `package:flutter/material`. L'appli (passée à `package:material_ui` avec
+  Flutter 3.47+) les accueille grâce à `MaterialUiCompatibilityBridge`
+  (voir `ProjetUniversApp`), à retirer quand ces paquets auront migré.
+- `re_editor` 0.10.0 ne libère pas un minuteur de 100 ms programmé au focus
+  sur mobile : sans effet en version publiée (assertion de débogage
+  seulement). L'écran de fiche déplace l'éditeur avec une `GlobalKey` au lieu
+  de le recréer (concentration, changement de disposition), ce qui évite le
+  cas et garde curseur et historique d'annulation.
 
 ## Reproduire les mesures
 

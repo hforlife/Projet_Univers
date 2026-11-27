@@ -117,6 +117,7 @@ void main() {
         '/espace',
         '/coffres/nouveau',
         '/fiche',
+        '/manuscrit',
         '/parametres',
       ]);
     });

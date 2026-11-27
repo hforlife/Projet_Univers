@@ -132,9 +132,10 @@ abstract final class SerialiseurFiche {
     if (brut != null && origine.isNotEmpty) {
       final YamlEditor editeur = YamlEditor(brut);
       for (final MapEntry<String, Object?> e in donnees.entries) {
-        if (!origine.containsKey(e.key) ||
-            !Entite.valeursEgales(origine[e.key], e.value)) {
+        if (!origine.containsKey(e.key)) {
           editeur.update(<Object?>[e.key], e.value);
+        } else {
+          _editer(editeur, <Object?>[e.key], origine[e.key], e.value);
         }
       }
       for (final String cle in origine.keys) {
@@ -147,6 +148,37 @@ abstract final class SerialiseurFiche {
     final YamlEditor editeur = YamlEditor('')
       ..update(<Object?>[], source == null ? _ordonner(donnees) : donnees);
     return editeur.toString();
+  }
+
+  /// Édite au plus près : dans une table ou une liste de même longueur,
+  /// seules les feuilles modifiées sont réécrites. Une relation écrite
+  /// `{ type: allie_de, cible: "[[A]]" }` garde ainsi sa forme sur une
+  /// ligne quand seule sa cible change.
+  static void _editer(
+    YamlEditor editeur,
+    List<Object?> chemin,
+    Object? ancien,
+    Object? nouveau,
+  ) {
+    if (Entite.valeursEgales(ancien, nouveau)) return;
+    switch ((ancien, nouveau)) {
+      case (final Map<String, Object?> a, final Map<String, Object?> n)
+          when a.keys.every(n.containsKey):
+        for (final MapEntry<String, Object?> e in n.entries) {
+          if (a.containsKey(e.key)) {
+            _editer(editeur, <Object?>[...chemin, e.key], a[e.key], e.value);
+          } else {
+            editeur.update(<Object?>[...chemin, e.key], e.value);
+          }
+        }
+      case (final List<Object?> a, final List<Object?> n)
+          when a.length == n.length:
+        for (int i = 0; i < n.length; i++) {
+          _editer(editeur, <Object?>[...chemin, i], a[i], n[i]);
+        }
+      default:
+        editeur.update(chemin, nouveau);
+    }
   }
 
   /// Ordre d'une fiche neuve : id, type, titre, alias, champs, puis

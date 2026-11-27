@@ -539,5 +539,193 @@
         "type": "String"
       }
     }
+  },
+  "relationLibelle": "{code, select, r_parent_de{Parent de} r_enfant_de{Enfant de} r_allie_de{Allié de} r_ennemi_de{Ennemi de} r_membre_de{Membre de} r_a_pour_membre{A pour membre} r_situe_a{Situé à} r_contient{Contient} r_possede{Possède} r_possede_par{Possédé par} r_participe_a{Participe à} r_a_pour_participant{A pour participant} other{{code}}}",
+  "@relationLibelle": {
+    "description": "Libellé d'un type de relation natif ; le code est préfixé par « r_ ».",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "editeurEdition": "Édition",
+  "@editeurEdition": {
+    "description": "Onglet d'édition du texte (mobile)."
+  },
+  "editeurApercu": "Aperçu",
+  "@editeurApercu": {
+    "description": "Onglet d'aperçu du texte (mobile)."
+  },
+  "editeurAideLiens": "Tape [[ pour lier une fiche.",
+  "@editeurAideLiens": {
+    "description": "Aide sous l'éditeur."
+  },
+  "editeurSauvegardeAuto": "Enregistré automatiquement",
+  "@editeurSauvegardeAuto": {
+    "description": "État : la fiche est enregistrée."
+  },
+  "editeurSauvegardeEnCours": "Enregistrement…",
+  "@editeurSauvegardeEnCours": {
+    "description": "État : enregistrement en cours."
+  },
+  "editeurModifie": "Modifications en attente",
+  "@editeurModifie": {
+    "description": "État : modifications non encore enregistrées."
+  },
+  "lienCasseTitre": "Fiche introuvable",
+  "@lienCasseTitre": {
+    "description": "Titre du dialogue au clic sur un lien cassé."
+  },
+  "lienAlias": "alias",
+  "@lienAlias": {
+    "description": "Indique qu'une suggestion est un alias."
+  },
+  "ficheConcentration": "Mode concentration",
+  "@ficheConcentration": {
+    "description": "Action : passer en mode concentration."
+  },
+  "ficheQuitterConcentration": "Quitter le mode concentration",
+  "@ficheQuitterConcentration": {
+    "description": "Action : quitter le mode concentration."
+  },
+  "ficheRenommer": "Renommer…",
+  "@ficheRenommer": {
+    "description": "Action de renommage d'une fiche."
+  },
+  "ficheRenommerTitre": "Renommer la fiche",
+  "@ficheRenommerTitre": {
+    "description": "Titre du dialogue de renommage."
+  },
+  "ficheRenommerAide": "Tous les liens du coffre vers cette fiche seront mis à jour.",
+  "@ficheRenommerAide": {
+    "description": "Explication du renommage sûr."
+  },
+  "ficheRenommerAction": "Renommer",
+  "@ficheRenommerAction": {
+    "description": "Bouton de validation du renommage."
+  },
+  "ficheRenommerTitreExiste": "Une fiche porte déjà ce nom dans ce dossier.",
+  "@ficheRenommerTitreExiste": {
+    "description": "Erreur : nom déjà pris."
+  },
+  "relationsTitre": "Relations",
+  "@relationsTitre": {
+    "description": "Titre du panneau des relations typées."
+  },
+  "relationsAucune": "Aucune relation.",
+  "@relationsAucune": {
+    "description": "Panneau des relations vide."
+  },
+  "relationsAjouter": "Ajouter une relation",
+  "@relationsAjouter": {
+    "description": "Bouton d'ajout de relation."
+  },
+  "relationsType": "Type de relation",
+  "@relationsType": {
+    "description": "Choix du type de relation."
+  },
+  "relationsCible": "Fiche liée",
+  "@relationsCible": {
+    "description": "Champ de la cible d'une relation."
+  },
+  "relationsPrecision": "Précision (facultative)",
+  "@relationsPrecision": {
+    "description": "Libellé libre d'une relation."
+  },
+  "relationsNouveauType": "Nouveau type de relation…",
+  "@relationsNouveauType": {
+    "description": "Crée un type de relation personnalisé."
+  },
+  "relationsNouveauLibelle": "Nom (ex. : Mentor de)",
+  "@relationsNouveauLibelle": {
+    "description": "Libellé d'un type de relation personnalisé."
+  },
+  "relationsNouveauInverse": "Inverse (ex. : Élève de) — vide si réciproque",
+  "@relationsNouveauInverse": {
+    "description": "Libellé de l'inverse."
+  },
+  "relationsNouveauInvalide": "Ce type de relation existe déjà.",
+  "@relationsNouveauInvalide": {
+    "description": "Erreur : type de relation en double."
+  },
+  "relationsRetirer": "Retirer la relation",
+  "@relationsRetirer": {
+    "description": "Infobulle de retrait d'une relation."
+  },
+  "retroliensTitre": "Rétroliens",
+  "@retroliensTitre": {
+    "description": "Titre du panneau des fiches qui citent celle-ci."
+  },
+  "retroliensAucun": "Aucune autre fiche ne cite celle-ci.",
+  "@retroliensAucun": {
+    "description": "Panneau des rétroliens vide."
+  },
+  "manuscritTitre": "Manuscrit",
+  "@manuscritTitre": {
+    "description": "Titre de l'écran du manuscrit."
+  },
+  "manuscritAucun": "Aucun chapitre pour l'instant.",
+  "@manuscritAucun": {
+    "description": "Manuscrit vide."
+  },
+  "manuscritNouveau": "Nouveau chapitre",
+  "@manuscritNouveau": {
+    "description": "Bouton de création de chapitre."
+  },
+  "manuscritAideOrdre": "Glisse les chapitres pour changer leur ordre.",
+  "@manuscritAideOrdre": {
+    "description": "Aide de l'écran du manuscrit."
+  },
+  "lienCasseMessage": "La fiche « {nom} » n'existe pas encore. La créer ?",
+  "@lienCasseMessage": {
+    "description": "Question au clic sur un lien cassé.",
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "compteurMots": "{nombre, plural, =0{0 mot} =1{1 mot} other{{nombre} mots}}",
+  "@compteurMots": {
+    "description": "Nombre de mots.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "retroliensNombre": "{nombre, plural, =1{1 lien} other{{nombre} liens}}",
+  "@retroliensNombre": {
+    "description": "Nombre de liens d'une fiche vers celle-ci.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "ficheRenommee": "Fiche renommée : {liens} lien(s) mis à jour dans {fichiers} fichier(s).",
+  "@ficheRenommee": {
+    "description": "Bilan du renommage.",
+    "placeholders": {
+      "liens": {
+        "type": "int"
+      },
+      "fichiers": {
+        "type": "int"
+      }
+    }
+  },
+  "manuscritTotal": "{chapitres} chapitre(s) · {mots}",
+  "@manuscritTotal": {
+    "description": "Résumé du manuscrit.",
+    "placeholders": {
+      "mots": {
+        "type": "String"
+      },
+      "chapitres": {
+        "type": "int"
+      }
+    }
   }
 }
