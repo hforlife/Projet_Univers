@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
+import 'package:projet_univers/core/l10n/langues.dart';
+import 'package:projet_univers/core/routing/routeur_provider.dart';
+import 'package:projet_univers/core/theme/theme_app.dart';
+import 'package:projet_univers/features/parametres/application/preferences_providers.dart';
+import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
+
+/// Widget racine : thème, langue et routage.
+class ProjetUniversApp extends ConsumerWidget {
+  const ProjetUniversApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final GoRouter routeur = ref.watch(routeurProvider);
+    final PreferencesApp preferences = ref.watch(preferencesControleurProvider);
+
+    return MaterialApp.router(
+      onGenerateTitle: (BuildContext context) =>
+          AppLocalizations.of(context).appTitre,
+      debugShowCheckedModeBanner: false,
+      theme: ThemeApp.clair,
+      darkTheme: ThemeApp.sombre,
+      themeMode: preferences.modeTheme.themeMode,
+      locale: preferences.langue.locale,
+      supportedLocales: languesSupportees,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      routerConfig: routeur,
+    );
+  }
+}

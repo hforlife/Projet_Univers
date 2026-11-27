@@ -1,0 +1,8 @@
+arb-dir: lib/core/l10n
+template-arb-file: app_fr.arb
+output-dir: lib/core/l10n/generated
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+# Le fichier EN est volontairement vide au lot 0 : on liste ce qui manque.
+untranslated-messages-file: untranslated_messages.json

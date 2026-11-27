@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.38.10"
+
+jobs:
+  qualite:
+    name: Analyse et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Dépendances
+        run: flutter pub get
+      - name: Génération de code (Riverpod, Drift, l10n)
+        # --force-jit : sqlite3 utilise des build hooks, incompatibles avec
+        # la compilation AOT du script de build.
+        run: |
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs --force-jit
+      - name: Formatage
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Analyse
+        run: flutter analyze --fatal-infos
+      - name: Tests
+        run: flutter test --coverage
+
+  build:
+    name: Build ${{ matrix.cible }}
+    needs: qualite
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cible: linux
+            os: ubuntu-latest
+            commande: flutter build linux --release
+            artefact: build/linux/x64/release/bundle
+          - cible: apk
+            os: ubuntu-latest
+            commande: flutter build apk --release
+            artefact: build/app/outputs/flutter-apk/app-release.apk
+          - cible: windows
+            os: windows-latest
+            commande: flutter build windows --release
+            artefact: build/windows/x64/runner/Release
+          - cible: macos
+            os: macos-latest
+            commande: flutter build macos --release
+            artefact: build/macos/Build/Products/Release/projet_univers.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances système Linux
+        if: matrix.cible == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev clang cmake pkg-config
+      - name: Java 17 (Android)
+        if: matrix.cible == 'apk'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Dépendances et génération de code
+        shell: bash
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs --force-jit
+      - name: Build
+        shell: bash
+        run: ${{ matrix.commande }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: projet-univers-${{ matrix.cible }}
+          path: ${{ matrix.artefact }}
+          retention-days: 7

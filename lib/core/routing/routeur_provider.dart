@@ -1,0 +1,42 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:projet_univers/core/routing/page_introuvable.dart';
+import 'package:projet_univers/core/routing/route_app.dart';
+import 'package:projet_univers/features/accueil/presentation/accueil_screen.dart';
+import 'package:projet_univers/features/espace/presentation/espace_screen.dart';
+import 'package:projet_univers/features/parametres/presentation/parametres_screen.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'routeur_provider.g.dart';
+
+/// Routeur de l'application, créé une seule fois.
+@Riverpod(keepAlive: true)
+GoRouter routeur(Ref ref) {
+  final GoRouter routeur = GoRouter(
+    initialLocation: RouteApp.accueil.chemin,
+    routes: <RouteBase>[
+      GoRoute(
+        path: RouteApp.accueil.chemin,
+        name: RouteApp.accueil.name,
+        builder: (BuildContext context, GoRouterState state) =>
+            const AccueilScreen(),
+      ),
+      GoRoute(
+        path: RouteApp.espace.chemin,
+        name: RouteApp.espace.name,
+        builder: (BuildContext context, GoRouterState state) =>
+            const EspaceScreen(),
+      ),
+      GoRoute(
+        path: RouteApp.parametres.chemin,
+        name: RouteApp.parametres.name,
+        builder: (BuildContext context, GoRouterState state) =>
+            const ParametresScreen(),
+      ),
+    ],
+    errorBuilder: (BuildContext context, GoRouterState state) =>
+        PageIntrouvable(chemin: state.uri.toString()),
+  );
+  ref.onDispose(routeur.dispose);
+  return routeur;
+}
