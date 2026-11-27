@@ -1,0 +1,203 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:projet_univers/core/result/failure.dart';
+import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/features/coffres/domain/modele_depart.dart';
+
+/// Clés du fichier `.univers/config.json`.
+abstract final class ClesConfig {
+  static const String format = 'format';
+  static const String versionSchema = 'versionSchema';
+  static const String nom = 'nom';
+  static const String description = 'description';
+  static const String couverture = 'couverture';
+  static const String modeleDepart = 'modeleDepart';
+  static const String creeLe = 'creeLe';
+  static const String typesPersonnalises = 'typesPersonnalises';
+
+  /// Clés connues, dans l'ordre d'écriture.
+  static const List<String> connues = <String>[
+    format,
+    versionSchema,
+    nom,
+    description,
+    couverture,
+    modeleDepart,
+    creeLe,
+    typesPersonnalises,
+  ];
+}
+
+/// Contenu de `.univers/config.json`.
+///
+/// Les clés inconnues (ajoutées par une version plus récente ou à la
+/// main) sont conservées dans [autres] et réécrites telles quelles.
+@immutable
+class ConfigCoffre {
+  const ConfigCoffre({
+    required this.nom,
+    this.description = '',
+    this.couverture,
+    this.versionSchema = versionSchemaActuelle,
+    this.modeleDepart,
+    this.creeLe,
+    this.typesPersonnalises = const <Object?>[],
+    this.autres = const <String, Object?>{},
+  });
+
+  /// Identifiant du format, pour reconnaître nos fichiers.
+  static const String identifiantFormat = 'projet-univers';
+
+  /// Version du format de coffre écrite par cette version de l'appli.
+  static const int versionSchemaActuelle = 1;
+
+  final String nom;
+  final String description;
+
+  /// Chemin de l'image de couverture, RELATIF à la racine du coffre et
+  /// toujours avec des `/` (portable entre systèmes), ou `null`.
+  final String? couverture;
+
+  final int versionSchema;
+  final ModeleDepart? modeleDepart;
+  final DateTime? creeLe;
+
+  /// Types personnalisés, gardés bruts jusqu'au lot 2 qui les typera.
+  final List<Object?> typesPersonnalises;
+
+  /// Clés inconnues, conservées sans perte.
+  final Map<String, Object?> autres;
+
+  /// Lit un `config.json`. [source] sert uniquement aux messages d'erreur.
+  static Result<ConfigCoffre> depuisJson(String texte, {String? source}) {
+    final Object? brut;
+    try {
+      brut = jsonDecode(texte);
+    } on FormatException catch (erreur, pile) {
+      return Echec<ConfigCoffre>(
+        EchecFormat(
+          message: 'config.json n’est pas un JSON valide.',
+          source: source,
+          cause: erreur,
+          pileAppels: pile,
+        ),
+      );
+    }
+    if (brut is! Map<String, Object?>) {
+      return Echec<ConfigCoffre>(
+        EchecFormat(
+          message: 'config.json doit contenir un objet JSON.',
+          source: source,
+        ),
+      );
+    }
+
+    final Object? version = brut[ClesConfig.versionSchema];
+    final Object? nom = brut[ClesConfig.nom];
+    if (version is! int || version < 1) {
+      return Echec<ConfigCoffre>(
+        EchecFormat(
+          message: 'Version de schéma absente ou invalide : $version.',
+          source: source,
+        ),
+      );
+    }
+    if (version > versionSchemaActuelle) {
+      return Echec<ConfigCoffre>(
+        EchecFormat(
+          message:
+              'Coffre au format $version, plus récent que celui de cette '
+              'version de l’appli ($versionSchemaActuelle). '
+              'Mets l’appli à jour.',
+          source: source,
+        ),
+      );
+    }
+    if (nom is! String || nom.trim().isEmpty) {
+      return Echec<ConfigCoffre>(
+        EchecFormat(message: 'Nom du coffre absent.', source: source),
+      );
+    }
+
+    final Object? creeLe = brut[ClesConfig.creeLe];
+    final Object? types = brut[ClesConfig.typesPersonnalises];
+    final Object? description = brut[ClesConfig.description];
+    final Object? couverture = brut[ClesConfig.couverture];
+    final Object? modele = brut[ClesConfig.modeleDepart];
+
+    return Succes<ConfigCoffre>(
+      ConfigCoffre(
+        nom: nom,
+        description: description is String ? description : '',
+        couverture: couverture is String && couverture.isNotEmpty
+            ? couverture
+            : null,
+        versionSchema: version,
+        modeleDepart: ModeleDepart.depuisCode(modele is String ? modele : null),
+        creeLe: creeLe is String ? DateTime.tryParse(creeLe)?.toUtc() : null,
+        typesPersonnalises: types is List<Object?> ? types : const <Object?>[],
+        autres: <String, Object?>{
+          for (final MapEntry<String, Object?> e in brut.entries)
+            if (!ClesConfig.connues.contains(e.key)) e.key: e.value,
+        },
+      ),
+    );
+  }
+
+  /// Objet JSON, clés connues d'abord (ordre stable), puis clés inconnues.
+  Map<String, Object?> versJson() => <String, Object?>{
+    ClesConfig.format: identifiantFormat,
+    ClesConfig.versionSchema: versionSchema,
+    ClesConfig.nom: nom,
+    ClesConfig.description: description,
+    ClesConfig.couverture: couverture,
+    ClesConfig.modeleDepart: modeleDepart?.code,
+    ClesConfig.creeLe: creeLe?.toUtc().toIso8601String(),
+    ClesConfig.typesPersonnalises: typesPersonnalises,
+    ...autres,
+  };
+
+  /// Texte JSON indenté, lisible et stable (diffs propres sous git).
+  String versTexteJson() =>
+      '${const JsonEncoder.withIndent('  ').convert(versJson())}\n';
+
+  ConfigCoffre copyWith({String? nom, String? description}) => ConfigCoffre(
+    nom: nom ?? this.nom,
+    description: description ?? this.description,
+    couverture: couverture,
+    versionSchema: versionSchema,
+    modeleDepart: modeleDepart,
+    creeLe: creeLe,
+    typesPersonnalises: typesPersonnalises,
+    autres: autres,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is ConfigCoffre &&
+      other.nom == nom &&
+      other.description == description &&
+      other.couverture == couverture &&
+      other.versionSchema == versionSchema &&
+      other.modeleDepart == modeleDepart &&
+      other.creeLe == creeLe &&
+      // Comparaison structurelle via le JSON : listes et maps imbriquées.
+      jsonEncode(other.typesPersonnalises) == jsonEncode(typesPersonnalises) &&
+      jsonEncode(other.autres) == jsonEncode(autres);
+
+  @override
+  int get hashCode => Object.hash(
+    nom,
+    description,
+    couverture,
+    versionSchema,
+    modeleDepart,
+    creeLe,
+    jsonEncode(typesPersonnalises),
+    jsonEncode(autres),
+  );
+
+  @override
+  String toString() => 'ConfigCoffre($nom, v$versionSchema)';
+}

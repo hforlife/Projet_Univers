@@ -8,9 +8,13 @@ environment:
   flutter: ">=3.38.0"
 
 dependencies:
-  # Index SQLite (Drift + FTS5) : utilisé à partir du lot 1.
+  # Import / export ZIP des coffres.
+  archive: ^4.7.1
+  # Index SQLite (Drift + FTS5).
   drift: ^2.31.0
   drift_flutter: ^0.2.8
+  # Dialogues natifs : dossier du coffre, couverture, ZIP.
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
   flutter_localizations:

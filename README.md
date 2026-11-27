@@ -45,6 +45,7 @@ lib/
   core/
     domain/               types partagés (TypeEntite)
     erreurs/              journal local des erreurs
+    fichiers/             écriture atomique (temporaire puis renommage)
     l10n/                 fichiers ARB (fr = référence, en = à traduire)
     preferences/          accès aux préférences locales
     result/               Failure (scellée) et Result<T>
@@ -52,7 +53,30 @@ lib/
     theme/                tokens de design, thèmes M3, couleurs par type
     widgets/              widgets génériques
   features/<feature>/{data,domain,application,presentation}
+    coffres/              création, ouverture, index Drift, récents, ZIP
 prototypes/               démos d'éditeur (voir DECISION_EDITEUR.md)
 ```
 
 Le code généré (`*.g.dart`, `lib/core/l10n/generated/`) n'est pas versionné.
+
+## Un coffre
+
+Un coffre est un dossier ordinaire, lisible par Obsidian :
+
+```
+MonUnivers/
+  .univers/config.json      nom, description, couverture, version du schéma
+  .univers/index.sqlite     index Drift (reconstructible, jamais exporté)
+  .univers/sauvegardes/
+  Personnages/ Lieux/ Factions/ Evenements/ Pouvoirs/ Objets/ Especes/
+  Notes/ Chapitres/ Medias/
+```
+
+- **Ordinateur** : le coffre est créé où l'on veut (par défaut
+  `Documents/Projet Univers/`) ; « Ouvrir » accepte aussi un vault Obsidian,
+  auquel seul `.univers/` est ajouté.
+- **Android** : les coffres vivent dans le dossier de l'appli ; on les échange
+  par ZIP (import depuis l'accueil, export depuis l'espace de travail, déposé
+  dans `Android/data/<appli>/files/Exports/`).
+- Un index illisible ou créé par une version plus récente est supprimé et
+  recréé : les fichiers `.md` restent la source de vérité.

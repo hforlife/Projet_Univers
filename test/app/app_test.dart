@@ -38,17 +38,25 @@ void main() {
       expect(Localizations.localeOf(contexte), const Locale('fr'));
     });
 
-    testWidgets("les boutons de coffre sont désactivés jusqu'au lot 1", (
+    testWidgets('les boutons de coffre sont actifs', (
       WidgetTester tester,
     ) async {
       await monterApp(tester);
-      final FilledButton creer = tester.widget<FilledButton>(
-        find.ancestor(
-          of: find.text('Créer un coffre'),
-          matching: find.byWidgetPredicate((Widget w) => w is FilledButton),
-        ),
-      );
-      expect(creer.onPressed, isNull);
+      for (final String libelle in <String>[
+        'Créer un coffre',
+        'Ouvrir un coffre',
+        'Importer un coffre (.zip)',
+      ]) {
+        final ButtonStyleButton bouton = tester.widget<ButtonStyleButton>(
+          find.ancestor(
+            of: find.text(libelle),
+            matching: find.byWidgetPredicate(
+              (Widget w) => w is ButtonStyleButton,
+            ),
+          ),
+        );
+        expect(bouton.onPressed, isNotNull, reason: libelle);
+      }
     });
 
     testWidgets('respecte les préférences enregistrées', (
@@ -83,8 +91,8 @@ void main() {
     });
 
     testWidgets("ouvre l'espace de travail vide", (WidgetTester tester) async {
-      await monterApp(tester);
-      await tester.tap(find.text("Aperçu de l'espace de travail"));
+      final ProviderContainer conteneur = await monterApp(tester);
+      conteneur.read(routeurProvider).go(RouteApp.espace.chemin);
       await tester.pumpAndSettle();
       expect(find.byType(EspaceScreen), findsOneWidget);
       expect(find.text('Aucun coffre ouvert'), findsOneWidget);
@@ -103,10 +111,11 @@ void main() {
       expect(find.byType(AccueilScreen), findsOneWidget);
     });
 
-    test('les trois routes du lot 0 sont déclarées', () {
+    test('les routes sont déclarées', () {
       expect(RouteApp.values.map((RouteApp r) => r.chemin), <String>[
         '/',
         '/espace',
+        '/coffres/nouveau',
         '/parametres',
       ]);
     });

@@ -2,6 +2,7 @@
 enum RouteApp {
   accueil(chemin: '/'),
   espace(chemin: '/espace'),
+  nouveauCoffre(chemin: '/coffres/nouveau'),
   parametres(chemin: '/parametres')
   ;
 

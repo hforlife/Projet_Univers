@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projet_univers/app/projet_univers_app.dart';
 import 'package:projet_univers/core/preferences/shared_preferences_provider.dart';
+import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
+import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'plateforme_factice.dart';
 
 /// Monte l'application complète avec des préférences en mémoire.
 ///
@@ -11,11 +15,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<ProviderContainer> monterApp(
   WidgetTester tester, {
   Map<String, Object> preferencesInitiales = const <String, Object>{},
+  PlateformeCoffres? plateforme,
 }) async {
   SharedPreferences.setMockInitialValues(preferencesInitiales);
   final SharedPreferences preferences = await SharedPreferences.getInstance();
   final ProviderContainer conteneur = ProviderContainer(
-    overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(preferences),
+      // Jamais de vrai dialogue ni de path_provider dans les tests.
+      plateformeCoffresProvider.overrideWithValue(
+        plateforme ?? PlateformeFactice(dossierParDefaut: '/coffres-test'),
+      ),
+    ],
   );
   addTearDown(conteneur.dispose);
   await tester.pumpWidget(

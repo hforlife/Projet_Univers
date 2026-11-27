@@ -1,74 +1,299 @@
 {
   "@@locale": "fr",
-
   "appTitre": "Projet Univers",
-  "@appTitre": { "description": "Nom de l'application (provisoire)." },
-
+  "@appTitre": {
+    "description": "Nom de l'application (provisoire)."
+  },
   "accueilSousTitre": "Construis ton univers de fiction, fiche après fiche. Tout reste sur ton appareil.",
-  "@accueilSousTitre": { "description": "Phrase d'accroche de l'écran d'accueil." },
+  "@accueilSousTitre": {
+    "description": "Phrase d'accroche de l'écran d'accueil."
+  },
   "accueilCreerCoffre": "Créer un coffre",
-  "@accueilCreerCoffre": { "description": "Bouton de création d'un coffre (un dossier = un univers)." },
+  "@accueilCreerCoffre": {
+    "description": "Bouton de création d'un coffre (un dossier = un univers)."
+  },
   "accueilOuvrirCoffre": "Ouvrir un coffre",
-  "@accueilOuvrirCoffre": { "description": "Bouton d'ouverture d'un coffre existant." },
-  "accueilBientot": "La création et l'ouverture des coffres arrivent dans la prochaine version.",
-  "@accueilBientot": { "description": "Indique que les boutons de coffre ne sont pas encore actifs." },
-  "accueilApercuEspace": "Aperçu de l'espace de travail",
-  "@accueilApercuEspace": { "description": "Lien vers l'espace de travail (vide au lot 0)." },
+  "@accueilOuvrirCoffre": {
+    "description": "Bouton d'ouverture d'un coffre existant."
+  },
   "accueilTypesFiches": "Types de fiches",
-  "@accueilTypesFiches": { "description": "Titre de la liste des types de fiches." },
-
+  "@accueilTypesFiches": {
+    "description": "Titre de la liste des types de fiches."
+  },
   "typePersonnage": "Personnage",
-  "@typePersonnage": { "description": "Type de fiche." },
+  "@typePersonnage": {
+    "description": "Type de fiche."
+  },
   "typeLieu": "Lieu",
-  "@typeLieu": { "description": "Type de fiche." },
+  "@typeLieu": {
+    "description": "Type de fiche."
+  },
   "typeFaction": "Faction",
-  "@typeFaction": { "description": "Type de fiche." },
+  "@typeFaction": {
+    "description": "Type de fiche."
+  },
   "typeEvenement": "Événement",
-  "@typeEvenement": { "description": "Type de fiche." },
+  "@typeEvenement": {
+    "description": "Type de fiche."
+  },
   "typePouvoir": "Système de pouvoir",
-  "@typePouvoir": { "description": "Type de fiche." },
+  "@typePouvoir": {
+    "description": "Type de fiche."
+  },
   "typeObjet": "Objet",
-  "@typeObjet": { "description": "Type de fiche." },
+  "@typeObjet": {
+    "description": "Type de fiche."
+  },
   "typeEspece": "Espèce",
-  "@typeEspece": { "description": "Type de fiche." },
+  "@typeEspece": {
+    "description": "Type de fiche."
+  },
   "typeNote": "Note",
-  "@typeNote": { "description": "Type de fiche." },
-
+  "@typeNote": {
+    "description": "Type de fiche."
+  },
   "espaceTitre": "Espace de travail",
-  "@espaceTitre": { "description": "Titre de l'espace de travail d'un coffre." },
+  "@espaceTitre": {
+    "description": "Titre de l'espace de travail d'un coffre."
+  },
   "espaceAucunCoffre": "Aucun coffre ouvert",
-  "@espaceAucunCoffre": { "description": "État vide de l'espace de travail." },
+  "@espaceAucunCoffre": {
+    "description": "État vide de l'espace de travail."
+  },
   "espaceAucunCoffreDetail": "Crée ou ouvre un coffre depuis l'accueil pour commencer à écrire.",
-  "@espaceAucunCoffreDetail": { "description": "Explication de l'état vide de l'espace de travail." },
-
+  "@espaceAucunCoffreDetail": {
+    "description": "Explication de l'état vide de l'espace de travail."
+  },
   "parametresTitre": "Paramètres",
-  "@parametresTitre": { "description": "Titre de l'écran des paramètres." },
+  "@parametresTitre": {
+    "description": "Titre de l'écran des paramètres."
+  },
   "parametresLangue": "Langue",
-  "@parametresLangue": { "description": "Section du choix de la langue." },
+  "@parametresLangue": {
+    "description": "Section du choix de la langue."
+  },
   "parametresLangueFrancais": "Français",
-  "@parametresLangueFrancais": { "description": "Option de langue (toujours écrite dans sa propre langue)." },
+  "@parametresLangueFrancais": {
+    "description": "Option de langue (toujours écrite dans sa propre langue)."
+  },
   "parametresLangueAnglais": "English",
-  "@parametresLangueAnglais": { "description": "Option de langue (toujours écrite dans sa propre langue)." },
+  "@parametresLangueAnglais": {
+    "description": "Option de langue (toujours écrite dans sa propre langue)."
+  },
   "parametresLangueSysteme": "Langue du système",
-  "@parametresLangueSysteme": { "description": "Option : suivre la langue de l'appareil." },
+  "@parametresLangueSysteme": {
+    "description": "Option : suivre la langue de l'appareil."
+  },
   "parametresLangueAvertissement": "La traduction anglaise est en cours : les textes manquants restent en français.",
-  "@parametresLangueAvertissement": { "description": "Avertissement affiché sous le choix de la langue." },
+  "@parametresLangueAvertissement": {
+    "description": "Avertissement affiché sous le choix de la langue."
+  },
   "parametresTheme": "Thème",
-  "@parametresTheme": { "description": "Section du choix du thème." },
+  "@parametresTheme": {
+    "description": "Section du choix du thème."
+  },
   "parametresThemeSombre": "Sombre",
-  "@parametresThemeSombre": { "description": "Option de thème." },
+  "@parametresThemeSombre": {
+    "description": "Option de thème."
+  },
   "parametresThemeClair": "Clair",
-  "@parametresThemeClair": { "description": "Option de thème." },
+  "@parametresThemeClair": {
+    "description": "Option de thème."
+  },
   "parametresThemeSysteme": "Système",
-  "@parametresThemeSysteme": { "description": "Option de thème : suivre l'appareil." },
+  "@parametresThemeSysteme": {
+    "description": "Option de thème : suivre l'appareil."
+  },
   "parametresEchecEnregistrement": "Impossible d'enregistrer ce réglage. Réessaie.",
-  "@parametresEchecEnregistrement": { "description": "Message d'erreur quand une préférence n'a pas pu être enregistrée." },
-
+  "@parametresEchecEnregistrement": {
+    "description": "Message d'erreur quand une préférence n'a pas pu être enregistrée."
+  },
   "actionParametres": "Paramètres",
-  "@actionParametres": { "description": "Infobulle du bouton d'accès aux paramètres." },
+  "@actionParametres": {
+    "description": "Infobulle du bouton d'accès aux paramètres."
+  },
   "actionRetourAccueil": "Retour à l'accueil",
-  "@actionRetourAccueil": { "description": "Bouton de retour à l'accueil." },
-
+  "@actionRetourAccueil": {
+    "description": "Bouton de retour à l'accueil."
+  },
   "erreurPageIntrouvable": "Page introuvable",
-  "@erreurPageIntrouvable": { "description": "Titre de l'écran affiché pour une route inconnue." }
+  "@erreurPageIntrouvable": {
+    "description": "Titre de l'écran affiché pour une route inconnue."
+  },
+  "accueilImporterZip": "Importer un coffre (.zip)",
+  "@accueilImporterZip": {
+    "description": "Bouton d'import d'un coffre archivé."
+  },
+  "accueilCoffresRecents": "Coffres récents",
+  "@accueilCoffresRecents": {
+    "description": "Titre de la liste des coffres récents."
+  },
+  "accueilAucunRecent": "Aucun coffre récent. Crée ton premier univers !",
+  "@accueilAucunRecent": {
+    "description": "État vide des coffres récents."
+  },
+  "accueilRetirerRecent": "Retirer de la liste",
+  "@accueilRetirerRecent": {
+    "description": "Retire un coffre des récents sans supprimer le dossier."
+  },
+  "accueilCoffreIntrouvable": "Dossier introuvable",
+  "@accueilCoffreIntrouvable": {
+    "description": "Le dossier d'un coffre récent n'existe plus."
+  },
+  "accueilChoisirCoffre": "Choisir un coffre",
+  "@accueilChoisirCoffre": {
+    "description": "Titre de la liste des coffres de l'appareil (Android)."
+  },
+  "accueilAucunCoffreLocal": "Aucun coffre sur cet appareil. Crée-en un ou importe une archive.",
+  "@accueilAucunCoffreLocal": {
+    "description": "Aucun coffre dans le dossier de l'appli (Android)."
+  },
+  "creationTitre": "Nouveau coffre",
+  "@creationTitre": {
+    "description": "Titre de l'assistant de création de coffre."
+  },
+  "creationNom": "Nom de l'univers",
+  "@creationNom": {
+    "description": "Champ du nom du coffre."
+  },
+  "creationNomAide": "C'est aussi le nom du dossier du coffre.",
+  "@creationNomAide": {
+    "description": "Aide sous le champ du nom."
+  },
+  "creationNomVide": "Donne un nom à ton univers.",
+  "@creationNomVide": {
+    "description": "Erreur : nom vide."
+  },
+  "creationDescription": "Description (facultative)",
+  "@creationDescription": {
+    "description": "Champ de description du coffre."
+  },
+  "creationModele": "Modèle de départ",
+  "@creationModele": {
+    "description": "Section du choix du modèle de départ."
+  },
+  "creationModeleVide": "Vide",
+  "@creationModeleVide": {
+    "description": "Modèle de départ."
+  },
+  "creationModeleVideDetail": "Seulement les dossiers, aucune fiche.",
+  "@creationModeleVideDetail": {
+    "description": "Explication du modèle vide."
+  },
+  "creationModeleMonUnivers": "Mon univers",
+  "@creationModeleMonUnivers": {
+    "description": "Modèle de départ."
+  },
+  "creationModeleMonUniversDetail": "Un univers original, avec des notes pour bien démarrer.",
+  "@creationModeleMonUniversDetail": {
+    "description": "Explication du modèle « Mon univers »."
+  },
+  "creationModeleExistant": "Univers existant",
+  "@creationModeleExistant": {
+    "description": "Modèle de départ."
+  },
+  "creationModeleExistantDetail": "Cartographier une œuvre que tu aimes, pour ton usage personnel.",
+  "@creationModeleExistantDetail": {
+    "description": "Explication du modèle « Univers existant »."
+  },
+  "creationCouverture": "Image de couverture (facultative)",
+  "@creationCouverture": {
+    "description": "Section de l'image de couverture."
+  },
+  "creationChoisirImage": "Choisir une image",
+  "@creationChoisirImage": {
+    "description": "Bouton de choix de la couverture."
+  },
+  "creationRetirerImage": "Retirer l'image",
+  "@creationRetirerImage": {
+    "description": "Bouton pour retirer la couverture choisie."
+  },
+  "creationEmplacement": "Emplacement",
+  "@creationEmplacement": {
+    "description": "Section du dossier où créer le coffre."
+  },
+  "creationChanger": "Changer",
+  "@creationChanger": {
+    "description": "Bouton pour changer l'emplacement."
+  },
+  "creationCreer": "Créer le coffre",
+  "@creationCreer": {
+    "description": "Bouton de validation de l'assistant."
+  },
+  "espaceExporter": "Exporter en ZIP",
+  "@espaceExporter": {
+    "description": "Action d'export du coffre ouvert."
+  },
+  "espaceFermer": "Fermer le coffre",
+  "@espaceFermer": {
+    "description": "Action de fermeture du coffre ouvert."
+  },
+  "espaceAucuneFiche": "Aucune fiche pour l'instant",
+  "@espaceAucuneFiche": {
+    "description": "État vide d'un coffre ouvert."
+  },
+  "espaceAucuneFicheDetail": "La création des fiches arrive dans la prochaine version.",
+  "@espaceAucuneFicheDetail": {
+    "description": "Explication de l'état vide d'un coffre ouvert."
+  },
+  "erreurDossierExiste": "Un dossier de ce nom existe déjà à cet emplacement et n'est pas vide.",
+  "@erreurDossierExiste": {
+    "description": "Erreur de création : dossier déjà pris."
+  },
+  "erreurValidation": "Cette donnée n'est pas acceptée.",
+  "@erreurValidation": {
+    "description": "Erreur générique de validation."
+  },
+  "erreurFormat": "Fichier mal formé, ou créé par une version plus récente de l'appli.",
+  "@erreurFormat": {
+    "description": "Erreur : contenu illisible."
+  },
+  "erreurIndex": "L'index du coffre n'a pas pu être ouvert.",
+  "@erreurIndex": {
+    "description": "Erreur d'ouverture de l'index SQLite."
+  },
+  "erreurPreferences": "Impossible d'enregistrer les préférences.",
+  "@erreurPreferences": {
+    "description": "Erreur de préférences."
+  },
+  "erreurInattendue": "Une erreur inattendue s'est produite.",
+  "@erreurInattendue": {
+    "description": "Erreur non classée."
+  },
+  "creationDossierFinal": "Le coffre sera créé dans : {chemin}",
+  "@creationDossierFinal": {
+    "description": "Chemin final du coffre.",
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  },
+  "espaceDossier": "Dossier : {chemin}",
+  "@espaceDossier": {
+    "description": "Chemin du coffre ouvert.",
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  },
+  "espaceExporte": "Coffre exporté : {chemin}",
+  "@espaceExporte": {
+    "description": "Confirmation d'export.",
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  },
+  "erreurFichier": "Lecture ou écriture impossible : {chemin}",
+  "@erreurFichier": {
+    "description": "Erreur de fichier.",
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  }
 }
