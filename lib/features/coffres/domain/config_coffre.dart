@@ -15,6 +15,7 @@ abstract final class ClesConfig {
   static const String modeleDepart = 'modeleDepart';
   static const String creeLe = 'creeLe';
   static const String typesPersonnalises = 'typesPersonnalises';
+  static const String champsPersonnalises = 'champsPersonnalises';
 
   /// Clés connues, dans l'ordre d'écriture.
   static const List<String> connues = <String>[
@@ -26,6 +27,7 @@ abstract final class ClesConfig {
     modeleDepart,
     creeLe,
     typesPersonnalises,
+    champsPersonnalises,
   ];
 }
 
@@ -43,6 +45,7 @@ class ConfigCoffre {
     this.modeleDepart,
     this.creeLe,
     this.typesPersonnalises = const <Object?>[],
+    this.champsPersonnalises = const <String, Object?>{},
     this.autres = const <String, Object?>{},
   });
 
@@ -63,8 +66,12 @@ class ConfigCoffre {
   final ModeleDepart? modeleDepart;
   final DateTime? creeLe;
 
-  /// Types personnalisés, gardés bruts jusqu'au lot 2 qui les typera.
+  /// Types personnalisés, en JSON brut : `RegistreTypes` les interprète
+  /// et ignore les entrées invalides sans les supprimer du fichier.
   final List<Object?> typesPersonnalises;
+
+  /// Champs personnalisés par code de type, en JSON brut.
+  final Map<String, Object?> champsPersonnalises;
 
   /// Clés inconnues, conservées sans perte.
   final Map<String, Object?> autres;
@@ -122,6 +129,7 @@ class ConfigCoffre {
 
     final Object? creeLe = brut[ClesConfig.creeLe];
     final Object? types = brut[ClesConfig.typesPersonnalises];
+    final Object? champs = brut[ClesConfig.champsPersonnalises];
     final Object? description = brut[ClesConfig.description];
     final Object? couverture = brut[ClesConfig.couverture];
     final Object? modele = brut[ClesConfig.modeleDepart];
@@ -137,6 +145,9 @@ class ConfigCoffre {
         modeleDepart: ModeleDepart.depuisCode(modele is String ? modele : null),
         creeLe: creeLe is String ? DateTime.tryParse(creeLe)?.toUtc() : null,
         typesPersonnalises: types is List<Object?> ? types : const <Object?>[],
+        champsPersonnalises: champs is Map<String, Object?>
+            ? champs
+            : const <String, Object?>{},
         autres: <String, Object?>{
           for (final MapEntry<String, Object?> e in brut.entries)
             if (!ClesConfig.connues.contains(e.key)) e.key: e.value,
@@ -155,6 +166,7 @@ class ConfigCoffre {
     ClesConfig.modeleDepart: modeleDepart?.code,
     ClesConfig.creeLe: creeLe?.toUtc().toIso8601String(),
     ClesConfig.typesPersonnalises: typesPersonnalises,
+    ClesConfig.champsPersonnalises: champsPersonnalises,
     ...autres,
   };
 
@@ -162,14 +174,20 @@ class ConfigCoffre {
   String versTexteJson() =>
       '${const JsonEncoder.withIndent('  ').convert(versJson())}\n';
 
-  ConfigCoffre copyWith({String? nom, String? description}) => ConfigCoffre(
+  ConfigCoffre copyWith({
+    String? nom,
+    String? description,
+    List<Object?>? typesPersonnalises,
+    Map<String, Object?>? champsPersonnalises,
+  }) => ConfigCoffre(
     nom: nom ?? this.nom,
     description: description ?? this.description,
     couverture: couverture,
     versionSchema: versionSchema,
     modeleDepart: modeleDepart,
     creeLe: creeLe,
-    typesPersonnalises: typesPersonnalises,
+    typesPersonnalises: typesPersonnalises ?? this.typesPersonnalises,
+    champsPersonnalises: champsPersonnalises ?? this.champsPersonnalises,
     autres: autres,
   );
 
@@ -184,6 +202,8 @@ class ConfigCoffre {
       other.creeLe == creeLe &&
       // Comparaison structurelle via le JSON : listes et maps imbriquées.
       jsonEncode(other.typesPersonnalises) == jsonEncode(typesPersonnalises) &&
+      jsonEncode(other.champsPersonnalises) ==
+          jsonEncode(champsPersonnalises) &&
       jsonEncode(other.autres) == jsonEncode(autres);
 
   @override
@@ -195,6 +215,7 @@ class ConfigCoffre {
     modeleDepart,
     creeLe,
     jsonEncode(typesPersonnalises),
+    jsonEncode(champsPersonnalises),
     jsonEncode(autres),
   );
 

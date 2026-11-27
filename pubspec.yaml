@@ -11,6 +11,8 @@ dependencies:
   # Import / export ZIP des coffres.
   archive: ^4.7.1
   # Index SQLite (Drift + FTS5).
+  collection: ^1.19.1
+  crypto: ^3.0.8
   drift: ^2.35.4
   drift_flutter: ^0.3.1
   # Dialogues natifs : dossier du coffre, couverture, ZIP.
@@ -30,6 +32,7 @@ dependencies:
   ulid: ^2.2.1
   watcher: ^1.2.1
   yaml: ^3.1.4
+  yaml_edit: ^2.2.4
 
 dev_dependencies:
   build_runner: ^2.17.1

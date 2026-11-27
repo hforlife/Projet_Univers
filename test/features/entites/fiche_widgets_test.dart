@@ -1,0 +1,88 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:projet_univers/core/domain/type_entite.dart';
+import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
+import 'package:projet_univers/core/preferences/shared_preferences_provider.dart';
+import 'package:projet_univers/features/entites/domain/schemas_natifs.dart';
+import 'package:projet_univers/features/entites/domain/type_fiche.dart';
+import 'package:projet_univers/features/entites/presentation/widgets/champ_formulaire.dart';
+import 'package:projet_univers/features/entites/presentation/widgets/panneau_questions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> monter(WidgetTester tester, Widget enfant) async {
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: MaterialApp(
+        locale: const Locale('fr'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const <LocalizationsDelegate<Object?>>[
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        home: Scaffold(body: SingleChildScrollView(child: enfant)),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  final TypeFiche personnage = SchemasNatifs.pour(TypeEntite.personnage);
+
+  testWidgets('questions guides en français, masquables', (
+    WidgetTester tester,
+  ) async {
+    await monter(tester, PanneauQuestions(type: personnage));
+    expect(find.text('Questions guides'), findsOneWidget);
+    expect(
+      find.text('• Que veut ce personnage plus que tout ?'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Masquer les questions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Questions guides'), findsNothing);
+    expect(find.text('Afficher les questions guides'), findsOneWidget);
+  });
+
+  testWidgets('champ à choix : libellés traduits, valeur YAML écrite', (
+    WidgetTester tester,
+  ) async {
+    Object? valeur = 'absent';
+    await monter(
+      tester,
+      ChampFormulaire(
+        definition: personnage.champ('statut')!,
+        valeur: null,
+        surChangement: (Object? v) => valeur = v,
+      ),
+    );
+    expect(find.text('Statut'), findsOneWidget);
+    await tester.tap(find.text('—'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mort').last);
+    await tester.pumpAndSettle();
+    expect(valeur, 'mort');
+  });
+
+  testWidgets('champ lien : saisie sans crochets, valeur avec', (
+    WidgetTester tester,
+  ) async {
+    Object? valeur;
+    await monter(
+      tester,
+      ChampFormulaire(
+        definition: personnage.champ('origine')!,
+        valeur: '[[Fuchsia]]',
+        surChangement: (Object? v) => valeur = v,
+      ),
+    );
+    expect(find.text('Fuchsia'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'Village de Fuchsia');
+    expect(valeur, '[[Village de Fuchsia]]');
+  });
+}

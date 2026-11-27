@@ -1,0 +1,106 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
+import 'package:projet_univers/core/result/failure.dart';
+import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/core/routing/route_app.dart';
+import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
+import 'package:projet_univers/features/coffres/data/coffre_repository.dart';
+import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
+import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
+import 'package:projet_univers/features/entites/application/entite_service.dart';
+import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/entites/domain/definition_champ.dart';
+import 'package:projet_univers/features/entites/domain/entite.dart';
+import 'package:projet_univers/features/entites/domain/registre_types.dart';
+import 'package:projet_univers/features/entites/domain/type_fiche.dart';
+import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
+
+/// Parcours déclenchés depuis l'espace de travail.
+abstract final class ActionsFiches {
+  /// Ouvre la fiche [chemin].
+  static Future<void> ouvrir(BuildContext context, String chemin) =>
+      context.push(
+        Uri(
+          path: RouteApp.fiche.chemin,
+          queryParameters: <String, String>{RouteApp.parametreChemin: chemin},
+        ).toString(),
+      );
+
+  /// « Nouvelle fiche » : choix du type (ou création d'un type), titre,
+  /// création du fichier, puis ouverture de la fiche.
+  static Future<void> creer(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ChoixType? choix = await DialoguesFiche.choisirType(
+      context,
+      ref.read(registreTypesProvider),
+    );
+    if (choix == null || !context.mounted) return;
+
+    final TypeFiche? type = switch (choix) {
+      TypeExistant(:final TypeFiche type) => type,
+      NouveauType() => await _creerType(context, ref),
+    };
+    if (type == null || !context.mounted) return;
+
+    final String? titre = await DialoguesFiche.demanderTexte(
+      context,
+      titre: l10n.ficheNouvelle,
+      libelle: l10n.ficheTitre,
+      messageVide: l10n.ficheTitreVide,
+    );
+    final EntiteService? service = ref.read(entiteServiceProvider);
+    if (titre == null || service == null || !context.mounted) return;
+
+    final Result<Entite> r = await service.creer(type: type, titre: titre);
+    if (!context.mounted) return;
+    switch (r) {
+      case Succes<Entite>(:final Entite valeur):
+        await ouvrir(context, valeur.chemin!);
+      case Echec<Entite>(:final Failure failure):
+        afficherEchec(context, failure);
+    }
+  }
+
+  /// Demande un nom, ajoute le type à `config.json` et le renvoie.
+  static Future<TypeFiche?> _creerType(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final RegistreTypes registre = ref.read(registreTypesProvider);
+    final String? libelle = await DialoguesFiche.demanderTexte(
+      context,
+      titre: l10n.typeNouveauTitre,
+      libelle: l10n.typeNouveauLibelle,
+      messageVide: l10n.typeNouveauInvalide,
+      valider: (String v) =>
+          registre.codeTypeDisponible(DefinitionChamp.cleDepuisLibelle(v))
+          ? null
+          : l10n.typeNouveauInvalide,
+    );
+    if (libelle == null) return null;
+    final String code = DefinitionChamp.cleDepuisLibelle(libelle);
+    final Result<Object?> r = await ref
+        .read(coffreOuvertControleurProvider.notifier)
+        .modifierConfig(
+          (ConfigCoffre c) => c.copyWith(
+            typesPersonnalises: <Object?>[
+              ...c.typesPersonnalises,
+              <String, Object?>{
+                'code': code,
+                'libelle': libelle,
+                'dossier': CoffreRepository.nomDeDossier(libelle),
+                'champs': const <Object?>[],
+              },
+            ],
+          ),
+        );
+    if (r case Echec<Object?>(:final Failure failure)) {
+      if (context.mounted) afficherEchec(context, failure);
+      return null;
+    }
+    return ref.read(registreTypesProvider).type(code);
+  }
+}

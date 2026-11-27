@@ -10,7 +10,9 @@ import 'package:projet_univers/features/coffres/data/archive_coffre.dart';
 import 'package:projet_univers/features/coffres/data/coffre_repository.dart';
 import 'package:projet_univers/features/coffres/data/coffres_recents_repository.dart';
 import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
+import 'package:projet_univers/features/coffres/domain/coffre.dart';
 import 'package:projet_univers/features/coffres/domain/coffre_recent.dart';
+import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'coffres_providers.g.dart';
@@ -122,6 +124,35 @@ class CoffreOuvertControleur extends _$CoffreOuvertControleur {
       JournalErreurs.consigner(failure);
     }
     return r;
+  }
+
+  /// Modifie `config.json` du coffre ouvert (types et champs
+  /// personnalisés…). L'index reste ouvert.
+  Future<Result<CoffreOuvert>> modifierConfig(
+    ConfigCoffre Function(ConfigCoffre actuelle) modification,
+  ) async {
+    final CoffreOuvert? ouvert = state;
+    if (ouvert == null) {
+      return const Echec<CoffreOuvert>(
+        EchecValidation(message: 'Aucun coffre ouvert.'),
+      );
+    }
+    final Coffre modifie = Coffre(
+      racine: ouvert.coffre.racine,
+      config: modification(ouvert.coffre.config),
+    );
+    final Result<Coffre> r = await ref
+        .read(coffreRepositoryProvider)
+        .enregistrerConfig(modifie);
+    switch (r) {
+      case Succes<Coffre>(:final Coffre valeur):
+        final CoffreOuvert nouveau = ouvert.avecCoffre(valeur);
+        _definir(nouveau);
+        return Succes<CoffreOuvert>(nouveau);
+      case Echec<Coffre>(:final Failure failure):
+        JournalErreurs.consigner(failure);
+        return Echec<CoffreOuvert>(failure);
+    }
   }
 
   /// Ferme le coffre ouvert (l'index est refermé proprement).

@@ -1,0 +1,129 @@
+import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
+import 'package:projet_univers/core/result/failure.dart';
+import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/features/entites/data/entite_repository.dart';
+import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
+import 'package:projet_univers/features/entites/domain/entite.dart';
+import 'package:projet_univers/features/entites/domain/type_fiche.dart';
+import 'package:ulid/ulid.dart';
+
+/// Cas d'usage des fiches d'un coffre ouvert.
+///
+/// Règle d'or : le FICHIER est écrit d'abord (atomiquement), l'index
+/// ensuite. Si l'indexation échoue, la fiche est bien enregistrée :
+/// l'échec est consigné, et la synchronisation suivante réparera
+/// l'index (l'empreinte du fichier ne correspondra plus).
+class EntiteService {
+  const new({required this.depot, required this.indexeur});
+
+  final EntiteRepository depot;
+  final IndexeurFiches indexeur;
+
+  /// Crée une fiche de [type] intitulée [titre] dans le dossier du type.
+  Future<Result<Entite>> creer({
+    required TypeFiche type,
+    required String titre,
+  }) async {
+    final String t = titre.trim();
+    if (t.isEmpty) {
+      return const Echec<Entite>(
+        EchecValidation(message: 'Titre vide.', champ: 'titre'),
+      );
+    }
+    final Entite neuve = Entite(
+      donnees: <String, Object?>{
+        ClesFiche.id: Ulid().toBase32(),
+        ClesFiche.type: type.code,
+        ClesFiche.titre: t,
+      },
+      chemin: depot.cheminLibre(type.dossier, t),
+    );
+    return await enregistrer(neuve);
+  }
+
+  /// Lit une fiche du coffre.
+  Future<Result<Entite>> lire(String chemin) async =>
+      (await depot.lire(chemin)).map(((Entite, String) r) => r.$1);
+
+  /// Enregistre une fiche (fichier puis index) et la renvoie relue.
+  Future<Result<Entite>> enregistrer(Entite entite) async {
+    final Result<(Entite, String)> r = await depot.enregistrer(entite);
+    switch (r) {
+      case Succes<(Entite, String)>(valeur: (final Entite e, final String t)):
+        await _indexer(e, t);
+        return Succes<Entite>(e);
+      case Echec<(Entite, String)>(:final Failure failure):
+        return Echec<Entite>(failure);
+    }
+  }
+
+  /// Supprime le fichier puis retire la fiche de l'index.
+  Future<Result<void>> supprimer(Entite entite) async {
+    final String? chemin = entite.chemin;
+    if (chemin == null) return succesVide;
+    final Result<void> r = await depot.supprimer(chemin);
+    if (r case Succes<void>()) {
+      final String? id = entite.id;
+      if (id != null) {
+        await _proteger(() => indexeur.retirer(id));
+      }
+    }
+    return r;
+  }
+
+  /// Déplace la fiche dans [dossier] et met l'index à jour.
+  Future<Result<Entite>> deplacer(Entite entite, String dossier) async {
+    final String? chemin = entite.chemin;
+    if (chemin == null) {
+      return const Echec<Entite>(
+        EchecValidation(message: 'Fiche sans chemin.', champ: 'chemin'),
+      );
+    }
+    final Result<String> r = await depot.deplacer(chemin, dossier);
+    switch (r) {
+      case Succes<String>(:final String valeur):
+        final Result<(Entite, String)> relue = await depot.lire(valeur);
+        if (relue case Succes<(Entite, String)>(
+          valeur: (final Entite e, final String t),
+        )) {
+          await _indexer(e, t);
+          return Succes<Entite>(e);
+        }
+        return Echec<Entite>(relue.failureOuNull!);
+      case Echec<String>(:final Failure failure):
+        return Echec<Entite>(failure);
+    }
+  }
+
+  /// Copie une image dans `Medias/`.
+  Future<Result<String>> importerMedia(String fichier) =>
+      depot.importerMedia(fichier);
+
+  /// Met l'index en accord avec les fichiers (ouverture du coffre).
+  Future<Result<BilanSynchronisation>> synchroniser() =>
+      Result.capturer<BilanSynchronisation>(
+        () => indexeur.synchroniser(depot),
+        versFailure: (Object erreur, StackTrace pile) => EchecIndex(
+          message: 'Synchronisation de l’index impossible.',
+          cause: erreur,
+          pileAppels: pile,
+        ),
+      );
+
+  Future<void> _indexer(Entite e, String texte) =>
+      _proteger(() => indexeur.indexer(e, texte: texte));
+
+  Future<void> _proteger(Future<void> Function() action) async {
+    try {
+      await action();
+    } on Object catch (erreur, pile) {
+      JournalErreurs.consigner(
+        EchecIndex(
+          message: 'Indexation impossible (fichier enregistré).',
+          cause: erreur,
+          pileAppels: pile,
+        ),
+      );
+    }
+  }
+}

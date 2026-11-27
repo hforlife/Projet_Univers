@@ -14,6 +14,8 @@ import 'package:projet_univers/features/coffres/application/coffres_providers.da
 import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
 import 'package:projet_univers/features/coffres/domain/coffre.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
+import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
+import 'package:projet_univers/features/entites/presentation/widgets/liste_fiches.dart';
 
 /// Espace de travail du coffre ouvert.
 ///
@@ -66,6 +68,11 @@ class EspaceScreen extends ConsumerWidget {
             onPressed: () => context.push(RouteApp.parametres.chemin),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => ActionsFiches.creer(context, ref),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.ficheNouvelle),
       ),
       body: _CorpsCoffre(coffre: coffre),
     );
@@ -149,15 +156,9 @@ class _CorpsCoffre extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: Espacements.xl),
-                // Pas d'EtatVide ici : il défile lui-même, ce qui est
-                // interdit dans une ListView.
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.note_add_outlined),
-                    title: Text(l10n.espaceAucuneFiche),
-                    subtitle: Text(l10n.espaceAucuneFicheDetail),
-                  ),
-                ),
+                const ListeFiches(),
+                // Place pour le bouton flottant.
+                const SizedBox(height: Espacements.xxl * 2),
               ],
             ),
           ),

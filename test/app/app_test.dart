@@ -116,6 +116,7 @@ void main() {
         '/',
         '/espace',
         '/coffres/nouveau',
+        '/fiche',
         '/parametres',
       ]);
     });

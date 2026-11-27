@@ -4,6 +4,7 @@ import 'package:projet_univers/core/routing/page_introuvable.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/features/accueil/presentation/accueil_screen.dart';
 import 'package:projet_univers/features/coffres/presentation/assistant_creation_screen.dart';
+import 'package:projet_univers/features/entites/presentation/fiche_screen.dart';
 import 'package:projet_univers/features/espace/presentation/espace_screen.dart';
 import 'package:projet_univers/features/parametres/presentation/parametres_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -33,6 +34,13 @@ GoRouter routeur(Ref ref) {
         name: RouteApp.nouveauCoffre.name,
         builder: (BuildContext context, GoRouterState state) =>
             const AssistantCreationScreen(),
+      ),
+      GoRoute(
+        path: RouteApp.fiche.chemin,
+        name: RouteApp.fiche.name,
+        builder: (BuildContext context, GoRouterState state) => FicheScreen(
+          chemin: state.uri.queryParameters[RouteApp.parametreChemin] ?? '',
+        ),
       ),
       GoRoute(
         path: RouteApp.parametres.chemin,

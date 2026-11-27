@@ -295,5 +295,249 @@
         "type": "String"
       }
     }
+  },
+  "champLibelle": "{cle, select, c_statut{Statut} c_age{Âge} c_origine{Origine} c_affiliation{Affiliations} c_pouvoirs{Pouvoirs} c_apparence{Apparence} c_personnalite{Personnalité} c_objectif{Objectif} c_peur{Peur} c_categorie{Catégorie} c_situe_dans{Situé dans} c_climat{Climat} c_population{Population} c_gouvernance{Gouverné par} c_description{Description} c_histoire{Histoire} c_dangers{Dangers} c_chef{Chef} c_siege{Siège} c_membres{Membres} c_allies{Alliés} c_rivaux{Rivaux} c_objectifs{Objectifs} c_valeurs{Valeurs} c_ressources{Ressources} c_date{Date} c_epoque{Époque} c_importance{Importance} c_lieu{Lieu} c_participants{Participants} c_causes{Causes} c_deroulement{Déroulement} c_consequences{Conséquences} c_rarete{Rareté} c_source{Source} c_utilisateurs{Utilisateurs} c_fonctionnement{Fonctionnement} c_limites{Limites} c_cout{Coût} c_proprietaire{Propriétaire} c_habitat{Habitat} c_esperance_vie{Espérance de vie} c_societe{Société} c_capacites{Capacités} c_faiblesses{Faiblesses} c_resume{Résumé} other{{cle}}}",
+  "@champLibelle": {
+    "description": "Libellé d'un champ natif ; la clé YAML est préfixée par « c_ » (« date » est un mot réservé ICU).",
+    "placeholders": {
+      "cle": {
+        "type": "String"
+      }
+    }
+  },
+  "optionChamp": "{valeur, select, vivant{Vivant} mort{Mort} inconnu{Inconnu} royaume{Royaume} region{Région} ville{Ville} village{Village} batiment{Bâtiment} nature{Nature} autre{Autre} clan{Clan} guilde{Guilde} culte{Culte} armee{Armée} organisation{Organisation} mineure{Mineure} majeure{Majeure} cruciale{Cruciale} commune{Commune} rare{Rare} unique{Unique} arme{Arme} artefact{Artefact} outil{Outil} vetement{Vêtement} document{Document} other{{valeur}}}",
+  "@optionChamp": {
+    "description": "Libellé d'une valeur de champ à choix.",
+    "placeholders": {
+      "valeur": {
+        "type": "String"
+      }
+    }
+  },
+  "questionGuide": "{cle, select, personnage_1{Que veut ce personnage plus que tout ?} personnage_2{Qu''est-ce qui l''empêche de l''obtenir ?} personnage_3{Quel secret cache-t-il, même à ses proches ?} personnage_4{Quel moment de son passé l''a façonné ?} personnage_5{Comment parle-t-il, comment bouge-t-il ?} lieu_1{Que ressent-on en arrivant ici pour la première fois ?} lieu_2{Qui vit ici, et de quoi vit-on ?} lieu_3{Qui détient le pouvoir sur ce lieu ?} lieu_4{Quel danger ou quel mystère s''y cache ?} lieu_5{Quelle légende raconte-t-on à son sujet ?} faction_1{Que veut cette faction, et pourquoi maintenant ?} faction_2{Comment devient-on membre, et comment la quitte-t-on ?} faction_3{Qui la dirige, et qui voudrait prendre sa place ?} faction_4{Quelles sont ses ressources et ses faiblesses ?} faction_5{Comment le peuple la voit-il ?} evenement_1{Qu''est-ce qui a déclenché cet événement ?} evenement_2{Qui en a profité, qui en a souffert ?} evenement_3{Comment s''en souvient-on aujourd''hui ?} evenement_4{Qu''est-ce qui aurait pu se passer autrement ?} evenement_5{Quelles traces a-t-il laissées dans le monde ?} pouvoir_1{D''où vient ce pouvoir ?} pouvoir_2{Que coûte-t-il à celui qui l''utilise ?} pouvoir_3{Qu''est-ce qu''il ne peut absolument pas faire ?} pouvoir_4{Qui peut l''apprendre, et comment ?} pouvoir_5{Comment la société traite-t-elle ceux qui le possèdent ?} objet_1{Qui a fabriqué cet objet, et dans quel but ?} objet_2{Que se passe-t-il quand on s''en sert ?} objet_3{Qui le possède aujourd''hui, et qui le convoite ?} objet_4{Quelle histoire raconte-t-on à son sujet ?} objet_5{Que faudrait-il pour le détruire ?} espece_1{Où vit cette espèce, et pourquoi là ?} espece_2{Comment s''organise sa société ?} espece_3{Quelles relations a-t-elle avec les autres peuples ?} espece_4{Quelle est sa plus grande force, et sa plus grande faiblesse ?} espece_5{Quel mythe raconte-t-elle sur ses origines ?} note_1{Quelle idée veux-tu garder ici ?} note_2{À quelles fiches cette note se rattache-t-elle ?} note_3{Qu''est-ce qui reste à décider ?} note_4{Quelle question ouvre-t-elle pour ton histoire ?} note_5{Où pourrais-tu l''utiliser dans ton récit ?} other{{cle}}}",
+  "@questionGuide": {
+    "description": "Question guide affichée dans une fiche (5 par type).",
+    "placeholders": {
+      "cle": {
+        "type": "String"
+      }
+    }
+  },
+  "ficheNouvelle": "Nouvelle fiche",
+  "@ficheNouvelle": {
+    "description": "Bouton de création d'une fiche."
+  },
+  "ficheChoisirType": "Quel type de fiche ?",
+  "@ficheChoisirType": {
+    "description": "Titre du choix du type d'une nouvelle fiche."
+  },
+  "ficheTitre": "Titre",
+  "@ficheTitre": {
+    "description": "Champ du titre d'une fiche."
+  },
+  "ficheTitreVide": "Donne un titre à la fiche.",
+  "@ficheTitreVide": {
+    "description": "Erreur : titre vide."
+  },
+  "ficheAlias": "Alias",
+  "@ficheAlias": {
+    "description": "Champ des alias (autres noms) d'une fiche."
+  },
+  "ficheAliasAide": "Sépare les alias par des virgules.",
+  "@ficheAliasAide": {
+    "description": "Aide du champ alias."
+  },
+  "ficheTags": "Tags",
+  "@ficheTags": {
+    "description": "Champ des tags d'une fiche."
+  },
+  "ficheTagsAide": "Séparés par des virgules ; « arc/elbaph » crée une hiérarchie.",
+  "@ficheTagsAide": {
+    "description": "Aide du champ tags."
+  },
+  "ficheLiensAide": "Noms de fiches séparés par des virgules.",
+  "@ficheLiensAide": {
+    "description": "Aide des champs de liens multiples."
+  },
+  "ficheLienAide": "Nom d'une fiche.",
+  "@ficheLienAide": {
+    "description": "Aide d'un champ de lien."
+  },
+  "ficheTexte": "Texte libre",
+  "@ficheTexte": {
+    "description": "Champ du corps Markdown de la fiche."
+  },
+  "ficheTexteAide": "Markdown ; les liens s'écrivent [[Nom de la fiche]].",
+  "@ficheTexteAide": {
+    "description": "Aide du corps de la fiche."
+  },
+  "ficheChamps": "Fiche",
+  "@ficheChamps": {
+    "description": "Section des champs du type."
+  },
+  "ficheAutresChamps": "Autres champs (conservés tels quels)",
+  "@ficheAutresChamps": {
+    "description": "Champs du front-matter inconnus du schéma."
+  },
+  "ficheValeurNonModifiable": "Valeur complexe, modifiable dans le fichier.",
+  "@ficheValeurNonModifiable": {
+    "description": "Valeur YAML qui ne correspond pas au type du champ."
+  },
+  "ficheAucun": "—",
+  "@ficheAucun": {
+    "description": "Valeur vide d'un champ à choix."
+  },
+  "ficheEnregistrer": "Enregistrer",
+  "@ficheEnregistrer": {
+    "description": "Bouton d'enregistrement d'une fiche."
+  },
+  "ficheEnregistree": "Fiche enregistrée.",
+  "@ficheEnregistree": {
+    "description": "Confirmation d'enregistrement."
+  },
+  "ficheModificationsNonEnregistrees": "Modifications non enregistrées",
+  "@ficheModificationsNonEnregistrees": {
+    "description": "Titre du dialogue avant de quitter une fiche modifiée."
+  },
+  "ficheQuitterSansEnregistrer": "Quitter sans enregistrer ?",
+  "@ficheQuitterSansEnregistrer": {
+    "description": "Question du dialogue avant de quitter une fiche modifiée."
+  },
+  "ficheAbandonner": "Abandonner",
+  "@ficheAbandonner": {
+    "description": "Quitter sans enregistrer."
+  },
+  "ficheAnnuler": "Annuler",
+  "@ficheAnnuler": {
+    "description": "Bouton d'annulation."
+  },
+  "ficheSupprimer": "Supprimer la fiche",
+  "@ficheSupprimer": {
+    "description": "Action de suppression d'une fiche."
+  },
+  "ficheSupprimerConfirmation": "Le fichier sera supprimé du coffre. Continuer ?",
+  "@ficheSupprimerConfirmation": {
+    "description": "Confirmation de suppression."
+  },
+  "ficheDeplacer": "Déplacer vers…",
+  "@ficheDeplacer": {
+    "description": "Action de déplacement d'une fiche."
+  },
+  "ficheImage": "Image principale",
+  "@ficheImage": {
+    "description": "Section de l'image principale."
+  },
+  "ficheChoisirImage": "Choisir une image",
+  "@ficheChoisirImage": {
+    "description": "Bouton de choix d'image."
+  },
+  "ficheRetirerImage": "Retirer l'image",
+  "@ficheRetirerImage": {
+    "description": "Retire l'image principale."
+  },
+  "ficheGalerie": "Galerie",
+  "@ficheGalerie": {
+    "description": "Section de la galerie d'images."
+  },
+  "ficheAjouterImage": "Ajouter une image",
+  "@ficheAjouterImage": {
+    "description": "Ajoute une image à la galerie."
+  },
+  "ficheQuestions": "Questions guides",
+  "@ficheQuestions": {
+    "description": "Titre du panneau des questions guides."
+  },
+  "ficheMasquerQuestions": "Masquer les questions",
+  "@ficheMasquerQuestions": {
+    "description": "Masque les questions guides."
+  },
+  "ficheAfficherQuestions": "Afficher les questions guides",
+  "@ficheAfficherQuestions": {
+    "description": "Affiche les questions guides."
+  },
+  "ficheAjouterChamp": "Ajouter un champ",
+  "@ficheAjouterChamp": {
+    "description": "Ajoute un champ personnalisé au type."
+  },
+  "ficheNouveauType": "Nouveau type…",
+  "@ficheNouveauType": {
+    "description": "Crée un type de fiche personnalisé."
+  },
+  "champNouveauTitre": "Nouveau champ",
+  "@champNouveauTitre": {
+    "description": "Titre du dialogue de champ personnalisé."
+  },
+  "champNouveauLibelle": "Nom du champ",
+  "@champNouveauLibelle": {
+    "description": "Libellé saisi pour un champ personnalisé."
+  },
+  "champNouveauType": "Type de valeur",
+  "@champNouveauType": {
+    "description": "Choix du type d'un champ personnalisé."
+  },
+  "champNouveauOptions": "Choix possibles (séparés par des virgules)",
+  "@champNouveauOptions": {
+    "description": "Options d'un champ à choix."
+  },
+  "champNouveauInvalide": "Ce nom est déjà pris ou réservé.",
+  "@champNouveauInvalide": {
+    "description": "Erreur : clé de champ invalide."
+  },
+  "typeChampTexte": "Texte court",
+  "@typeChampTexte": {
+    "description": "Type de champ."
+  },
+  "typeChampTexteLong": "Texte long",
+  "@typeChampTexteLong": {
+    "description": "Type de champ."
+  },
+  "typeChampNombre": "Nombre",
+  "@typeChampNombre": {
+    "description": "Type de champ."
+  },
+  "typeChampChoix": "Choix dans une liste",
+  "@typeChampChoix": {
+    "description": "Type de champ."
+  },
+  "typeChampListe": "Liste de textes",
+  "@typeChampListe": {
+    "description": "Type de champ."
+  },
+  "typeChampLien": "Lien vers une fiche",
+  "@typeChampLien": {
+    "description": "Type de champ."
+  },
+  "typeChampListeLiens": "Liens vers des fiches",
+  "@typeChampListeLiens": {
+    "description": "Type de champ."
+  },
+  "typeNouveauTitre": "Nouveau type de fiche",
+  "@typeNouveauTitre": {
+    "description": "Titre du dialogue de type personnalisé."
+  },
+  "typeNouveauLibelle": "Nom du type (ex. : Dynastie)",
+  "@typeNouveauLibelle": {
+    "description": "Libellé d'un type personnalisé."
+  },
+  "typeNouveauInvalide": "Ce type existe déjà.",
+  "@typeNouveauInvalide": {
+    "description": "Erreur : type personnalisé en double."
+  },
+  "actionCreer": "Créer",
+  "@actionCreer": {
+    "description": "Bouton de création générique."
+  },
+  "espaceToutes": "Toutes",
+  "@espaceToutes": {
+    "description": "Filtre : toutes les fiches."
+  },
+  "espaceFichesSansId": "{nombre} fiche(s) Obsidian sans identifiant : elles seront prises en charge par l'import (prochaine version).",
+  "@espaceFichesSansId": {
+    "description": "Fiches non indexées faute d'id.",
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      }
+    }
   }
 }

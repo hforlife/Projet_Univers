@@ -20,6 +20,10 @@ abstract final class JetonsDesign {
     TypeEntite.note => const Color(0xFFA7ADB7),
   };
 
+  /// Couleur des types de fiches personnalisés (thème sombre / clair).
+  static const Color couleurTypePersonnaliseSombre = Color(0xFFE88BC4);
+  static const Color couleurTypePersonnaliseClair = Color(0xFF9C2D6E);
+
   /// Couleur d'un type de fiche en thème clair (tons foncés, lisibles
   /// sur fond clair).
   static Color couleurTypeClair(TypeEntite type) => switch (type) {
