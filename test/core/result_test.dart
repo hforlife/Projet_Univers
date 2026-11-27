@@ -38,9 +38,8 @@ void main() {
         const Succes<int>(2).map((int v) => v * 10),
         const Succes<int>(20),
       );
-      final Result<int> echec = const Echec<int>(
-        echecTitre,
-      ).map((int v) => v * 10);
+      final Result<int> echec = const Echec<int>(echecTitre)
+          .map((int v) => v * 10);
       expect(echec.failureOuNull, same(echecTitre));
     });
 
@@ -50,24 +49,23 @@ void main() {
           : const Echec<int>(EchecValidation(message: 'impair'));
 
       expect(const Succes<int>(8).flatMap(moitie), const Succes<int>(4));
-      final Result<int> r = const Succes<int>(
-        8,
-      ).flatMap(moitie).flatMap(moitie).flatMap(moitie).flatMap(moitie);
+      final Result<int> r = const Succes<int>(8)
+          .flatMap(moitie)
+          .flatMap(moitie)
+          .flatMap(moitie)
+          .flatMap(moitie);
       expect(r.failureOuNull?.message, 'impair');
     });
 
     test('flatMapAsync enchaîne des opérations asynchrones', () async {
-      final Result<String> r = await const Succes<int>(3).flatMapAsync(
-        (int v) async => Succes<String>('v$v'),
-      );
+      final Result<String> r = await const Succes<int>(3)
+          .flatMapAsync((int v) async => Succes<String>('v$v'));
       expect(r, const Succes<String>('v3'));
     });
 
     test('quand réduit les deux cas', () {
-      int longueur(Result<String> r) => r.quand(
-        succes: (String v) => v.length,
-        echec: (Failure f) => -1,
-      );
+      int longueur(Result<String> r) =>
+          r.quand(succes: (String v) => v.length, echec: (Failure f) => -1);
       expect(longueur(const Succes<String>('abc')), 3);
       expect(longueur(const Echec<String>(echecTitre)), -1);
     });

@@ -42,9 +42,8 @@ void main() {
     );
 
     test('créer ouvre aussi l’index dans .univers/index.sqlite', () async {
-      final CoffreOuvert ouvert = (await service.creer(
-        demande('Sahel'),
-      )).valeurOuNull!;
+      final CoffreOuvert ouvert = (await service.creer(demande('Sahel')))
+          .valeurOuNull!;
       expect(File(ouvert.coffre.cheminIndex).existsSync(), isTrue);
       expect(
         await ouvert.index.select(ouvert.index.typesRelation).get(),
@@ -54,21 +53,18 @@ void main() {
     });
 
     test('un index corrompu est supprimé puis recréé', () async {
-      final CoffreOuvert premier = (await service.creer(
-        demande('Corrompu'),
-      )).valeurOuNull!;
+      final CoffreOuvert premier = (await service.creer(demande('Corrompu')))
+          .valeurOuNull!;
       await premier.fermer();
-      File(
-        premier.coffre.cheminIndex,
-      ).writeAsStringSync('ceci n’est pas une base');
+      File(premier.coffre.cheminIndex)
+          .writeAsStringSync('ceci n’est pas une base');
       for (final String s in <String>['-wal', '-shm']) {
         final File f = File('${premier.coffre.cheminIndex}$s');
         if (f.existsSync()) f.deleteSync();
       }
 
-      final CoffreOuvert second = (await service.ouvrir(
-        premier.coffre.racine,
-      )).valeurOuNull!;
+      final CoffreOuvert second = (await service.ouvrir(premier.coffre.racine))
+          .valeurOuNull!;
       expect(
         await second.index.select(second.index.typesRelation).get(),
         isNotEmpty,
@@ -77,15 +73,13 @@ void main() {
     });
 
     test('un index créé par une version plus récente est recréé', () async {
-      final CoffreOuvert premier = (await service.creer(
-        demande('Futur'),
-      )).valeurOuNull!;
+      final CoffreOuvert premier = (await service.creer(demande('Futur')))
+          .valeurOuNull!;
       await premier.index.customStatement('PRAGMA user_version = 42');
       await premier.fermer();
 
-      final CoffreOuvert second = (await service.ouvrir(
-        premier.coffre.racine,
-      )).valeurOuNull!;
+      final CoffreOuvert second = (await service.ouvrir(premier.coffre.racine))
+          .valeurOuNull!;
       final QueryRow v = await second.index
           .customSelect('PRAGMA user_version')
           .getSingle();
@@ -94,16 +88,14 @@ void main() {
     });
 
     test('un échec de fichier est propagé, sans index ouvert', () async {
-      final Failure? f = (await service.ouvrir(
-        p.join(temp.path, 'absent'),
-      )).failureOuNull;
+      final Failure? f = (await service.ouvrir(p.join(temp.path, 'absent')))
+          .failureOuNull;
       expect(f, isA<EchecFichier>());
     });
 
     test('importer un ZIP ouvre le coffre importé', () async {
-      final CoffreOuvert source = (await service.creer(
-        demande('Voyageur'),
-      )).valeurOuNull!;
+      final CoffreOuvert source = (await service.creer(demande('Voyageur')))
+          .valeurOuNull!;
       final String zip = p.join(temp.path, 'v.zip');
       expect(
         (await service.exporterZip(source, destination: zip)).estSucces,
@@ -154,9 +146,7 @@ void main() {
         final CoffreOuvert ouvert = cree.valeurOuNull!;
         await ouvert.index
             .into(ouvert.index.tags)
-            .insert(
-              TagsCompanion.insert(chemin: 'epoque/wagadou'),
-            );
+            .insert(TagsCompanion.insert(chemin: 'epoque/wagadou'));
 
         // 2. Fermeture de l'appli : tout l'état en mémoire disparaît.
         await session1.read(coffreOuvertControleurProvider.notifier).fermer();
@@ -203,16 +193,12 @@ void main() {
       final CoffreOuvertControleur controleur = c.read(
         coffreOuvertControleurProvider.notifier,
       );
-      final CoffreOuvert a = (await controleur.creer(
-        demande('A'),
-      )).valeurOuNull!;
+      final CoffreOuvert a = (await controleur.creer(demande('A')))
+          .valeurOuNull!;
       await controleur.creer(demande('B'));
 
       expect(c.read(coffreOuvertControleurProvider)?.coffre.nom, 'B');
-      await expectLater(
-        a.index.select(a.index.tags).get(),
-        throwsA(anything),
-      );
+      await expectLater(a.index.select(a.index.tags).get(), throwsA(anything));
       expect(
         c.read(coffresRecentsProvider).map((CoffreRecent r) => r.nom),
         <String>['B', 'A'],

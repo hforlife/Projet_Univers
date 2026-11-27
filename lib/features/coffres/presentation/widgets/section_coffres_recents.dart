@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
@@ -10,7 +10,7 @@ import 'package:projet_univers/features/coffres/presentation/actions_coffres.dar
 
 /// Liste des coffres récents de l'écran d'accueil.
 class SectionCoffresRecents extends ConsumerWidget {
-  const SectionCoffresRecents({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,7 +49,7 @@ class SectionCoffresRecents extends ConsumerWidget {
 }
 
 class _TuileCoffreRecent extends ConsumerWidget {
-  const _TuileCoffreRecent({required this.recent, super.key});
+  const new({required this.recent, super.key});
 
   final CoffreRecent recent;
 

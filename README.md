@@ -9,7 +9,7 @@ et Android.
 
 ## Prérequis
 
-- Flutter **3.38** (stable), Dart 3.10
+- Flutter **3.50** (stable), Dart 3.14
 - Linux : `ninja-build libgtk-3-dev clang cmake pkg-config`
 - macOS : Xcode ; Windows : Visual Studio 2022 (charge « Desktop C++ »)
 - Android : SDK Android + Java 17
@@ -22,6 +22,9 @@ flutter gen-l10n
 dart run build_runner build --delete-conflicting-outputs --force-jit
 flutter run -d macos        # ou linux, windows, ou un appareil Android
 ```
+
+L'interface utilise `package:material_ui` (Material séparé du SDK depuis
+Flutter 3.47) : ne pas importer `package:flutter/material.dart`.
 
 `--force-jit` est nécessaire : le paquet `sqlite3` (utilisé par Drift) déclare
 des *build hooks*, que la compilation AOT du script de build ne gère pas.

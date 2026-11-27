@@ -2,7 +2,7 @@ import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
 
 /// Plateforme de test : aucun dialogue, réponses préparées à l'avance.
 class PlateformeFactice implements PlateformeCoffres {
-  PlateformeFactice({
+  new({
     required this.dossierParDefaut,
     this.android = false,
     this.dossierChoisi,

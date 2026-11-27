@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/domain/type_entite.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 
@@ -11,24 +11,22 @@ class CouleursEntite extends ThemeExtension<CouleursEntite> {
   ///
   /// Le constructeur passe par une fonction pour garantir qu'aucun type
   /// n'est oublié : la table contient toujours les huit entrées.
-  CouleursEntite.depuis(Color Function(TypeEntite type) couleurDe)
+  new depuis(Color Function(TypeEntite type) couleurDe)
     : _couleurs = Map<TypeEntite, Color>.unmodifiable(<TypeEntite, Color>{
         for (final TypeEntite type in TypeEntite.values) type: couleurDe(type),
       });
 
   /// Palette du thème sombre.
-  factory CouleursEntite.sombre() =>
-      CouleursEntite.depuis(JetonsDesign.couleurTypeSombre);
+  factory sombre() => CouleursEntite.depuis(JetonsDesign.couleurTypeSombre);
 
   /// Palette du thème clair.
-  factory CouleursEntite.clair() =>
-      CouleursEntite.depuis(JetonsDesign.couleurTypeClair);
+  factory clair() => CouleursEntite.depuis(JetonsDesign.couleurTypeClair);
 
   /// Lit l'extension du thème courant.
   ///
   /// Si le thème ne la déclare pas (cas d'un test isolé), on retombe sur
   /// la palette adaptée à la luminosité courante.
-  factory CouleursEntite.de(BuildContext context) {
+  factory de(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return theme.extension<CouleursEntite>() ??
         switch (theme.brightness) {
@@ -45,9 +43,7 @@ class CouleursEntite extends ThemeExtension<CouleursEntite> {
 
   @override
   CouleursEntite copyWith({Map<TypeEntite, Color>? couleurs}) =>
-      CouleursEntite.depuis(
-        (TypeEntite type) => couleurs?[type] ?? pour(type),
-      );
+      CouleursEntite.depuis((TypeEntite type) => couleurs?[type] ?? pour(type));
 
   @override
   CouleursEntite lerp(ThemeExtension<CouleursEntite>? other, double t) {

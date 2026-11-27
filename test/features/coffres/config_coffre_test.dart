@@ -30,9 +30,8 @@ void main() {
       final Map<String, Object?> json = complete.versJson()
         ..['pluginFutur'] = <String, Object?>{'actif': true}
         ..['zzz'] = 3;
-      final ConfigCoffre relu = ConfigCoffre.depuisJson(
-        jsonEncode(json),
-      ).valeurOuNull!;
+      final ConfigCoffre relu = ConfigCoffre.depuisJson(jsonEncode(json))
+          .valeurOuNull!;
 
       expect(relu.autres, <String, Object?>{
         'pluginFutur': <String, Object?>{'actif': true},

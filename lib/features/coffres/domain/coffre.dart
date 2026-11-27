@@ -6,7 +6,7 @@ import 'package:projet_univers/features/coffres/domain/structure_coffre.dart';
 /// Un coffre : un dossier = un univers.
 @immutable
 class Coffre {
-  const Coffre({required this.racine, required this.config});
+  const new({required this.racine, required this.config});
 
   /// Chemin absolu du dossier du coffre.
   final String racine;

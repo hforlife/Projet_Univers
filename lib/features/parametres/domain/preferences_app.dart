@@ -6,7 +6,7 @@ import 'package:projet_univers/features/parametres/domain/mode_theme.dart';
 /// jamais stockées dans un coffre).
 @immutable
 class PreferencesApp {
-  const PreferencesApp({
+  const new({
     this.langue = LangueApp.parDefaut,
     this.modeTheme = ModeTheme.parDefaut,
   });

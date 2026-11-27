@@ -26,15 +26,15 @@ part 'index_coffre.g.dart';
   ],
 )
 class IndexCoffre extends _$IndexCoffre {
-  IndexCoffre(super.e);
+  new(super.e);
 
   /// Index stocké dans [fichier]. Les requêtes s'exécutent dans un
   /// isolate dédié : l'interface ne se bloque jamais sur SQLite.
-  factory IndexCoffre.fichier(File fichier) =>
+  factory fichier(File fichier) =>
       IndexCoffre(NativeDatabase.createInBackground(fichier));
 
   /// Index en mémoire, pour les tests.
-  factory IndexCoffre.memoire() => IndexCoffre(NativeDatabase.memory());
+  factory memoire() => IndexCoffre(NativeDatabase.memory());
 
   /// Nom de la table virtuelle FTS5 de recherche plein texte.
   static const String tableRecherche = 'recherche';
@@ -139,10 +139,7 @@ class IndexCoffre extends _$IndexCoffre {
 
 /// La base a été créée par une version plus récente de l'appli.
 class IndexTropRecent implements Exception {
-  const IndexTropRecent({
-    required this.versionIndex,
-    required this.versionAppli,
-  });
+  const new({required this.versionIndex, required this.versionAppli});
 
   final int versionIndex;
   final int versionAppli;

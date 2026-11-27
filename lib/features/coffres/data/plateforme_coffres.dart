@@ -37,7 +37,7 @@ abstract interface class PlateformeCoffres {
 
 /// Implémentation réelle (file_selector + path_provider).
 class PlateformeCoffresSysteme implements PlateformeCoffres {
-  const PlateformeCoffresSysteme();
+  const new();
 
   static const String _sousDossierCoffres = 'Projet Univers';
 

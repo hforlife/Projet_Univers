@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/parametres/application/preferences_providers.dart';
@@ -9,7 +9,7 @@ import 'package:projet_univers/features/parametres/presentation/widgets/section_
 
 /// Choix du thème (sombre, clair ou système).
 class SelecteurTheme extends ConsumerWidget {
-  const SelecteurTheme({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

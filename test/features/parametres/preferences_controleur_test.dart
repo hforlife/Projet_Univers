@@ -11,7 +11,7 @@ import 'package:projet_univers/features/parametres/domain/mode_theme.dart';
 import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _DepotFactice extends Mock implements PreferencesRepository {}
+class _DepotFactice extends Mock implements PreferencesRepository;
 
 void main() {
   setUpAll(() {

@@ -62,9 +62,8 @@ void main() {
         );
       }
       expect(
-        Directory(
-          StructureCoffre.cheminSauvegardes(coffre.racine),
-        ).existsSync(),
+        Directory(StructureCoffre.cheminSauvegardes(coffre.racine))
+            .existsSync(),
         isTrue,
       );
       final ConfigCoffre relue = ConfigCoffre.depuisJson(
@@ -84,9 +83,10 @@ void main() {
       final Coffre c = (await depot.creer(
         demande('Original', modele: ModeleDepart.monUnivers),
       )).valeurOuNull!;
-      final List<File> notes = Directory(
-        p.join(c.racine, 'Notes'),
-      ).listSync().whereType<File>().toList();
+      final List<File> notes = Directory(p.join(c.racine, 'Notes'))
+          .listSync()
+          .whereType<File>()
+          .toList();
       expect(notes, hasLength(2));
       for (final File note in notes) {
         final String texte = note.readAsStringSync();
@@ -175,9 +175,8 @@ void main() {
       expect(c.nom, 'MonVault');
       expect(depot.estCoffre(obsidian.path), isTrue);
       expect(
-        Directory(
-          StructureCoffre.cheminSauvegardes(obsidian.path),
-        ).existsSync(),
+        Directory(StructureCoffre.cheminSauvegardes(obsidian.path))
+            .existsSync(),
         isTrue,
       );
       expect(
@@ -190,9 +189,8 @@ void main() {
     });
 
     test('un dossier introuvable donne un EchecFichier', () async {
-      final Failure? f = (await depot.ouvrir(
-        p.join(temp.path, 'nulle-part'),
-      )).failureOuNull;
+      final Failure? f = (await depot.ouvrir(p.join(temp.path, 'nulle-part')))
+          .failureOuNull;
       expect(f, isA<EchecFichier>());
     });
 

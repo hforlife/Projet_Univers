@@ -6,10 +6,9 @@ enum LangueApp {
   anglais(code: 'en'),
 
   /// Suit la langue de l'appareil (français si elle n'est pas gérée).
-  systeme(code: 'systeme')
-  ;
+  systeme(code: 'systeme');
 
-  const LangueApp({required this.code});
+  new({required this.code});
 
   /// Valeur stockée dans les préférences.
   final String code;

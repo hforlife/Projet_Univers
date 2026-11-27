@@ -23,7 +23,7 @@ typedef DemandeCreationCoffre = ({
 ///
 /// Ne touche jamais à l'index SQLite (voir `CoffreService`).
 class CoffreRepository {
-  const CoffreRepository();
+  const new();
 
   /// Nom de fichier de la couverture, dans `Medias/` (extension ajoutée).
   static const String nomCouverture = 'couverture';
@@ -95,9 +95,8 @@ class CoffreRepository {
       for (final String sousDossier in StructureCoffre.dossiersStandard) {
         await Directory(p.join(racine, sousDossier)).create(recursive: true);
       }
-      await Directory(
-        StructureCoffre.cheminSauvegardes(racine),
-      ).create(recursive: true);
+      await Directory(StructureCoffre.cheminSauvegardes(racine))
+          .create(recursive: true);
 
       final String? couverture = image == null
           ? null
@@ -160,9 +159,8 @@ class CoffreRepository {
       if (!fichierConfig.existsSync()) {
         return Succes<Coffre>(await _initialiser(racineNormalisee));
       }
-      await Directory(
-        StructureCoffre.cheminSauvegardes(racineNormalisee),
-      ).create(recursive: true);
+      await Directory(StructureCoffre.cheminSauvegardes(racineNormalisee))
+          .create(recursive: true);
       final String texte = await fichierConfig.readAsString();
       return ConfigCoffre.depuisJson(
         texte,
@@ -211,9 +209,8 @@ class CoffreRepository {
   }
 
   Future<Coffre> _initialiser(String racine) async {
-    await Directory(
-      StructureCoffre.cheminSauvegardes(racine),
-    ).create(recursive: true);
+    await Directory(StructureCoffre.cheminSauvegardes(racine))
+        .create(recursive: true);
     final ConfigCoffre config = ConfigCoffre(
       nom: p.basename(racine),
       creeLe: DateTime.now().toUtc(),
@@ -229,9 +226,8 @@ class CoffreRepository {
   Future<String> _copierCouverture(String racine, String image) async {
     final String nomFichier =
         '$nomCouverture${p.extension(image).toLowerCase()}';
-    await File(
-      image,
-    ).copy(p.join(racine, StructureCoffre.dossierMedias, nomFichier));
+    await File(image)
+        .copy(p.join(racine, StructureCoffre.dossierMedias, nomFichier));
     return p.posix.join(StructureCoffre.dossierMedias, nomFichier);
   }
 

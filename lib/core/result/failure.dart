@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 /// de façon exhaustive avec un `switch`.
 @immutable
 sealed class Failure {
-  const Failure({required this.message, this.cause, this.pileAppels});
+  const new({required this.message, this.cause, this.pileAppels});
 
   /// Message technique, en français, destiné aux journaux.
   ///
@@ -41,7 +41,7 @@ sealed class Failure {
 
 /// Échec de lecture ou d'écriture d'un fichier ou d'un dossier du coffre.
 final class EchecFichier extends Failure {
-  const EchecFichier({
+  const new({
     required super.message,
     required this.chemin,
     super.cause,
@@ -54,12 +54,12 @@ final class EchecFichier extends Failure {
 
 /// Échec de l'index SQLite (Drift).
 final class EchecIndex extends Failure {
-  const EchecIndex({required super.message, super.cause, super.pileAppels});
+  const new({required super.message, super.cause, super.pileAppels});
 }
 
 /// Contenu mal formé : YAML invalide, JSON de configuration illisible…
 final class EchecFormat extends Failure {
-  const EchecFormat({
+  const new({
     required super.message,
     this.source,
     super.cause,
@@ -72,7 +72,7 @@ final class EchecFormat extends Failure {
 
 /// Donnée refusée par une règle métier (titre vide, doublon…).
 final class EchecValidation extends Failure {
-  const EchecValidation({required super.message, this.champ});
+  const new({required super.message, this.champ});
 
   /// Champ concerné, s'il y en a un.
   final String? champ;
@@ -80,7 +80,7 @@ final class EchecValidation extends Failure {
 
 /// Échec de lecture ou d'écriture des préférences locales de l'appli.
 final class EchecPreferences extends Failure {
-  const EchecPreferences({
+  const new({
     required super.message,
     required this.cle,
     super.cause,
@@ -95,5 +95,5 @@ final class EchecPreferences extends Failure {
 ///
 /// Sa présence dans les journaux signale un cas à typer plus finement.
 final class EchecInattendu extends Failure {
-  const EchecInattendu({required super.message, super.cause, super.pileAppels});
+  const new({required super.message, super.cause, super.pileAppels});
 }

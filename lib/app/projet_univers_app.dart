@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/l10n/langues.dart';
 import 'package:projet_univers/core/routing/routeur_provider.dart';
@@ -10,7 +10,7 @@ import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
 
 /// Widget racine : thème, langue et routage.
 class ProjetUniversApp extends ConsumerWidget {
-  const ProjetUniversApp({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,7 +26,14 @@ class ProjetUniversApp extends ConsumerWidget {
       themeMode: preferences.modeTheme.themeMode,
       locale: preferences.langue.locale,
       supportedLocales: languesSupportees,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const <LocalizationsDelegate<Object?>>[
+        // Traductions des widgets de package:material_ui et cupertino_ui
+        // (boutons retour, dialogues…). Celles de AppLocalizations visent
+        // l'ancien package:flutter/material, encore utilisé par certains
+        // paquets.
+        ...GlobalMaterialLocalizations.delegates,
+        ...AppLocalizations.localizationsDelegates,
+      ],
       routerConfig: routeur,
     );
   }

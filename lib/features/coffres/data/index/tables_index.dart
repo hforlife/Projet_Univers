@@ -59,11 +59,8 @@ class Liens extends Table {
 
   /// Fiche visée, `null` si elle n'existe pas (lien cassé).
   @ReferenceName('liensEntrants')
-  TextColumn get cibleId => text().nullable().references(
-    Entites,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
+  TextColumn get cibleId =>
+      text().nullable().references(Entites, #id, onDelete: KeyAction.setNull)();
 
   /// Texte du lien tel qu'écrit, sans les crochets.
   TextColumn get cibleTexte => text()();
@@ -99,11 +96,8 @@ class Relations extends Table {
 
   /// Fiche visée, `null` si elle n'existe pas encore.
   @ReferenceName('relationsEntrantes')
-  TextColumn get cibleId => text().nullable().references(
-    Entites,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
+  TextColumn get cibleId =>
+      text().nullable().references(Entites, #id, onDelete: KeyAction.setNull)();
 
   /// Cible telle qu'écrite (`[[Roronoa Zoro]]`) : permet de résoudre la
   /// relation quand la fiche cible sera créée. Ajout au schéma de

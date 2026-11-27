@@ -12,10 +12,9 @@ enum TypeEntite {
   pouvoir(code: 'pouvoir', dossier: 'Pouvoirs'),
   objet(code: 'objet', dossier: 'Objets'),
   espece(code: 'espece', dossier: 'Especes'),
-  note(code: 'note', dossier: 'Notes')
-  ;
+  note(code: 'note', dossier: 'Notes');
 
-  const TypeEntite({required this.code, required this.dossier});
+  new({required this.code, required this.dossier});
 
   /// Valeur du champ `type:` dans le front-matter YAML.
   final String code;

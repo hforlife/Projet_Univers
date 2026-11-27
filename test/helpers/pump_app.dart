@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/app/projet_univers_app.dart';
 import 'package:projet_univers/core/preferences/shared_preferences_provider.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';

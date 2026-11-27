@@ -6,7 +6,7 @@ import 'package:projet_univers/features/coffres/domain/coffre.dart';
 /// Il n'y a qu'un coffre ouvert à la fois ; son index est fermé quand
 /// on en ouvre un autre, qu'on le ferme ou que l'appli s'arrête.
 class CoffreOuvert {
-  CoffreOuvert({required this.coffre, required this.index});
+  new({required this.coffre, required this.index});
 
   final Coffre coffre;
   final IndexCoffre index;

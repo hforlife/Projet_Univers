@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/theme/couleurs_entite.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 

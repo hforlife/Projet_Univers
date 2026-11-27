@@ -92,17 +92,17 @@ class CoffreOuvertControleur extends _$CoffreOuvertControleur {
 
   /// Crée un coffre et l'ouvre.
   Future<Result<CoffreOuvert>> creer(DemandeCreationCoffre demande) async =>
-      _remplacer(await _service.creer(demande));
+      await _remplacer(await _service.creer(demande));
 
   /// Ouvre le coffre du dossier [racine] (l'initialise si besoin).
   Future<Result<CoffreOuvert>> ouvrir(String racine) async =>
-      _remplacer(await _service.ouvrir(racine));
+      await _remplacer(await _service.ouvrir(racine));
 
   /// Importe un ZIP dans [dossierParent] puis l'ouvre.
   Future<Result<CoffreOuvert>> importerZip({
     required String zip,
     required String dossierParent,
-  }) async => _remplacer(
+  }) async => await _remplacer(
     await _service.importerZip(zip: zip, dossierParent: dossierParent),
   );
 
@@ -131,9 +131,7 @@ class CoffreOuvertControleur extends _$CoffreOuvertControleur {
     await ouvert?.fermer();
   }
 
-  Future<Result<CoffreOuvert>> _remplacer(
-    Result<CoffreOuvert> resultat,
-  ) async {
+  Future<Result<CoffreOuvert>> _remplacer(Result<CoffreOuvert> resultat) async {
     switch (resultat) {
       case Succes<CoffreOuvert>(valeur: final CoffreOuvert nouveau):
         final CoffreOuvert? ancien = state;

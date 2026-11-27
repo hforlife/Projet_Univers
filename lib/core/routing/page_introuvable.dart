@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/widgets/etat_vide.dart';
 
 /// Écran affiché pour une route inconnue.
 class PageIntrouvable extends StatelessWidget {
-  const PageIntrouvable({required this.chemin, super.key});
+  const new({required this.chemin, super.key});
 
   /// Chemin demandé, affiché pour aider au diagnostic.
   final String chemin;

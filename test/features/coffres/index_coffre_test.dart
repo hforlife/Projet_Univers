@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart';
-import 'package:drift/remote.dart' show DriftRemoteException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
@@ -125,9 +124,7 @@ void main() {
       await premier.verifierOuverture();
       await premier
           .into(premier.tags)
-          .insert(
-            TagsCompanion.insert(chemin: 'arc/elbaph'),
-          );
+          .insert(TagsCompanion.insert(chemin: 'arc/elbaph'));
       await premier.close();
 
       final IndexCoffre second = IndexCoffre.fichier(fichier);
@@ -151,12 +148,11 @@ void main() {
       await expectLater(
         second.verifierOuverture(),
         // L'index tourne dans un isolate : l'exception arrive enveloppée
-        // dans une DriftRemoteException, avec sa description.
+        // dans une exception distante qui en garde la description.
         throwsA(
-          isA<DriftRemoteException>().having(
-            (DriftRemoteException e) => e.toString(),
-            'description',
-            contains('IndexTropRecent'),
+          predicate<Object>(
+            (Object e) => e.toString().contains('IndexTropRecent'),
+            'mentionne IndexTropRecent',
           ),
         ),
       );

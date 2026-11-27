@@ -16,9 +16,9 @@ void main() {
     });
 
     test('chaque message FR a une description pour les traducteurs', () {
-      final Map<String, dynamic> arb =
-          jsonDecode(File('lib/core/l10n/app_fr.arb').readAsStringSync())
-              as Map<String, dynamic>;
+      final Map<String, dynamic> arb = jsonDecode(
+        File('lib/core/l10n/app_fr.arb').readAsStringSync(),
+      ) as Map<String, dynamic>;
       final Iterable<String> cles = arb.keys.where(
         (String cle) => !cle.startsWith('@'),
       );

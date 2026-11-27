@@ -35,7 +35,7 @@ abstract final class ClesConfig {
 /// main) sont conservées dans [autres] et réécrites telles quelles.
 @immutable
 class ConfigCoffre {
-  const ConfigCoffre({
+  const new({
     required this.nom,
     this.description = '',
     this.couverture,

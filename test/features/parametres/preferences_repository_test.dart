@@ -8,7 +8,7 @@ import 'package:projet_univers/features/parametres/domain/mode_theme.dart';
 import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _StockageFactice extends Mock implements SharedPreferences {}
+class _StockageFactice extends Mock implements SharedPreferences;
 
 void main() {
   group('PreferencesRepository', () {
@@ -51,13 +51,11 @@ void main() {
 
     test('un refus de la plateforme devient un EchecPreferences', () async {
       final _StockageFactice stockage = _StockageFactice();
-      when(
-        () => stockage.setString(any(), any()),
-      ).thenAnswer((_) async => false);
+      when(() => stockage.setString(any(), any()))
+          .thenAnswer((_) async => false);
 
-      final Result<void> r = await PreferencesRepository(
-        stockage,
-      ).enregistrerLangue(LangueApp.anglais);
+      final Result<void> r = await PreferencesRepository(stockage)
+          .enregistrerLangue(LangueApp.anglais);
 
       final Failure? failure = r.failureOuNull;
       expect(failure, isA<EchecPreferences>());
@@ -71,9 +69,8 @@ void main() {
         final Exception erreur = Exception('stockage corrompu');
         when(() => stockage.setString(any(), any())).thenThrow(erreur);
 
-        final Result<void> r = await PreferencesRepository(
-          stockage,
-        ).enregistrerModeTheme(ModeTheme.clair);
+        final Result<void> r = await PreferencesRepository(stockage)
+            .enregistrerModeTheme(ModeTheme.clair);
 
         expect(r.failureOuNull, isA<EchecPreferences>());
         expect(r.failureOuNull?.cause, same(erreur));

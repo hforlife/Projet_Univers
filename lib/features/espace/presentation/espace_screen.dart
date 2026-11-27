@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/result.dart';
@@ -20,7 +20,7 @@ import 'package:projet_univers/features/coffres/presentation/message_echec.dart'
 /// Au lot 1 : présentation du coffre, export ZIP et fermeture. Les fiches
 /// arrivent au lot 2.
 class EspaceScreen extends ConsumerWidget {
-  const EspaceScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -101,7 +101,7 @@ class EspaceScreen extends ConsumerWidget {
 }
 
 class _CorpsCoffre extends StatelessWidget {
-  const _CorpsCoffre({required this.coffre});
+  const new({required this.coffre});
 
   final Coffre coffre;
 

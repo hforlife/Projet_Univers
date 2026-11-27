@@ -16,7 +16,7 @@ import 'package:projet_univers/core/result/failure.dart';
 /// ```
 @immutable
 sealed class Result<T> {
-  const Result();
+  const new();
 
   /// Exécute [action] et convertit toute exception en [Echec].
   ///
@@ -95,7 +95,7 @@ sealed class Result<T> {
 
 /// Succès portant une [valeur].
 final class Succes<T> extends Result<T> {
-  const Succes(this.valeur);
+  const new(this.valeur);
 
   /// Valeur produite par l'opération.
   final T valeur;
@@ -113,7 +113,7 @@ final class Succes<T> extends Result<T> {
 
 /// Échec portant une [failure].
 final class Echec<T> extends Result<T> {
-  const Echec(this.failure);
+  const new(this.failure);
 
   /// Description typée de l'échec.
   final Failure failure;

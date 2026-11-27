@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 
 /// Bloc centré « rien à afficher » : icône, titre, détail, action.
 class EtatVide extends StatelessWidget {
-  const EtatVide({
+  const new({
     required this.icone,
     required this.titre,
     this.detail,

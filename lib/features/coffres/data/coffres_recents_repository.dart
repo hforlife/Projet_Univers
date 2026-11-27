@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Liste des coffres récents, dans les préférences locales de l'appli.
 class CoffresRecentsRepository {
-  CoffresRecentsRepository(this._stockage);
+  new(this._stockage);
 
   static const String cle = 'coffres.recents';
 
@@ -44,9 +44,8 @@ class CoffresRecentsRepository {
   );
 
   /// Retire le coffre [racine] de la liste (le dossier n'est pas touché).
-  Future<Result<List<CoffreRecent>>> oublier(String racine) => _ecrire(
-    lire().where((CoffreRecent r) => r.racine != racine).toList(),
-  );
+  Future<Result<List<CoffreRecent>>> oublier(String racine) =>
+      _ecrire(lire().where((CoffreRecent r) => r.racine != racine).toList());
 
   Future<Result<List<CoffreRecent>>> _ecrire(List<CoffreRecent> liste) async {
     final String texte = jsonEncode(<Object?>[
@@ -69,9 +68,7 @@ class CoffresRecentsRepository {
           cle: cle,
         ),
       ),
-      Echec<bool>(:final Failure failure) => Echec<List<CoffreRecent>>(
-        failure,
-      ),
+      Echec<bool>(:final Failure failure) => Echec<List<CoffreRecent>>(failure),
     };
   }
 }

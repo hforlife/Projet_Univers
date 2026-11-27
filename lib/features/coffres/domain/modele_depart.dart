@@ -11,10 +11,9 @@ enum ModeleDepart {
 
   /// Cartographie d'un univers existant (usage personnel) : note
   /// « Œuvre d'origine ».
-  universExistant(code: 'univers_existant')
-  ;
+  universExistant(code: 'univers_existant');
 
-  const ModeleDepart({required this.code});
+  new({required this.code});
 
   /// Valeur enregistrée dans `config.json`.
   final String code;

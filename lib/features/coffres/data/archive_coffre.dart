@@ -15,7 +15,7 @@ import 'package:ulid/ulid.dart';
 /// Sert à échanger des coffres sur Android (pas d'accès libre aux
 /// dossiers) et de sauvegarde portable sur toutes les plateformes.
 class ArchiveCoffre {
-  const ArchiveCoffre();
+  const new();
 
   /// Fichiers jamais exportés : l'index (reconstructible, et peut-être
   /// en cours d'écriture) et les fichiers temporaires.
@@ -253,7 +253,7 @@ class ArchiveCoffre {
 
 /// Entrée d'archive qui sortirait du dossier cible (`../`, chemin absolu).
 class _CheminDangereux implements Exception {
-  const _CheminDangereux(this.nom);
+  const new(this.nom);
 
   final String nom;
 

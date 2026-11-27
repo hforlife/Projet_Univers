@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
@@ -8,7 +8,7 @@ import 'package:projet_univers/features/coffres/application/coffres_providers.da
 /// Coffres présents dans le dossier de l'appli (Android), à choisir dans
 /// une feuille du bas.
 class ListeCoffresLocaux extends ConsumerWidget {
-  const ListeCoffresLocaux({required this.racines, super.key});
+  const new({required this.racines, super.key});
 
   final List<String> racines;
 
@@ -22,7 +22,7 @@ class ListeCoffresLocaux extends ConsumerWidget {
         .read(coffreRepositoryProvider)
         .listerCoffres(parent);
     if (!context.mounted) return null;
-    return showModalBottomSheet<String>(
+    return await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (BuildContext context) => ListeCoffresLocaux(racines: racines),

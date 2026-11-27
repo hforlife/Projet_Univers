@@ -13,7 +13,7 @@ abstract final class ClesPreferences {
 
 /// Lecture et écriture des préférences d'interface.
 class PreferencesRepository {
-  PreferencesRepository(this._stockage);
+  new(this._stockage);
 
   final SharedPreferences _stockage;
 

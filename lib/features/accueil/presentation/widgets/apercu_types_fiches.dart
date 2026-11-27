@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/domain/type_entite.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/l10n/libelles_type_entite.dart';
@@ -8,7 +8,7 @@ import 'package:projet_univers/core/theme/jetons_design.dart';
 
 /// Les huit types de fiches, chacun avec sa couleur et son icône.
 class ApercuTypesFiches extends StatelessWidget {
-  const ApercuTypesFiches({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

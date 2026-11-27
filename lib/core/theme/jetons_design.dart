@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/domain/type_entite.dart';
 
 /// Tokens de design : la seule source des couleurs, espacements, rayons

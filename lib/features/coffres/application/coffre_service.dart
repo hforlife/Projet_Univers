@@ -14,13 +14,11 @@ typedef OuvreurIndex = IndexCoffre Function(File fichier);
 /// Cas d'usage des coffres : créer, ouvrir (fichiers + index), importer
 /// et exporter.
 class CoffreService {
-  const CoffreService({
-    required CoffreRepository depot,
-    required ArchiveCoffre archive,
-    OuvreurIndex ouvreurIndex = IndexCoffre.fichier,
-  }) : _depot = depot,
-       _archive = archive,
-       _ouvreurIndex = ouvreurIndex;
+  const new({
+    required this._depot,
+    required this._archive,
+    this._ouvreurIndex = IndexCoffre.fichier,
+  });
 
   final CoffreRepository _depot;
   final ArchiveCoffre _archive;
@@ -28,17 +26,17 @@ class CoffreService {
 
   /// Crée un coffre puis l'ouvre.
   Future<Result<CoffreOuvert>> creer(DemandeCreationCoffre demande) async =>
-      (await _depot.creer(demande)).flatMapAsync(_ouvrirIndex);
+      await (await _depot.creer(demande)).flatMapAsync(_ouvrirIndex);
 
   /// Ouvre (et initialise si besoin) le coffre du dossier [racine].
   Future<Result<CoffreOuvert>> ouvrir(String racine) async =>
-      (await _depot.ouvrir(racine)).flatMapAsync(_ouvrirIndex);
+      await (await _depot.ouvrir(racine)).flatMapAsync(_ouvrirIndex);
 
   /// Extrait [zip] dans [dossierParent] puis ouvre le coffre obtenu.
   Future<Result<CoffreOuvert>> importerZip({
     required String zip,
     required String dossierParent,
-  }) async => (await _archive.importer(
+  }) async => await (await _archive.importer(
     zip: zip,
     dossierParent: dossierParent,
   )).flatMapAsync(ouvrir);
@@ -101,6 +99,6 @@ class CoffreService {
         ),
       );
     }
-    return _essayerOuvrir(fichier);
+    return await _essayerOuvrir(fichier);
   }
 }

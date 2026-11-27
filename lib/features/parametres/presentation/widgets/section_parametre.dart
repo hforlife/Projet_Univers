@@ -1,14 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 
 /// Carte titrée regroupant un réglage.
 class SectionParametre extends StatelessWidget {
-  const SectionParametre({
-    required this.titre,
-    required this.child,
-    this.aide,
-    super.key,
-  });
+  const new({required this.titre, required this.child, this.aide, super.key});
 
   final String titre;
   final Widget child;

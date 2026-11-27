@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/features/parametres/presentation/widgets/selecteur_langue.dart';
@@ -6,7 +6,7 @@ import 'package:projet_univers/features/parametres/presentation/widgets/selecteu
 
 /// Écran des paramètres. Au lot 0 : langue et thème.
 class ParametresScreen extends StatelessWidget {
-  const ParametresScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

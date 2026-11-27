@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
@@ -11,7 +11,7 @@ import 'package:projet_univers/features/coffres/presentation/widgets/section_cof
 /// Écran d'accueil : créer, ouvrir ou importer un coffre, et reprendre
 /// un coffre récent.
 class AccueilScreen extends ConsumerWidget {
-  const AccueilScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

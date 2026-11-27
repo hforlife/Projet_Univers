@@ -3,11 +3,7 @@ import 'package:flutter/foundation.dart';
 /// Entrée de la liste des coffres récents (préférences locales).
 @immutable
 class CoffreRecent {
-  const CoffreRecent({
-    required this.racine,
-    required this.nom,
-    required this.ouvertLe,
-  });
+  const new({required this.racine, required this.nom, required this.ouvertLe});
 
   static const String _cleRacine = 'racine';
   static const String _cleNom = 'nom';

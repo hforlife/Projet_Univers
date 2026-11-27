@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/result.dart';
@@ -26,7 +26,7 @@ abstract final class ClesAssistant {
 /// Assistant de création d'un coffre : nom, description, modèle de
 /// départ, couverture et emplacement.
 class AssistantCreationScreen extends ConsumerStatefulWidget {
-  const AssistantCreationScreen({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<AssistantCreationScreen> createState() =>

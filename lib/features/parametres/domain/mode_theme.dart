@@ -1,13 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Thème choisi par l'utilisateur.
 enum ModeTheme {
   sombre(code: 'sombre'),
   clair(code: 'clair'),
-  systeme(code: 'systeme')
-  ;
+  systeme(code: 'systeme');
 
-  const ModeTheme({required this.code});
+  new({required this.code});
 
   /// Valeur stockée dans les préférences.
   final String code;
