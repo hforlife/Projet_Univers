@@ -1,0 +1,803 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
+import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/entites/domain/registre_types.dart';
+import 'package:projet_univers/features/entites/domain/relation.dart';
+import 'package:projet_univers/features/entites/domain/type_fiche.dart';
+import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
+import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
+import 'package:projet_univers/features/entites/presentation/widgets/panneaux_liens.dart';
+import 'package:projet_univers/features/graphe/application/graphe_providers.dart';
+import 'package:projet_univers/features/graphe/application/moteur_graphe.dart';
+import 'package:projet_univers/features/graphe/domain/camera_graphe.dart';
+import 'package:projet_univers/features/graphe/domain/graphe_donnees.dart';
+import 'package:projet_univers/features/graphe/presentation/peintre_graphe.dart';
+import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
+import 'package:projet_univers/features/tags/domain/arbre_tags.dart';
+
+/// Clés des widgets, pour les tests.
+abstract final class ClesGraphe {
+  static const Key canevas = Key('graphe.canevas');
+  static const Key recherche = Key('graphe.recherche');
+  static const Key carte = Key('graphe.carte');
+  static const Key legende = Key('graphe.legende');
+}
+
+/// Couleur stable d'un type de relation (même couleur d'une session à
+/// l'autre, contrairement à `String.hashCode`).
+Color couleurRelation(String code, List<Color> palette) {
+  int h = 0;
+  for (final int c in code.codeUnits) {
+    h = (h * 31 + c) & 0x7fffffff;
+  }
+  return palette[h % palette.length];
+}
+
+/// Graphe interactif des fiches : vue globale ou locale, filtres,
+/// recherche, légende, zoom et déplacement, clic pour ouvrir une fiche.
+class GrapheVue extends ConsumerStatefulWidget {
+  const new({this.centreInitial, this.surOuvrir, super.key});
+
+  /// Id de la fiche au centre de la vue locale (ouverture depuis une fiche).
+  final String? centreInitial;
+
+  /// Ouverture d'une fiche ; par défaut [ActionsFiches.ouvrir].
+  final void Function(BuildContext context, NoeudGraphe noeud)? surOuvrir;
+
+  @override
+  ConsumerState<GrapheVue> createState() => _GrapheVueState();
+}
+
+class _GrapheVueState extends ConsumerState<GrapheVue> {
+  late final MoteurGraphe _moteur = ref.read(fabriqueMoteurProvider)();
+  final ValueNotifier<Float32List?> _positions = ValueNotifier<Float32List?>(
+    null,
+  );
+  final CacheEtiquettes _cache = CacheEtiquettes();
+  StreamSubscription<Float32List>? _abonnement;
+
+  late bool _local;
+  String? _centre;
+  int _profondeur = 1;
+  FiltreGraphe _filtre = const FiltreGraphe();
+
+  CameraGraphe _camera = const CameraGraphe();
+  bool _cameraManuelle = false;
+  Size _taille = Size.zero;
+  double _echelleGeste = 1;
+  Offset? _doubleTap;
+
+  GrapheDonnees _affiche = GrapheDonnees.vide();
+  Object? _cleAffiche;
+  bool _plafonne = false;
+  int? _selection;
+  int? _survol;
+
+  @override
+  void initState() {
+    super.initState();
+    _centre = widget.centreInitial;
+    _local =
+        widget.centreInitial != null ||
+        ref.read(reglagesGrapheControleurProvider).localParDefaut;
+    _abonnement = _moteur.positions.listen((Float32List p) {
+      _positions.value = p;
+      // Tant que l'utilisateur n'a pas bougé la vue, elle suit le graphe.
+      if (!_cameraManuelle && mounted) setState(_cadrer);
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_abonnement?.cancel());
+    unawaited(_moteur.fermer());
+    _cache.dispose();
+    _positions.dispose();
+    super.dispose();
+  }
+
+  /// Graphe à afficher pour les réglages courants.
+  (GrapheDonnees, bool) _calculer(GrapheDonnees base, int plafond) {
+    GrapheDonnees g = base.filtrer(_filtre);
+    if (_local) {
+      final String? c = _centre;
+      g = c == null ? GrapheDonnees.vide() : g.local(c, _profondeur);
+    }
+    final bool plafonne = g.noeuds.length > plafond;
+    return (g.plafonner(plafond, centre: _local ? _centre : null), plafonne);
+  }
+
+  void _afficher(GrapheDonnees g) {
+    final Float32List? p = _positions.value;
+    final Map<String, (double, double)> connues = <String, (double, double)>{
+      if (p != null && p.length >= _affiche.noeuds.length * 2)
+        for (int i = 0; i < _affiche.noeuds.length; i++)
+          _affiche.noeuds[i].id: (p[2 * i], p[2 * i + 1]),
+    };
+    final String? idSelection = _selection == null
+        ? null
+        : _affiche.noeuds[_selection!].id;
+    _affiche = g;
+    _selection = idSelection == null ? null : g.indiceDe(idSelection);
+    _survol = null;
+    _positions.value = null;
+    _moteur.demarrer(g, precedentes: connues);
+  }
+
+  void _cadrer() {
+    final Float32List? p = _positions.value;
+    final int n = _affiche.noeuds.length;
+    if (p == null || n == 0 || _taille.isEmpty) return;
+    double minX = double.infinity;
+    double minY = double.infinity;
+    double maxX = -double.infinity;
+    double maxY = -double.infinity;
+    for (int i = 0; i < n; i++) {
+      minX = math.min(minX, p[2 * i]);
+      maxX = math.max(maxX, p[2 * i]);
+      minY = math.min(minY, p[2 * i + 1]);
+      maxY = math.max(maxY, p[2 * i + 1]);
+    }
+    _camera = CameraGraphe.cadrer(
+      Rect.fromLTRB(minX, minY, maxX, maxY).inflate(20),
+      _taille,
+    );
+  }
+
+  void _ouvrir(int i) {
+    final NoeudGraphe n = _affiche.noeuds[i];
+    final void Function(BuildContext, NoeudGraphe)? rappel = widget.surOuvrir;
+    if (rappel != null) {
+      rappel(context, n);
+    } else {
+      unawaited(ActionsFiches.ouvrir(context, n.chemin));
+    }
+  }
+
+  void _choisirNoeud(NoeudGraphe n) {
+    final int? i = _affiche.indiceDe(n.id);
+    final Float32List? p = _positions.value;
+    if (i != null && p != null) {
+      setState(() {
+        _selection = i;
+        _cameraManuelle = true;
+        _camera = _camera
+            .centrerSur(Offset(p[2 * i], p[2 * i + 1]), _taille)
+            .zoomer(
+              math.max(1, 1.6 / _camera.echelle),
+              _taille.center(Offset.zero),
+            );
+      });
+    } else {
+      // Pas affiché (filtre, plafond, autre voisinage) : vue locale sur lui.
+      setState(() {
+        _local = true;
+        _centre = n.id;
+        _cameraManuelle = false;
+      });
+    }
+  }
+
+  Map<String, Color> _couleursTypes(RegistreTypes registre) => <String, Color>{
+    for (final TypeFiche t in registre.types)
+      t.code: ApparenceFiche.couleur(context, t),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final RegistreTypes registre = ref.watch(registreTypesProvider);
+    final ReglagesGraphe reglages = ref.watch(reglagesGrapheControleurProvider);
+    final GrapheDonnees? base = ref.watch(grapheCoffreProvider).value;
+
+    if (base != null) {
+      final Object cle = (
+        identityHashCode(base),
+        _filtre,
+        _local,
+        _centre,
+        _profondeur,
+        reglages.plafond,
+      );
+      if (cle != _cleAffiche) {
+        _cleAffiche = cle;
+        final (GrapheDonnees g, bool plafonne) = _calculer(
+          base,
+          reglages.plafond,
+        );
+        _plafonne = plafonne;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _afficher(g));
+        });
+      }
+    }
+
+    final List<Color> palette = theme.brightness == Brightness.dark
+        ? JetonsDesign.couleursRelationsSombre
+        : JetonsDesign.couleursRelationsClair;
+    final int? selection = _selection;
+
+    return Stack(
+      children: <Widget>[
+        Positioned.fill(
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) {
+              _taille = c.biggest;
+              // Couche à part : redessiner le graphe à chaque image ne
+              // redessine pas la barre d'outils, la légende et leurs ombres.
+              return RepaintBoundary(child: _canevas(theme, registre, palette));
+            },
+          ),
+        ),
+        Positioned(
+          top: Espacements.s,
+          left: Espacements.s,
+          right: Espacements.s,
+          child: _barreOutils(l10n, theme, base, registre),
+        ),
+        if (_affiche.noeuds.isEmpty)
+          Center(
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(Espacements.l),
+                child: Text(
+                  _local && _centre == null
+                      ? l10n.grapheChoisirCentre
+                      : l10n.grapheVide,
+                ),
+              ),
+            ),
+          ),
+        Positioned(
+          left: Espacements.s,
+          bottom: Espacements.s,
+          child: _Legende(
+            key: ClesGraphe.legende,
+            graphe: _affiche,
+            registre: registre,
+            palette: palette,
+          ),
+        ),
+        Positioned(
+          right: Espacements.s,
+          bottom: Espacements.s,
+          child: Column(
+            children: <Widget>[
+              IconButton.filledTonal(
+                tooltip: l10n.grapheZoomPlus,
+                icon: const Icon(Icons.add),
+                onPressed: () => setState(() {
+                  _cameraManuelle = true;
+                  _camera = _camera.zoomer(1.4, _taille.center(Offset.zero));
+                }),
+              ),
+              IconButton.filledTonal(
+                tooltip: l10n.grapheZoomMoins,
+                icon: const Icon(Icons.remove),
+                onPressed: () => setState(() {
+                  _cameraManuelle = true;
+                  _camera = _camera.zoomer(
+                    1 / 1.4,
+                    _taille.center(Offset.zero),
+                  );
+                }),
+              ),
+              IconButton.filledTonal(
+                tooltip: l10n.grapheRecentrer,
+                icon: const Icon(Icons.center_focus_weak),
+                onPressed: () => setState(() {
+                  _cameraManuelle = false;
+                  _cadrer();
+                }),
+              ),
+            ],
+          ),
+        ),
+        if (selection != null && selection < _affiche.noeuds.length)
+          Positioned(
+            bottom: Espacements.s,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Card(
+                key: ClesGraphe.carte,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Espacements.m,
+                    vertical: Espacements.s,
+                  ),
+                  child: Wrap(
+                    spacing: Espacements.s,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        _affiche.noeuds[selection].titre,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      FilledButton.tonal(
+                        onPressed: () => _ouvrir(selection),
+                        child: Text(l10n.grapheOuvrir),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _local = true;
+                          _centre = _affiche.noeuds[selection].id;
+                          _cameraManuelle = false;
+                        }),
+                        child: Text(l10n.grapheCentrerIci),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _canevas(
+    ThemeData theme,
+    RegistreTypes registre,
+    List<Color> palette,
+  ) => Listener(
+    onPointerSignal: (PointerSignalEvent e) {
+      if (e is PointerScrollEvent) {
+        setState(() {
+          _cameraManuelle = true;
+          _camera = _camera.zoomer(
+            math.exp(-e.scrollDelta.dy / 400),
+            e.localPosition,
+          );
+        });
+      }
+    },
+    child: MouseRegion(
+      onHover: (PointerHoverEvent e) {
+        final int? i = noeudSous(
+          e.localPosition,
+          _affiche,
+          _positions.value,
+          _camera,
+        );
+        if (i != _survol) setState(() => _survol = i);
+      },
+      onExit: (_) {
+        if (_survol != null) setState(() => _survol = null);
+      },
+      child: GestureDetector(
+        key: ClesGraphe.canevas,
+        behavior: HitTestBehavior.opaque,
+        onScaleStart: (ScaleStartDetails _) => _echelleGeste = _camera.echelle,
+        onScaleUpdate: (ScaleUpdateDetails d) => setState(() {
+          _cameraManuelle = true;
+          CameraGraphe c = _camera.deplacer(d.focalPointDelta);
+          if (d.scale != 1) {
+            c = c.zoomer(
+              _echelleGeste * d.scale / c.echelle,
+              d.localFocalPoint,
+            );
+          }
+          _camera = c;
+        }),
+        onTapUp: (TapUpDetails d) => setState(
+          () => _selection = noeudSous(
+            d.localPosition,
+            _affiche,
+            _positions.value,
+            _camera,
+          ),
+        ),
+        onDoubleTapDown: (TapDownDetails d) => _doubleTap = d.localPosition,
+        onDoubleTap: () {
+          final Offset? o = _doubleTap;
+          if (o == null) return;
+          final int? i = noeudSous(o, _affiche, _positions.value, _camera);
+          if (i != null) _ouvrir(i);
+        },
+        child: CustomPaint(
+          painter: PeintreGraphe(
+            graphe: _affiche,
+            positions: _positions,
+            camera: _camera,
+            couleursTypes: _couleursTypes(registre),
+            couleurDefaut: theme.colorScheme.outline,
+            couleursAretes: <String, Color>{
+              for (final String t in _affiche.typesRelation)
+                t: couleurRelation(t, palette),
+            },
+            couleurLien: theme.colorScheme.outline.withValues(alpha: 0.5),
+            couleurSelection: theme.colorScheme.onSurface,
+            styleEtiquette:
+                theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ) ??
+                const TextStyle(fontSize: 11),
+            cache: _cache,
+            selection: _selection,
+            survol: _survol,
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    ),
+  );
+
+  Widget _barreOutils(
+    AppLocalizations l10n,
+    ThemeData theme,
+    GrapheDonnees? base,
+    RegistreTypes registre,
+  ) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(Espacements.s),
+      child: Wrap(
+        spacing: Espacements.s,
+        runSpacing: Espacements.s,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          SegmentedButton<bool>(
+            segments: <ButtonSegment<bool>>[
+              ButtonSegment<bool>(
+                value: false,
+                icon: const Icon(Icons.public),
+                label: Text(l10n.grapheGlobal),
+              ),
+              ButtonSegment<bool>(
+                value: true,
+                icon: const Icon(Icons.hub_outlined),
+                label: Text(l10n.grapheLocal),
+              ),
+            ],
+            selected: <bool>{_local},
+            onSelectionChanged: (Set<bool> s) => setState(() {
+              _local = s.single;
+              _cameraManuelle = false;
+              // Centre par défaut : la fiche sélectionnée.
+              final int? sel = _selection;
+              if (_local && _centre == null && sel != null) {
+                _centre = _affiche.noeuds[sel].id;
+              }
+            }),
+          ),
+          if (_local)
+            DropdownButton<int>(
+              value: _profondeur,
+              underline: const SizedBox.shrink(),
+              items: <DropdownMenuItem<int>>[
+                for (int p = 1; p <= 3; p++)
+                  DropdownMenuItem<int>(
+                    value: p,
+                    child: Text('${l10n.grapheProfondeur} $p'),
+                  ),
+              ],
+              onChanged: (int? p) {
+                if (p != null) setState(() => _profondeur = p);
+              },
+            ),
+          SizedBox(
+            width: 220,
+            child: Autocomplete<NoeudGraphe>(
+              displayStringForOption: (NoeudGraphe n) => n.titre,
+              optionsBuilder: (TextEditingValue v) {
+                final String s = v.text.trim().toLowerCase();
+                if (s.isEmpty || base == null) {
+                  return const Iterable<NoeudGraphe>.empty();
+                }
+                return base.noeuds
+                    .where((NoeudGraphe n) => n.titre.toLowerCase().contains(s))
+                    .take(10);
+              },
+              onSelected: _choisirNoeud,
+              fieldViewBuilder:
+                  (
+                    BuildContext context,
+                    TextEditingController controleur,
+                    FocusNode focus,
+                    VoidCallback valider,
+                  ) => TextField(
+                    key: ClesGraphe.recherche,
+                    controller: controleur,
+                    focusNode: focus,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: l10n.grapheChercher,
+                    ),
+                    onSubmitted: (_) => valider(),
+                  ),
+            ),
+          ),
+          Badge(
+            isLabelVisible: !_filtre.estVide,
+            child: IconButton(
+              tooltip: l10n.grapheFiltres,
+              icon: const Icon(Icons.filter_alt_outlined),
+              onPressed: base == null
+                  ? null
+                  : () => _ouvrirFiltres(l10n, base, registre),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.grapheReglages,
+            icon: const Icon(Icons.tune),
+            onPressed: () => _ouvrirReglages(l10n),
+          ),
+          Text(
+            l10n.grapheResume(_affiche.noeuds.length, _affiche.aretes.length),
+            style: theme.textTheme.bodySmall,
+          ),
+          if (_plafonne)
+            Text(
+              l10n.graphePlafonne(
+                ref.read(reglagesGrapheControleurProvider).plafond,
+              ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _ouvrirFiltres(
+    AppLocalizations l10n,
+    GrapheDonnees base,
+    RegistreTypes registre,
+  ) async {
+    final CatalogueRelations catalogue = ref.read(catalogueRelationsProvider);
+    final Set<String> typesPresents = <String>{
+      for (final NoeudGraphe n in base.noeuds) n.type,
+    };
+    // Tags de premier et second niveau : assez pour filtrer sans noyer.
+    final List<String> tags = <String>[
+      for (final NoeudTag t in ref.read(arbreTagsProvider)) ...<String>[
+        t.chemin,
+        for (final NoeudTag e in t.enfants) e.chemin,
+      ],
+    ];
+    final FiltreGraphe? nouveau = await showModalBottomSheet<FiltreGraphe>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext context) {
+        FiltreGraphe f = _filtre;
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter maj) {
+            Set<String> basculer(Set<String> s, String v, bool oui) =>
+                oui ? <String>{...s, v} : (<String>{...s}..remove(v));
+            final ThemeData theme = Theme.of(context);
+            return SafeArea(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.all(Espacements.m),
+                children: <Widget>[
+                  Text(
+                    l10n.grapheFiltresTypes,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Wrap(
+                    spacing: Espacements.s,
+                    children: <Widget>[
+                      for (final TypeFiche t in registre.types)
+                        if (typesPresents.contains(t.code))
+                          FilterChip(
+                            label: Text(ApparenceFiche.libelleType(l10n, t)),
+                            selected: f.types.contains(t.code),
+                            onSelected: (bool oui) => maj(
+                              () => f = f.copyWith(
+                                types: basculer(f.types, t.code, oui),
+                              ),
+                            ),
+                          ),
+                    ],
+                  ),
+                  if (tags.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: Espacements.m),
+                    Text(
+                      l10n.grapheFiltresTags,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    Wrap(
+                      spacing: Espacements.s,
+                      children: <Widget>[
+                        for (final String t in tags)
+                          FilterChip(
+                            label: Text(t),
+                            selected: f.tags.contains(t),
+                            onSelected: (bool oui) => maj(
+                              () => f = f.copyWith(
+                                tags: basculer(f.tags, t, oui),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: Espacements.m),
+                  Text(
+                    l10n.grapheFiltresRelations,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.grapheLiens),
+                    value: f.liens,
+                    onChanged: (bool oui) =>
+                        maj(() => f = f.copyWith(liens: oui)),
+                  ),
+                  Wrap(
+                    spacing: Espacements.s,
+                    children: <Widget>[
+                      for (final String r in base.typesRelation)
+                        FilterChip(
+                          label: Text(libelleRelation(l10n, catalogue, r)),
+                          selected: f.relations.contains(r),
+                          onSelected: (bool oui) => maj(
+                            () => f = f.copyWith(
+                              relations: basculer(f.relations, r, oui),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: Espacements.m),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      TextButton(
+                        onPressed: () =>
+                            Navigator.of(context).pop(const FiltreGraphe()),
+                        child: Text(l10n.grapheReinitialiser),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.of(context).pop(f),
+                        child: Text(l10n.grapheFiltres),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (nouveau != null && mounted) {
+      setState(() {
+        _filtre = nouveau;
+        _cameraManuelle = false;
+      });
+    }
+  }
+
+  Future<void> _ouvrirReglages(AppLocalizations l10n) async {
+    final ReglagesGraphe actuels = ref.read(reglagesGrapheControleurProvider);
+    double valeur = actuels.plafond.toDouble();
+    final int? plafond = await showDialog<int>(
+      context: context,
+      builder: (BuildContext context) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter maj) => AlertDialog(
+          title: Text(l10n.grapheReglages),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(l10n.graphePlafond(valeur.round())),
+              Slider(
+                value: valeur,
+                min: ReglagesGraphe.plafondMin.toDouble(),
+                max: ReglagesGraphe.plafondMax.toDouble(),
+                divisions: 99,
+                label: '${valeur.round()}',
+                onChanged: (double v) => maj(() => valeur = v),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.ficheAnnuler),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(valeur.round()),
+              child: Text(l10n.ficheEnregistrer),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (plafond != null) {
+      await ref
+          .read(reglagesGrapheControleurProvider.notifier)
+          .changerPlafond(plafond);
+    }
+  }
+}
+
+/// Légende : couleurs des types de fiches et styles des arêtes affichés.
+class _Legende extends ConsumerWidget {
+  const new({
+    required this.graphe,
+    required this.registre,
+    required this.palette,
+    super.key,
+  });
+
+  final GrapheDonnees graphe;
+  final RegistreTypes registre;
+  final List<Color> palette;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final CatalogueRelations catalogue = ref.watch(catalogueRelationsProvider);
+    final Set<String> types = <String>{
+      for (final NoeudGraphe n in graphe.noeuds) n.type,
+    };
+    final bool liens = graphe.aretes.any(
+      (AreteGraphe a) => a.genre == GenreArete.lien,
+    );
+    if (types.isEmpty) return const SizedBox.shrink();
+
+    Widget ligne(Widget symbole, String texte) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          SizedBox(width: 24, child: Center(child: symbole)),
+          const SizedBox(width: Espacements.xs),
+          Text(texte, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 260, maxHeight: 320),
+      child: Card(
+        child: ExpansionTile(
+          dense: true,
+          initiallyExpanded: MediaQuery.sizeOf(context).width >= 700,
+          title: Text(l10n.grapheLegende),
+          childrenPadding: const EdgeInsets.fromLTRB(
+            Espacements.m,
+            0,
+            Espacements.m,
+            Espacements.s,
+          ),
+          children: <Widget>[
+            for (final TypeFiche t in registre.types)
+              if (types.contains(t.code))
+                ligne(
+                  Icon(
+                    Icons.circle,
+                    size: 12,
+                    color: ApparenceFiche.couleur(context, t),
+                  ),
+                  ApparenceFiche.libelleType(l10n, t),
+                ),
+            if (liens)
+              ligne(
+                Container(height: 1, color: theme.colorScheme.outline),
+                l10n.grapheLiens,
+              ),
+            for (final String r in graphe.typesRelation)
+              ligne(
+                Container(height: 2, color: couleurRelation(r, palette)),
+                libelleRelation(l10n, catalogue, r),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

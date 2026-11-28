@@ -43,6 +43,8 @@ dev_dependencies:
   drift_dev: ^2.35.3
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   mocktail: ^1.0.5
   riverpod_generator: ^4.0.10
   very_good_analysis: ^11.0.0

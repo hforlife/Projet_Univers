@@ -25,6 +25,7 @@ import 'package:projet_univers/features/espace/application/onglets_controleur.da
 import 'package:projet_univers/features/espace/domain/section_espace.dart';
 import 'package:projet_univers/features/espace/presentation/explorateur_vue.dart';
 import 'package:projet_univers/features/espace/presentation/palette_commandes.dart';
+import 'package:projet_univers/features/graphe/presentation/graphe_vue.dart';
 import 'package:projet_univers/features/recherche/presentation/recherche_vue.dart';
 import 'package:projet_univers/features/tags/presentation/arbre_tags_vue.dart';
 
@@ -76,6 +77,11 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
           libelle: l10n.sectionTags,
           icone: Icons.sell_outlined,
           lancer: () => _choisirSection(SectionEspace.tags),
+        ),
+        ActionPalette(
+          libelle: l10n.sectionGraphe,
+          icone: Icons.hub_outlined,
+          lancer: () => _choisirSection(SectionEspace.graphe),
         ),
         ActionPalette(
           libelle: l10n.sectionManuscrit,
@@ -150,6 +156,7 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     ),
     SectionEspace.recherche => const RechercheVue(),
     SectionEspace.tags => const ArbreTagsVue(),
+    SectionEspace.graphe => const GrapheVue(),
     SectionEspace.manuscrit => const ManuscritScreen(avecBarre: false),
   };
 
@@ -157,6 +164,7 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     SectionEspace.fiches => Icons.folder_copy_outlined,
     SectionEspace.recherche => Icons.search,
     SectionEspace.tags => Icons.sell_outlined,
+    SectionEspace.graphe => Icons.hub_outlined,
     SectionEspace.manuscrit => Icons.menu_book_outlined,
   };
 
@@ -164,6 +172,7 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     SectionEspace.fiches => l10n.sectionFiches,
     SectionEspace.recherche => l10n.sectionRecherche,
     SectionEspace.tags => l10n.sectionTags,
+    SectionEspace.graphe => l10n.sectionGraphe,
     SectionEspace.manuscrit => l10n.sectionManuscrit,
   };
 

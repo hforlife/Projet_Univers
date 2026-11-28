@@ -38,7 +38,12 @@ jobs:
       - name: Analyse
         run: flutter analyze --fatal-infos
       - name: Tests
-        run: flutter test --coverage
+        run: flutter test --coverage --exclude-tags mesure
+      - name: Mesures (benchmarks, une à la fois)
+        run: flutter test --tags mesure -j 1 -r expanded | tee mesures.txt
+      - name: Résumé des mesures
+        if: always()
+        run: grep MESURE mesures.txt >> "$GITHUB_STEP_SUMMARY" || true
 
   build:
     name: Build ${{ matrix.cible }}

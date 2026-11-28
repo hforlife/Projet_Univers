@@ -20,6 +20,29 @@ abstract final class JetonsDesign {
     TypeEntite.note => const Color(0xFFA7ADB7),
   };
 
+  /// Couleurs des arêtes de relation dans le graphe (une par type de
+  /// relation, attribuée de façon stable).
+  static const List<Color> couleursRelationsSombre = <Color>[
+    Color(0xFFFFB86C),
+    Color(0xFF8BE9FD),
+    Color(0xFFFF79C6),
+    Color(0xFF50FA7B),
+    Color(0xFFBD93F9),
+    Color(0xFFF1FA8C),
+    Color(0xFFFF5555),
+    Color(0xFF6272F4),
+  ];
+  static const List<Color> couleursRelationsClair = <Color>[
+    Color(0xFFB35900),
+    Color(0xFF00708A),
+    Color(0xFFB0186E),
+    Color(0xFF137A2E),
+    Color(0xFF6236B8),
+    Color(0xFF7A6A00),
+    Color(0xFFB3261E),
+    Color(0xFF2A3BB5),
+  ];
+
   /// Couleur des types de fiches personnalisés (thème sombre / clair).
   static const Color couleurTypePersonnaliseSombre = Color(0xFFE88BC4);
   static const Color couleurTypePersonnaliseClair = Color(0xFF9C2D6E);

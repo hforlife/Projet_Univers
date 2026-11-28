@@ -118,6 +118,7 @@ void main() {
         '/coffres/nouveau',
         '/fiche',
         '/manuscrit',
+        '/graphe',
         '/parametres',
       ]);
     });

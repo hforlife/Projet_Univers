@@ -448,6 +448,20 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
               value: _renommer,
               child: Text(l10n.ficheRenommer),
             ),
+            if (fiche.id case final String id)
+              PopupMenuItem<VoidCallback>(
+                value: () => unawaited(
+                  context.push(
+                    Uri(
+                      path: RouteApp.graphe.chemin,
+                      queryParameters: <String, String>{
+                        RouteApp.parametreCentre: id,
+                      },
+                    ).toString(),
+                  ),
+                ),
+                child: Text(l10n.grapheVoirDans),
+              ),
             PopupMenuItem<VoidCallback>(
               value: () => _deplacer(registre),
               child: Text(l10n.ficheDeplacer),

@@ -845,5 +845,123 @@
         "type": "int"
       }
     }
+  },
+  "sectionGraphe": "Graphe",
+  "@sectionGraphe": {
+    "description": "Section de l'espace : graphe des fiches."
+  },
+  "grapheGlobal": "Global",
+  "@grapheGlobal": {
+    "description": "Vue globale du graphe."
+  },
+  "grapheLocal": "Local",
+  "@grapheLocal": {
+    "description": "Vue locale du graphe autour d'une fiche."
+  },
+  "grapheProfondeur": "Profondeur",
+  "@grapheProfondeur": {
+    "description": "Nombre de sauts de la vue locale."
+  },
+  "grapheFiltres": "Filtres",
+  "@grapheFiltres": {
+    "description": "Bouton des filtres du graphe."
+  },
+  "grapheFiltresTypes": "Types de fiches",
+  "@grapheFiltresTypes": {
+    "description": "Section des filtres par type."
+  },
+  "grapheFiltresTags": "Tags",
+  "@grapheFiltresTags": {
+    "description": "Section des filtres par tag."
+  },
+  "grapheFiltresRelations": "Relations",
+  "@grapheFiltresRelations": {
+    "description": "Section des filtres par relation."
+  },
+  "grapheLiens": "Liens du texte",
+  "@grapheLiens": {
+    "description": "Afficher les wikilinks dans le graphe."
+  },
+  "grapheReinitialiser": "Tout afficher",
+  "@grapheReinitialiser": {
+    "description": "Réinitialise les filtres du graphe."
+  },
+  "grapheChercher": "Chercher un nœud…",
+  "@grapheChercher": {
+    "description": "Recherche d'un nœud dans le graphe."
+  },
+  "grapheRecentrer": "Recentrer",
+  "@grapheRecentrer": {
+    "description": "Cadre tout le graphe à l'écran."
+  },
+  "grapheZoomPlus": "Zoomer",
+  "@grapheZoomPlus": {
+    "description": "Bouton de zoom avant."
+  },
+  "grapheZoomMoins": "Dézoomer",
+  "@grapheZoomMoins": {
+    "description": "Bouton de zoom arrière."
+  },
+  "grapheLegende": "Légende",
+  "@grapheLegende": {
+    "description": "Titre de la légende du graphe."
+  },
+  "grapheVide": "Aucune fiche à afficher.",
+  "@grapheVide": {
+    "description": "Graphe vide."
+  },
+  "grapheChoisirCentre": "Vue locale : cherche une fiche pour centrer le graphe sur elle.",
+  "@grapheChoisirCentre": {
+    "description": "Vue locale sans centre."
+  },
+  "grapheOuvrir": "Ouvrir la fiche",
+  "@grapheOuvrir": {
+    "description": "Bouton d'ouverture de la fiche sélectionnée."
+  },
+  "grapheCentrerIci": "Vue locale ici",
+  "@grapheCentrerIci": {
+    "description": "Centre la vue locale sur la fiche sélectionnée."
+  },
+  "grapheAideClic": "Clic : sélectionner · double-clic : ouvrir · molette : zoomer",
+  "@grapheAideClic": {
+    "description": "Aide des interactions du graphe."
+  },
+  "grapheReglages": "Réglages du graphe",
+  "@grapheReglages": {
+    "description": "Titre du dialogue des réglages du graphe."
+  },
+  "grapheVoirDans": "Voir dans le graphe",
+  "@grapheVoirDans": {
+    "description": "Action de la fiche : graphe local."
+  },
+  "graphePlafond": "Nœuds affichés au plus : {nombre}",
+  "@graphePlafond": {
+    "description": "Plafond de nœuds du graphe.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "grapheResume": "{noeuds} nœuds · {aretes} arêtes",
+  "@grapheResume": {
+    "description": "Résumé du graphe affiché.",
+    "placeholders": {
+      "noeuds": {
+        "type": "int"
+      },
+      "aretes": {
+        "type": "int"
+      }
+    }
+  },
+  "graphePlafonne": "Affichage limité aux {nombre} fiches les plus reliées.",
+  "@graphePlafonne": {
+    "description": "Le plafond de nœuds est atteint.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
   }
 }

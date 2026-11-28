@@ -5,6 +5,7 @@ enum RouteApp {
   nouveauCoffre(chemin: '/coffres/nouveau'),
   fiche(chemin: '/fiche'),
   manuscrit(chemin: '/manuscrit'),
+  graphe(chemin: '/graphe'),
   parametres(chemin: '/parametres');
 
   new({required this.chemin});
@@ -12,6 +13,9 @@ enum RouteApp {
   /// Paramètre de requête de la route [fiche] : chemin relatif de la
   /// fiche dans le coffre.
   static const String parametreChemin = 'chemin';
+
+  /// Paramètre de la route [graphe] : id de la fiche au centre.
+  static const String parametreCentre = 'centre';
 
   /// Chemin go_router de la route.
   final String chemin;

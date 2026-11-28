@@ -1,0 +1,7 @@
+# Les tests de MESURE (benchmarks) vérifient des durées : ils doivent
+# tourner seuls, une machine chargée fausserait les chiffres.
+#   flutter test --exclude-tags mesure      # tests ordinaires (parallèles)
+#   flutter test --tags mesure -j 1         # mesures, une à la fois
+tags:
+  mesure:
+    timeout: 5x

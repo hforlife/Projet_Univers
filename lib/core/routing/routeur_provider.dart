@@ -7,6 +7,7 @@ import 'package:projet_univers/features/coffres/presentation/assistant_creation_
 import 'package:projet_univers/features/entites/presentation/fiche_screen.dart';
 import 'package:projet_univers/features/entites/presentation/manuscrit_screen.dart';
 import 'package:projet_univers/features/espace/presentation/espace_screen.dart';
+import 'package:projet_univers/features/graphe/presentation/graphe_screen.dart';
 import 'package:projet_univers/features/parametres/presentation/parametres_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -48,6 +49,13 @@ GoRouter routeur(Ref ref) {
         name: RouteApp.manuscrit.name,
         builder: (BuildContext context, GoRouterState state) =>
             const ManuscritScreen(),
+      ),
+      GoRoute(
+        path: RouteApp.graphe.chemin,
+        name: RouteApp.graphe.name,
+        builder: (BuildContext context, GoRouterState state) => GrapheScreen(
+          centre: state.uri.queryParameters[RouteApp.parametreCentre],
+        ),
       ),
       GoRoute(
         path: RouteApp.parametres.chemin,

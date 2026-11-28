@@ -37,7 +37,8 @@ régénère le code à chaque modification.
 ```bash
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze --fatal-infos
-flutter test
+flutter test --exclude-tags mesure     # tests ordinaires
+flutter test --tags mesure -j 1        # mesures de performance, seules
 ```
 
 ## Coffre de test et mesures
@@ -46,8 +47,14 @@ flutter test
 # Coffre de 2 000 fiches (reproductible) à ouvrir dans l'appli
 dart run tool/generer_coffre.dart ~/CoffreTest 2000
 
-# Benchmark de la recherche (critère : < 100 ms sur 2 000 fiches)
-flutter test test/features/recherche/recherche_benchmark_test.dart -r expanded | grep MESURE
+# Mesures (recherche < 100 ms, graphe 2 000 nœuds ≥ 30 images/s…)
+flutter test --tags mesure -j 1 -r expanded | grep MESURE
+
+# Images par seconde RÉELLES du graphe (2 000 nœuds, GPU compris) :
+# appli de bureau en mode profile, écran déverrouillé, autres applis calmes.
+flutter drive -d linux --profile \
+  --driver=test_driver/integration_test.dart \
+  --target=integration_test/graphe_images_test.dart
 ```
 
 ## Raccourcis
