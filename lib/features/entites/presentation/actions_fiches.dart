@@ -18,17 +18,36 @@ import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
+import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 
 /// Parcours déclenchés depuis l'espace de travail.
 abstract final class ActionsFiches {
-  /// Ouvre la fiche [chemin].
-  static Future<void> ouvrir(BuildContext context, String chemin) =>
-      context.push(
-        Uri(
-          path: RouteApp.fiche.chemin,
-          queryParameters: <String, String>{RouteApp.parametreChemin: chemin},
-        ).toString(),
-      );
+  /// Largeur à partir de laquelle les fiches s'ouvrent dans des onglets
+  /// (sinon, chaque fiche est un écran, comme sur mobile).
+  static const double largeurOnglets = 840;
+
+  /// Ouvre la fiche [chemin] : dans un onglet de l'espace sur grand écran,
+  /// dans un nouvel écran sinon.
+  static Future<void> ouvrir(BuildContext context, String chemin) async {
+    if (MediaQuery.sizeOf(context).width >= largeurOnglets) {
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(ongletsProvider.notifier).ouvrir(chemin);
+      // Depuis un écran posé au-dessus de l'espace : on y revient.
+      final GoRouter routeur = GoRouter.of(context);
+      if (routeur.state.uri.path != RouteApp.espace.chemin) {
+        routeur.go(RouteApp.espace.chemin);
+      }
+      return;
+    }
+    await context.push(
+      Uri(
+        path: RouteApp.fiche.chemin,
+        queryParameters: <String, String>{RouteApp.parametreChemin: chemin},
+      ).toString(),
+    );
+  }
 
   /// Chemin de la fiche qui répond au nom [nom] (titre ou alias, sans
   /// tenir compte de la casse), ou `null`.
@@ -72,6 +91,15 @@ abstract final class ActionsFiches {
       action: l10n.actionCreer,
     );
     if (!creer || !context.mounted) return;
+    await creerAvecTitre(context, ref, nom);
+  }
+
+  /// Crée une fiche intitulée [titre] (choix du type) puis l'ouvre.
+  static Future<void> creerAvecTitre(
+    BuildContext context,
+    WidgetRef ref,
+    String titre,
+  ) async {
     final ChoixType? choix = await DialoguesFiche.choisirType(
       context,
       ref.read(registreTypesProvider),
@@ -83,7 +111,7 @@ abstract final class ActionsFiches {
     };
     final EntiteService? service = ref.read(entiteServiceProvider);
     if (type == null || service == null || !context.mounted) return;
-    final Result<Entite> r = await service.creer(type: type, titre: nom);
+    final Result<Entite> r = await service.creer(type: type, titre: titre);
     if (!context.mounted) return;
     switch (r) {
       case Succes<Entite>(:final Entite valeur):

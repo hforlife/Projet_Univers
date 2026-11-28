@@ -40,6 +40,25 @@ flutter analyze --fatal-infos
 flutter test
 ```
 
+## Coffre de test et mesures
+
+```bash
+# Coffre de 2 000 fiches (reproductible) à ouvrir dans l'appli
+dart run tool/generer_coffre.dart ~/CoffreTest 2000
+
+# Benchmark de la recherche (critère : < 100 ms sur 2 000 fiches)
+flutter test test/features/recherche/recherche_benchmark_test.dart -r expanded | grep MESURE
+```
+
+## Raccourcis
+
+| Raccourci | Action |
+|---|---|
+| Ctrl+K (Cmd+K) | Palette de commandes : ouvrir, créer « X », actions |
+| Ctrl+W | Fermer l'onglet de fiche actif |
+| Échap | Quitter le mode concentration |
+| `[[` dans l'éditeur | Autocomplétion des liens |
+
 ## Organisation
 
 ```

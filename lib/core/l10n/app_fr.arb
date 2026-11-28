@@ -727,5 +727,123 @@
         "type": "int"
       }
     }
+  },
+  "sectionFiches": "Fiches",
+  "@sectionFiches": {
+    "description": "Section de l'espace : explorateur des fiches."
+  },
+  "sectionRecherche": "Recherche",
+  "@sectionRecherche": {
+    "description": "Section de l'espace : recherche plein texte."
+  },
+  "sectionTags": "Tags",
+  "@sectionTags": {
+    "description": "Section de l'espace : arbre des tags."
+  },
+  "sectionManuscrit": "Manuscrit",
+  "@sectionManuscrit": {
+    "description": "Section de l'espace : manuscrit."
+  },
+  "explorateurParType": "Par type",
+  "@explorateurParType": {
+    "description": "Vue de l'explorateur groupée par type."
+  },
+  "explorateurParDossier": "Par dossier",
+  "@explorateurParDossier": {
+    "description": "Vue de l'explorateur groupée par dossier."
+  },
+  "explorateurFiltrer": "Filtrer par titre…",
+  "@explorateurFiltrer": {
+    "description": "Champ de filtre de l'explorateur."
+  },
+  "explorateurTri": "Trier",
+  "@explorateurTri": {
+    "description": "Menu de tri de l'explorateur."
+  },
+  "explorateurTriTitre": "Par titre",
+  "@explorateurTriTitre": {
+    "description": "Tri alphabétique."
+  },
+  "explorateurTriRecent": "Modifiées récemment",
+  "@explorateurTriRecent": {
+    "description": "Tri par date de modification."
+  },
+  "explorateurTriType": "Par type",
+  "@explorateurTriType": {
+    "description": "Tri par type puis titre."
+  },
+  "explorateurRacine": "Racine du coffre",
+  "@explorateurRacine": {
+    "description": "Dossier racine dans la vue par dossier."
+  },
+  "explorateurGlisser": "Glisse une fiche sur un dossier pour l'y déplacer.",
+  "@explorateurGlisser": {
+    "description": "Aide du glisser-déposer."
+  },
+  "explorateurAucunResultat": "Aucune fiche ne correspond au filtre.",
+  "@explorateurAucunResultat": {
+    "description": "Explorateur : filtre sans résultat."
+  },
+  "rechercheChamp": "Rechercher dans le coffre…",
+  "@rechercheChamp": {
+    "description": "Champ de recherche plein texte."
+  },
+  "rechercheAucun": "Aucun résultat.",
+  "@rechercheAucun": {
+    "description": "Recherche sans résultat."
+  },
+  "rechercheAide": "Cherche dans les titres, les textes et les champs. Les accents sont ignorés.",
+  "@rechercheAide": {
+    "description": "Aide de la recherche."
+  },
+  "tagsAucun": "Aucun tag dans ce coffre.",
+  "@tagsAucun": {
+    "description": "Arbre des tags vide."
+  },
+  "tagsChoisir": "Choisis un tag pour voir ses fiches.",
+  "@tagsChoisir": {
+    "description": "Aide de la section des tags."
+  },
+  "paletteTitre": "Palette de commandes",
+  "@paletteTitre": {
+    "description": "Titre de la palette de commandes."
+  },
+  "paletteChamp": "Ouvrir une fiche, créer, lancer une action…",
+  "@paletteChamp": {
+    "description": "Champ de la palette de commandes."
+  },
+  "paletteRaccourci": "Palette de commandes (Ctrl+K)",
+  "@paletteRaccourci": {
+    "description": "Infobulle du bouton de la palette."
+  },
+  "paletteFiches": "Fiches",
+  "@paletteFiches": {
+    "description": "Groupe de résultats de la palette."
+  },
+  "paletteActions": "Actions",
+  "@paletteActions": {
+    "description": "Groupe d'actions de la palette."
+  },
+  "ongletFermer": "Fermer l'onglet",
+  "@ongletFermer": {
+    "description": "Infobulle de fermeture d'un onglet."
+  },
+  "paletteCreer": "Créer la fiche « {titre} »",
+  "@paletteCreer": {
+    "description": "Action de la palette : créer une fiche absente.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsNombre": "{nombre, plural, =1{1 fiche} other{{nombre} fiches}}",
+  "@tagsNombre": {
+    "description": "Nombre de fiches d'un tag.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
   }
 }

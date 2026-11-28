@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:projet_univers/core/domain/relations_natives.dart';
 import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
@@ -87,34 +86,12 @@ Future<BilanSynchronisation?> synchronisationFiches(Ref ref) async {
   return r.valeurOuNull;
 }
 
-/// Fiches indexées du coffre ouvert, triées par titre, mises à jour en
-/// direct à chaque écriture dans l'index.
+/// Fiches indexées du coffre ouvert (avec leurs tags), triées par titre,
+/// mises à jour en direct à chaque écriture dans l'index.
 @riverpod
-Stream<List<ResumeFiche>> fichesIndexees(Ref ref) {
-  final IndexCoffre? index = ref.watch(
-    coffreOuvertControleurProvider.select((CoffreOuvert? o) => o?.index),
-  );
-  if (index == null) {
-    return Stream<List<ResumeFiche>>.value(const <ResumeFiche>[]);
-  }
-  return (index.select(index.entites)
-        ..orderBy(<OrderClauseGenerator<$EntitesTable>>[
-          ($EntitesTable t) =>
-              OrderingTerm(expression: t.titre.collate(Collate.noCase)),
-        ]))
-      .watch()
-      .map(
-        (List<EntiteIndexee> lignes) => <ResumeFiche>[
-          for (final EntiteIndexee l in lignes)
-            ResumeFiche(
-              id: l.id,
-              type: l.type,
-              titre: l.titre,
-              chemin: l.chemin,
-            ),
-        ],
-      );
-}
+Stream<List<ResumeFiche>> fichesIndexees(Ref ref) =>
+    ref.watch(requetesLiensProvider)?.fiches() ??
+    Stream<List<ResumeFiche>>.value(const <ResumeFiche>[]);
 
 /// Questions guides masquées (préférence locale, pour tous les coffres).
 @Riverpod(keepAlive: true)

@@ -15,7 +15,11 @@ import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dar
 
 /// Manuscrit : chapitres ordonnés (glisser-déposer) et compteur de mots.
 class ManuscritScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({this.avecBarre = true, super.key});
+
+  /// Barre de titre propre ; masquée quand l'écran est une section de
+  /// l'espace de travail.
+  final bool avecBarre;
 
   @override
   ConsumerState<ManuscritScreen> createState() => _ManuscritScreenState();
@@ -99,7 +103,9 @@ class _ManuscritScreenState extends ConsumerState<ManuscritScreen> {
     ].fold<int>(0, (int a, int b) => a + b);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.manuscritTitre)),
+      appBar: widget.avecBarre
+          ? AppBar(title: Text(l10n.manuscritTitre))
+          : null,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _creer,
         icon: const Icon(Icons.add),

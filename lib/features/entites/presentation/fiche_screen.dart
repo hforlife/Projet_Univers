@@ -30,6 +30,7 @@ import 'package:projet_univers/features/entites/presentation/widgets/champ_formu
 import 'package:projet_univers/features/entites/presentation/widgets/images_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/panneau_questions.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/panneaux_liens.dart';
+import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesFicheEcran {
@@ -43,10 +44,14 @@ abstract final class ClesFicheEcran {
 
 /// Édition d'une fiche : formulaire généré depuis le schéma de son type.
 class FicheScreen extends ConsumerStatefulWidget {
-  const new({required this.chemin, super.key});
+  const new({required this.chemin, this.enOnglet = false, super.key});
 
   /// Chemin de la fiche, relatif au coffre.
   final String chemin;
+
+  /// Affichée dans un onglet de l'espace (ordinateur) plutôt que comme un
+  /// écran à part : fermer ferme l'onglet.
+  final bool enOnglet;
 
   @override
   ConsumerState<FicheScreen> createState() => _FicheScreenState();
@@ -78,6 +83,10 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
 
   EntiteService? get _service => ref.read(entiteServiceProvider);
 
+  /// Service capturé au chargement : `ref` n'est plus utilisable dans
+  /// `dispose`.
+  EntiteService? _serviceCapture;
+
   @override
   void initState() {
     super.initState();
@@ -87,11 +96,28 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
   @override
   void dispose() {
     _minuteur?.cancel();
+    // Onglet fermé ou écran quitté avec des frappes pas encore
+    // enregistrées : on les enregistre (sans attendre).
+    final Entite? f = _fiche;
+    final EntiteService? service = _serviceCapture;
+    if (f != null && service != null && f.estModifiee && !_abandon) {
+      unawaited(service.enregistrer(f));
+    }
     super.dispose();
+  }
+
+  /// Quitte l'écran : ferme l'onglet, ou revient à l'écran précédent.
+  void _fermerEcran() {
+    if (widget.enOnglet) {
+      ref.read(ongletsProvider.notifier).fermer(widget.chemin);
+    } else {
+      context.pop();
+    }
   }
 
   Future<void> _charger() async {
     final EntiteService? service = _service;
+    _serviceCapture = service;
     if (service == null) return;
     final Result<Entite> r = await service.lire(widget.chemin);
     if (!mounted) return;
@@ -161,7 +187,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
 
   Future<void> _quitter() async {
     if (await _enregistrer()) {
-      if (mounted) context.pop();
+      if (mounted) _fermerEcran();
       return;
     }
     if (!mounted) return;
@@ -174,7 +200,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     );
     if (quitter && mounted) {
       setState(() => _abandon = true);
-      context.pop();
+      _fermerEcran();
     }
   }
 
@@ -196,7 +222,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     switch (r) {
       case Succes<void>():
         setState(() => _abandon = true);
-        context.pop();
+        _fermerEcran();
       case Echec<void>(:final Failure failure):
         afficherEchec(context, failure);
     }
@@ -229,14 +255,20 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
             ),
           ),
         );
-        context.pushReplacement(
-          Uri(
-            path: RouteApp.fiche.chemin,
-            queryParameters: <String, String>{
-              RouteApp.parametreChemin: valeur.fiche.chemin!,
-            },
-          ).toString(),
-        );
+        if (widget.enOnglet) {
+          ref
+              .read(ongletsProvider.notifier)
+              .remplacer(widget.chemin, valeur.fiche.chemin!);
+        } else {
+          context.pushReplacement(
+            Uri(
+              path: RouteApp.fiche.chemin,
+              queryParameters: <String, String>{
+                RouteApp.parametreChemin: valeur.fiche.chemin!,
+              },
+            ).toString(),
+          );
+        }
       case Echec<ResultatRenommage>(failure: EchecValidation(champ: 'titre')):
         ScaffoldMessenger.of(
           context,
@@ -267,6 +299,11 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     switch (r) {
       case Succes<Entite>(:final Entite valeur):
         setState(() => _fiche = valeur);
+        if (widget.enOnglet) {
+          ref
+              .read(ongletsProvider.notifier)
+              .remplacer(widget.chemin, valeur.chemin!);
+        }
       case Echec<Entite>(:final Failure failure):
         afficherEchec(context, failure);
     }
@@ -479,12 +516,14 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
           );
 
     return PopScope(
-      canPop: !modifiee || _abandon,
+      // En onglet, il n'y a pas d'écran à quitter.
+      canPop: widget.enOnglet || !modifiee || _abandon,
       onPopInvokedWithResult: (bool fait, Object? _) {
-        if (!fait) unawaited(_quitter());
+        if (!fait && !widget.enOnglet) unawaited(_quitter());
       },
       child: Scaffold(
         appBar: AppBar(
+          automaticallyImplyLeading: !widget.enOnglet,
           title: Text(_concentration ? '' : fiche.titre),
           actions: actions,
         ),

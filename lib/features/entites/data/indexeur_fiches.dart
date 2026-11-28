@@ -250,16 +250,18 @@ class IndexeurFiches {
     final List<RelationIndexee> relations = await index
         .select(index.relations)
         .get();
-    await index.transaction(() async {
+    // Une seule requête groupée (batch) : les mises à jour une par une
+    // coûtaient un aller-retour vers l'isolate SQLite chacune.
+    await index.batch((Batch b) {
       for (final LienIndexe l in liens) {
         final String? cible = noms[Wikilien.normaliser(l.cibleTexte)];
         if (cible != l.cibleId) {
-          await (index.update(index.liens)..where(
-                ($LiensTable t) =>
-                    t.sourceId.equals(l.sourceId) &
-                    t.position.equals(l.position),
-              ))
-              .write(LiensCompanion(cibleId: Value<String?>(cible)));
+          b.update(
+            index.liens,
+            LiensCompanion(cibleId: Value<String?>(cible)),
+            where: ($LiensTable t) =>
+                t.sourceId.equals(l.sourceId) & t.position.equals(l.position),
+          );
         }
       }
       for (final RelationIndexee r in relations) {
@@ -268,9 +270,11 @@ class IndexeurFiches {
             ? null
             : noms[Wikilien.normaliser(texte)];
         if (cible != r.cibleId) {
-          await (index.update(index.relations)
-                ..where(($RelationsTable t) => t.id.equals(r.id)))
-              .write(RelationsCompanion(cibleId: Value<String?>(cible)));
+          b.update(
+            index.relations,
+            RelationsCompanion(cibleId: Value<String?>(cible)),
+            where: ($RelationsTable t) => t.id.equals(r.id),
+          );
         }
       }
     });

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
+import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/entites/domain/retroliens.dart';
 
 /// Lectures de l'index pour les panneaux de liens et l'autocomplétion.
@@ -65,6 +66,46 @@ class RequetesLiens {
               chemin: r.read<String>('chemin'),
               type: r.read<String>('type'),
               libelle: r.readNullable<String>('libelle'),
+            ),
+        ],
+      );
+
+  /// Séparateur des tags dans `group_concat` (caractère de contrôle,
+  /// jamais présent dans un tag).
+  static const String _sep = '\u001F';
+
+  /// Toutes les fiches indexées avec leurs tags, triées par titre.
+  Stream<List<ResumeFiche>> fiches() => index
+      .customSelect(
+        'SELECT e.id AS id, e.type AS type, e.titre AS titre, '
+        'e.chemin AS chemin, e.modifie_le AS modifie_le, '
+        "group_concat(t.chemin, '$_sep') AS tags "
+        'FROM entites e '
+        'LEFT JOIN entite_tags et ON et.entite_id = e.id '
+        'LEFT JOIN tags t ON t.id = et.tag_id '
+        'GROUP BY e.id ORDER BY e.titre COLLATE NOCASE',
+        readsFrom: <ResultSetImplementation<Object, Object?>>{
+          index.entites,
+          index.entiteTags,
+          index.tags,
+        },
+      )
+      .watch()
+      .map(
+        (List<QueryRow> lignes) => <ResumeFiche>[
+          for (final QueryRow r in lignes)
+            ResumeFiche(
+              id: r.read<String>('id'),
+              type: r.read<String>('type'),
+              titre: r.read<String>('titre'),
+              chemin: r.read<String>('chemin'),
+              modifieLe: r.read<DateTime>('modifie_le'),
+              tags:
+                  (r.readNullable<String>('tags') ?? '')
+                      .split(_sep)
+                      .where((String t) => t.isNotEmpty)
+                      .toList()
+                    ..sort(),
             ),
         ],
       );

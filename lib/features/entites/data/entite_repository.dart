@@ -158,6 +158,26 @@ class EntiteRepository {
     );
   }
 
+  /// Tous les dossiers du coffre (relatifs, triés), hors dossiers cachés
+  /// et `Medias/` : les destinations possibles d'un déplacement.
+  List<String> listerDossiers() {
+    final List<String> resultat = <String>[];
+    void parcourir(Directory dossier) {
+      for (final FileSystemEntity e in dossier.listSync(followLinks: false)) {
+        final String nom = p.basename(e.path);
+        if (e is! Directory || nom.startsWith('.')) continue;
+        final String rel = relatif(e.path);
+        if (rel == StructureCoffre.dossierMedias) continue;
+        resultat.add(rel);
+        parcourir(e);
+      }
+    }
+
+    final Directory r = Directory(racine);
+    if (r.existsSync()) parcourir(r);
+    return resultat..sort();
+  }
+
   /// Tous les `.md` du coffre, hors dossiers cachés (`.univers`,
   /// `.obsidian`, `.trash`…), en chemins relatifs triés.
   List<String> listerFiches() {
