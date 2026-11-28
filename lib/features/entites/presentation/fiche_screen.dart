@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,8 @@ import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/theme/style_univers.dart';
+import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/application/surveillance_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
@@ -596,30 +599,33 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
           title: Text(_concentration ? '' : fiche.titre),
           actions: actions,
         ),
-        body: _conflitExterne
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  MaterialBanner(
-                    key: ClesFicheEcran.conflitExterne,
-                    leading: const Icon(Icons.sync_problem_outlined),
-                    content: Text(l10n.ficheConflitExterne),
-                    actions: <Widget>[
-                      TextButton(
-                        onPressed: () =>
-                            setState(() => _conflitExterne = false),
-                        child: Text(l10n.ficheGarderMaVersion),
-                      ),
-                      TextButton(
-                        onPressed: _rechargerVersionExterne,
-                        child: Text(l10n.ficheRechargerVersionExterne),
-                      ),
-                    ],
-                  ),
-                  Expanded(child: corps),
-                ],
-              )
-            : corps,
+        body: FondUnivers(
+          intensite: 0.5,
+          child: _conflitExterne
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    MaterialBanner(
+                      key: ClesFicheEcran.conflitExterne,
+                      leading: const Icon(Icons.sync_problem_outlined),
+                      content: Text(l10n.ficheConflitExterne),
+                      actions: <Widget>[
+                        TextButton(
+                          onPressed: () =>
+                              setState(() => _conflitExterne = false),
+                          child: Text(l10n.ficheGarderMaVersion),
+                        ),
+                        TextButton(
+                          onPressed: _rechargerVersionExterne,
+                          child: Text(l10n.ficheRechargerVersionExterne),
+                        ),
+                      ],
+                    ),
+                    Expanded(child: corps),
+                  ],
+                )
+              : corps,
+        ),
       ),
     );
   }
@@ -673,17 +679,14 @@ class _SectionLiens extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(l10n.relationsTitre, style: titre),
-        const SizedBox(height: Espacements.s),
+        TitreSection(l10n.relationsTitre),
         PanneauRelations(
           relations: fiche.relations,
           surChangement: (List<RelationFiche> r) =>
               surModification((Entite f) => f.avecRelations(r)),
         ),
         if (identifiant != null) ...<Widget>[
-          const SizedBox(height: Espacements.l),
-          Text(l10n.retroliensTitre, style: titre),
-          const SizedBox(height: Espacements.s),
+          TitreSection(l10n.retroliensTitre),
           PanneauRetroliens(id: identifiant),
         ],
       ],
@@ -740,10 +743,7 @@ class _Formulaire extends StatelessWidget {
         if (!_clesGerees.contains(e.key) && type.champ(e.key) == null) e,
     ];
 
-    Widget titreSection(String texte) => Padding(
-      padding: const EdgeInsets.only(top: Espacements.l, bottom: Espacements.s),
-      child: Text(texte, style: theme.textTheme.titleMedium),
-    );
+    Widget titreSection(String texte) => TitreSection(texte);
 
     return ListView(
       padding: const EdgeInsets.all(Espacements.l),
@@ -754,47 +754,12 @@ class _Formulaire extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Chip(
-                    avatar: Icon(
-                      ApparenceFiche.icone(type),
-                      color: ApparenceFiche.couleur(context, type),
-                    ),
-                    label: Text(ApparenceFiche.libelleType(l10n, type)),
-                  ),
-                ),
-                const SizedBox(height: Espacements.m),
-                SectionImagePrincipale(
-                  cheminAbsolu: image == null ? null : cheminAbsolu(image),
-                  surChoisir: () async {
-                    final String? m = await surImporterImage();
-                    if (m != null) {
-                      surModification((Entite f) => f.avecImage(m));
-                    }
-                  },
-                  surRetirer: () =>
-                      surModification((Entite f) => f.avecImage(null)),
-                ),
-                const SizedBox(height: Espacements.m),
-                TextFormField(
-                  key: ClesFicheEcran.titre,
-                  initialValue: fiche.titre,
-                  style: theme.textTheme.titleLarge,
-                  decoration: InputDecoration(labelText: l10n.ficheTitre),
-                  onChanged: (String v) =>
-                      surModification((Entite f) => f.avecTitre(v)),
-                ),
-                const SizedBox(height: Espacements.m),
-                TextFormField(
-                  key: ClesFicheEcran.alias,
-                  initialValue: fiche.alias.join(', '),
-                  decoration: InputDecoration(
-                    labelText: l10n.ficheAlias,
-                    helperText: l10n.ficheAliasAide,
-                  ),
-                  onChanged: (String v) =>
-                      surModification((Entite f) => f.avecAlias(_decouper(v))),
+                _EnTeteFiche(
+                  fiche: fiche,
+                  type: type,
+                  imageAbsolue: image == null ? null : cheminAbsolu(image),
+                  surModification: surModification,
+                  surImporterImage: surImporterImage,
                 ),
                 const SizedBox(height: Espacements.m),
                 PanneauQuestions(type: type),
@@ -820,13 +785,32 @@ class _Formulaire extends StatelessWidget {
                 ),
                 if (autres.isNotEmpty) ...<Widget>[
                   titreSection(l10n.ficheAutresChamps),
-                  for (final MapEntry<String, Object?> e in autres)
-                    ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(e.key),
-                      subtitle: SelectableText('${e.value}'),
+                  CarteBordee(
+                    couleur: theme.colorScheme.outline,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        for (final MapEntry<String, Object?> e in autres)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: Espacements.xs,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  e.key,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                                SelectableText('${e.value}'),
+                              ],
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                 ],
                 const SizedBox(height: Espacements.m),
                 TextFormField(
@@ -873,6 +857,127 @@ class _Formulaire extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// En-tête d'une fiche, façon codex : médaillon (ou image), type en
+/// capitales gravées, grand titre, alias en italique ; liseré de la
+/// couleur du type.
+class _EnTeteFiche extends StatelessWidget {
+  const new({
+    required this.fiche,
+    required this.type,
+    required this.imageAbsolue,
+    required this.surModification,
+    required this.surImporterImage,
+  });
+
+  final Entite fiche;
+  final TypeFiche type;
+  final String? imageAbsolue;
+  final void Function(Entite Function(Entite f) modification) surModification;
+  final Future<String?> Function() surImporterImage;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final StyleUnivers style = StyleUnivers.de(context);
+    final Color couleur = ApparenceFiche.couleur(context, type);
+    final String? image = imageAbsolue;
+    const InputDecoration sansCadre = InputDecoration(
+      filled: false,
+      isDense: true,
+      contentPadding: EdgeInsets.symmetric(vertical: Espacements.xs),
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+    );
+
+    return CarteBordee(
+      couleur: couleur,
+      padding: const EdgeInsets.all(Espacements.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (image != null)
+                Container(
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: style.palette.or, width: 3),
+                    image: DecorationImage(
+                      image: FileImage(File(image)),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                )
+              else
+                Medaillon(
+                  couleur: couleur,
+                  icone: ApparenceFiche.icone(type),
+                  taille: 84,
+                ),
+              const SizedBox(width: Espacements.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      ApparenceFiche.libelleType(l10n, type),
+                      style: style.titreSection.copyWith(color: couleur),
+                    ),
+                    TextFormField(
+                      key: ClesFicheEcran.titre,
+                      initialValue: fiche.titre,
+                      style: style.titreFiche.copyWith(fontSize: 32),
+                      maxLines: null,
+                      decoration: sansCadre.copyWith(hintText: l10n.ficheTitre),
+                      onChanged: (String v) =>
+                          surModification((Entite f) => f.avecTitre(v)),
+                    ),
+                    TextFormField(
+                      key: ClesFicheEcran.alias,
+                      initialValue: fiche.alias.join(', '),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontFamily: Polices.titres,
+                        fontStyle: FontStyle.italic,
+                        fontWeight: FontWeight.w400,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      decoration: sansCadre.copyWith(
+                        hintText: l10n.ficheAlias,
+                        helperText: l10n.ficheAliasAide,
+                      ),
+                      onChanged: (String v) => surModification(
+                        (Entite f) => f.avecAlias(_Formulaire._decouper(v)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Espacements.m),
+          const Center(child: Ornement()),
+          const SizedBox(height: Espacements.s),
+          SectionImagePrincipale(
+            cheminAbsolu: image,
+            surChoisir: () async {
+              final String? m = await surImporterImage();
+              if (m != null) {
+                surModification((Entite f) => f.avecImage(m));
+              }
+            },
+            surRetirer: () => surModification((Entite f) => f.avecImage(null)),
+          ),
+        ],
+      ),
     );
   }
 }

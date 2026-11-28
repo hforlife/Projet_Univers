@@ -37,6 +37,7 @@ void main() {
       expect(find.text('Kaabu'), findsOneWidget);
       expect(find.text('Dossier introuvable'), findsOneWidget);
 
+      await tester.ensureVisible(find.byTooltip('Retirer de la liste'));
       await tester.tap(find.byTooltip('Retirer de la liste'));
       await tester.pumpAndSettle();
       expect(find.text('Kaabu'), findsNothing);

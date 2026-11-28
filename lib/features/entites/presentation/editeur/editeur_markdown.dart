@@ -205,9 +205,11 @@ class _EditeurMarkdownState extends State<EditeurMarkdown> {
       hint: AppLocalizations.of(context).ficheTexte,
       padding: const EdgeInsets.all(Espacements.m),
       style: CodeEditorStyle(
-        fontSize: theme.textTheme.bodyLarge?.fontSize ?? 16,
-        fontHeight: 1.5,
-        backgroundColor: theme.colorScheme.surface,
+        // Prose : police de lecture, pas de chasse fixe.
+        fontFamily: Polices.texte,
+        fontSize: theme.textTheme.bodyLarge?.fontSize ?? 17,
+        fontHeight: 1.6,
+        backgroundColor: theme.colorScheme.surfaceContainerLowest,
         textColor: theme.colorScheme.onSurface,
         cursorColor: theme.colorScheme.primary,
         selectionColor: theme.colorScheme.primary.withValues(alpha: 0.3),

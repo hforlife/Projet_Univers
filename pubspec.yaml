@@ -58,3 +58,34 @@ flutter:
     # Polices de l'export PDF (Noto Sans, licence SIL OFL 1.1 : voir
     # assets/polices/LICENCE-OFL.txt).
     - assets/polices/
+  # Polices de l'interface (licence SIL OFL 1.1, livrées avec l'appli :
+  # aucun téléchargement, l'appli reste 100 % locale).
+  fonts:
+    # Titres : serif humaniste.
+    - family: Alegreya
+      fonts:
+        - asset: assets/polices/Alegreya-Regular.ttf
+        - asset: assets/polices/Alegreya-Italic.ttf
+          style: italic
+        - asset: assets/polices/Alegreya-Bold.ttf
+          weight: 700
+    # Intertitres en capitales gravées.
+    - family: Cinzel
+      fonts:
+        - asset: assets/polices/Cinzel-SemiBold.ttf
+          weight: 600
+    # Texte courant et interface.
+    - family: SourceSans3
+      fonts:
+        - asset: assets/polices/SourceSans3-Regular.ttf
+        - asset: assets/polices/SourceSans3-Italic.ttf
+          style: italic
+        - asset: assets/polices/SourceSans3-SemiBold.ttf
+          weight: 600
+        - asset: assets/polices/SourceSans3-Bold.ttf
+          weight: 700
+    # Citations « carnet de voyage ».
+    - family: Caveat
+      fonts:
+        - asset: assets/polices/Caveat-Medium.ttf
+          weight: 500

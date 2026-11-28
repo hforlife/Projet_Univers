@@ -6,6 +6,7 @@ import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
@@ -278,19 +279,54 @@ class _TuileFiche extends StatelessWidget {
   final TypeFiche type;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    leading: Icon(
-      ApparenceFiche.icone(type),
-      color: ApparenceFiche.couleur(context, type),
-    ),
-    title: Text(fiche.titre),
-    subtitle: Text(
-      fiche.tags.isEmpty ? fiche.chemin : fiche.tags.join(' · '),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    ),
-    onTap: () => ActionsFiches.ouvrir(context, fiche.chemin),
-  );
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color couleur = ApparenceFiche.couleur(context, type);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Espacements.xs + 2),
+      child: CarteBordee(
+        couleur: couleur,
+        padding: const EdgeInsets.symmetric(
+          horizontal: Espacements.m,
+          vertical: Espacements.s + 2,
+        ),
+        surTap: () => ActionsFiches.ouvrir(context, fiche.chemin),
+        child: Row(
+          children: <Widget>[
+            Medaillon(
+              couleur: couleur,
+              icone: ApparenceFiche.icone(type),
+              taille: 38,
+            ),
+            const SizedBox(width: Espacements.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    fiche.titre,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge?.copyWith(fontSize: 19),
+                  ),
+                  Text(
+                    fiche.tags.isEmpty
+                        ? fiche.chemin
+                        : fiche.tags.map((String t) => '#$t').join('  '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Vue par type : une section par type, dans l'ordre du registre.

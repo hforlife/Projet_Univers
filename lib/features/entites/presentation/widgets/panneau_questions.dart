@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/theme/style_univers.dart';
+import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 
@@ -33,50 +35,55 @@ class PanneauQuestions extends ConsumerWidget {
       );
     }
 
-    return Card(
-      color: theme.colorScheme.secondaryContainer,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(Espacements.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Icon(
-                  Icons.lightbulb_outline,
-                  color: theme.colorScheme.onSecondaryContainer,
-                ),
-                const SizedBox(width: Espacements.s),
-                Expanded(
-                  child: Text(
-                    l10n.ficheQuestions,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.ficheMasquerQuestions,
-                  icon: const Icon(Icons.visibility_off_outlined),
-                  color: theme.colorScheme.onSecondaryContainer,
-                  onPressed: () =>
-                      ref.read(questionsMasqueesProvider.notifier).basculer(),
-                ),
-              ],
-            ),
-            for (final String cle in cles)
-              Padding(
-                padding: const EdgeInsets.only(top: Espacements.xs),
+    final Color accent = theme.colorScheme.secondary;
+    return CarteBordee(
+      couleur: accent,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(Icons.lightbulb_outline, color: accent),
+              const SizedBox(width: Espacements.s),
+              Expanded(
                 child: Text(
-                  '• ${l10n.questionGuide(cle)}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSecondaryContainer,
-                  ),
+                  l10n.ficheQuestions,
+                  style: StyleUnivers.de(context).titreSection
+                      .copyWith(color: accent),
                 ),
               ),
-          ],
-        ),
+              IconButton(
+                tooltip: l10n.ficheMasquerQuestions,
+                icon: const Icon(Icons.visibility_off_outlined),
+                color: theme.colorScheme.onSurfaceVariant,
+                onPressed: () =>
+                    ref.read(questionsMasqueesProvider.notifier).basculer(),
+              ),
+            ],
+          ),
+          for (final String cle in cles)
+            Padding(
+              padding: const EdgeInsets.only(top: Espacements.xs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5, right: 8),
+                    child: Icon(Icons.east, size: 14, color: accent),
+                  ),
+                  Expanded(
+                    child: Text(
+                      l10n.questionGuide(cle),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontFamily: Polices.titres,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

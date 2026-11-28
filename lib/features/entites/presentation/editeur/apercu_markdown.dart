@@ -3,6 +3,8 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/domain/wikilien.dart';
+import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/theme/style_univers.dart';
 
 /// Aperçu en direct du texte Markdown. Les wikilinks sont cliquables ; un
 /// lien vers une fiche absente a un style distinct (rouge, pointillé).
@@ -24,9 +26,72 @@ class ApercuMarkdown extends StatelessWidget {
   /// Clic sur un wikilink (nom de la fiche visée).
   final ValueChanged<String> surLien;
 
+  /// Feuille de style « livre » : titres en serif et en capitales
+  /// gravées, texte justifié, citations en carnet manuscrit.
+  static MarkdownStyleSheet feuille(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final StyleUnivers style = StyleUnivers.de(context);
+    final PaletteUnivers p = style.palette;
+    final TextStyle texte = theme.textTheme.bodyLarge!.copyWith(height: 1.65);
+    // Fusionnée par le widget avec la feuille par défaut du thème.
+    return MarkdownStyleSheet(
+      p: texte,
+      h1: style.titreFiche.copyWith(fontSize: 34),
+      h1Padding: const EdgeInsets.only(top: Espacements.m),
+      h2: style.titreSection.copyWith(fontSize: 21, color: p.violet),
+      h2Padding: const EdgeInsets.only(top: Espacements.l),
+      h3: theme.textTheme.titleLarge?.copyWith(color: p.or),
+      h4: theme.textTheme.titleMedium?.copyWith(color: p.or),
+      a: texte.copyWith(color: p.or, decoration: TextDecoration.underline),
+      strong: const TextStyle(fontWeight: FontWeight.w700),
+      em: const TextStyle(fontStyle: FontStyle.italic),
+      listBullet: texte.copyWith(color: p.or),
+      blockquote: style.citation,
+      blockquotePadding: const EdgeInsets.fromLTRB(
+        Espacements.l,
+        Espacements.m,
+        Espacements.l,
+        Espacements.m,
+      ),
+      blockquoteDecoration: BoxDecoration(
+        color: p.papierCitation,
+        borderRadius: BorderRadius.circular(Rayons.moyen),
+        border: Border(bottom: BorderSide(color: p.encreCitation, width: 3)),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      code: theme.textTheme.bodyMedium?.copyWith(
+        fontFamily: 'monospace',
+        backgroundColor: p.surfaceHaute,
+      ),
+      codeblockDecoration: BoxDecoration(
+        color: p.surfaceHaute,
+        borderRadius: BorderRadius.circular(Rayons.petit),
+      ),
+      horizontalRuleDecoration: BoxDecoration(
+        border: Border(top: BorderSide(color: p.or.withValues(alpha: 0.5))),
+      ),
+      tableHead: const TextStyle(fontWeight: FontWeight.w700),
+      tableBorder: TableBorder.all(color: p.traitDiscret),
+      tableCellsPadding: const EdgeInsets.all(Espacements.s),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Markdown(
     data: texte,
+    styleSheet: feuille(context),
+    padding: const EdgeInsets.fromLTRB(
+      Espacements.xl,
+      Espacements.l,
+      Espacements.xl,
+      Espacements.xxl,
+    ),
     extensionSet: md.ExtensionSet.gitHubFlavored,
     inlineSyntaxes: <md.InlineSyntax>[SyntaxeWikilien()],
     builders: <String, MarkdownElementBuilder>{

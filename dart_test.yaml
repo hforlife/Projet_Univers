@@ -5,3 +5,9 @@
 tags:
   mesure:
     timeout: 5x
+  # Captures d'écran de l'appli (coffre de démo, vraies polices), pour
+  # relire le design : ignorées par défaut.
+  #   flutter test test/vitrine --run-skipped --update-goldens
+  vitrine:
+    skip: "Captures du design : lancer avec --run-skipped --update-goldens"
+    timeout: 10x

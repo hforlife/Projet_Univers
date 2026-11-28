@@ -41,7 +41,7 @@ void main() {
     await monter(tester, PanneauQuestions(type: personnage));
     expect(find.text('Questions guides'), findsOneWidget);
     expect(
-      find.text('• Que veut ce personnage plus que tout ?'),
+      find.text('Que veut ce personnage plus que tout ?'),
       findsOneWidget,
     );
 

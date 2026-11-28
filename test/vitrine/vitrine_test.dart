@@ -1,0 +1,208 @@
+// Captures d'écran de l'appli sur le coffre de démonstration One Piece,
+// avec les vraies polices, pour relire le design :
+//
+//   dart run tool/generer_coffres_demo.dart build/demo
+//   flutter test test/vitrine --run-skipped --update-goldens
+//
+// Les images sont écrites dans test/vitrine/captures/ (non versionné).
+@Tags(<String>['vitrine'])
+library;
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:projet_univers/core/routing/route_app.dart';
+import 'package:projet_univers/core/routing/routeur_provider.dart';
+import 'package:projet_univers/features/coffres/application/coffre_service.dart';
+import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
+import 'package:projet_univers/features/coffres/data/archive_coffre.dart';
+import 'package:projet_univers/features/coffres/data/coffre_repository.dart';
+import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
+import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/graphe/application/graphe_providers.dart';
+import 'package:projet_univers/features/graphe/application/moteur_graphe.dart';
+import 'package:projet_univers/features/parametres/domain/mode_theme.dart';
+
+import '../helpers/pump_app.dart';
+
+const String demo = 'build/demo/Démo - One Piece';
+
+Future<void> chargerPolices() async {
+  Future<void> famille(String nom, List<String> fichiers) async {
+    final FontLoader l = FontLoader(nom);
+    for (final String f in fichiers) {
+      l.addFont(
+        Future<ByteData>.value(ByteData.sublistView(File(f).readAsBytesSync())),
+      );
+    }
+    await l.load();
+  }
+
+  const String a = 'assets/polices';
+  await famille('Alegreya', <String>[
+    '$a/Alegreya-Regular.ttf',
+    '$a/Alegreya-Italic.ttf',
+    '$a/Alegreya-Bold.ttf',
+  ]);
+  await famille('Cinzel', <String>['$a/Cinzel-SemiBold.ttf']);
+  await famille('SourceSans3', <String>[
+    '$a/SourceSans3-Regular.ttf',
+    '$a/SourceSans3-Italic.ttf',
+    '$a/SourceSans3-SemiBold.ttf',
+    '$a/SourceSans3-Bold.ttf',
+  ]);
+  await famille('Caveat', <String>['$a/Caveat-Medium.ttf']);
+  // flutter_tester est dans …/bin/cache/artifacts/engine/<plateforme>/.
+  String dossier = p.dirname(Platform.resolvedExecutable);
+  String? icones;
+  while (icones == null && p.dirname(dossier) != dossier) {
+    final String c = p.join(
+      dossier,
+      'artifacts',
+      'material_fonts',
+      'MaterialIcons-Regular.otf',
+    );
+    if (File(c).existsSync()) icones = c;
+    dossier = p.dirname(dossier);
+  }
+  await famille('MaterialIcons', <String>[icones!]);
+}
+
+void main() {
+  setUpAll(chargerPolices);
+
+  Future<void> capturer(
+    WidgetTester tester, {
+    required String nom,
+    required ModeTheme theme,
+    required Size taille,
+    required Future<void> Function(ProviderContainer c) scenario,
+  }) async {
+    tester.view.physicalSize = taille;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final ProviderContainer c = await monterApp(
+      tester,
+      preferencesInitiales: <String, Object>{'interface.theme': theme.name},
+      overrides: [
+        coffreServiceProvider.overrideWithValue(
+          CoffreService(
+            depot: const CoffreRepository(),
+            archive: const ArchiveCoffre(),
+            ouvreurIndex: (File _) => IndexCoffre.memoire(),
+          ),
+        ),
+        fabriqueMoteurProvider.overrideWithValue(MoteurLocal.new),
+      ],
+    );
+    await scenario(c);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('captures/$nom.png'),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+  }
+
+  Future<void> ouvrirDemo(WidgetTester tester, ProviderContainer c) async {
+    await tester.runAsync(() async {
+      await c
+          .read(coffreOuvertControleurProvider.notifier)
+          .ouvrir(p.absolute(demo));
+      await c.read(synchronisationFichesProvider.future);
+    });
+    await tester.pump();
+  }
+
+  Future<void> aller(
+    WidgetTester tester,
+    ProviderContainer c,
+    String chemin,
+  ) async {
+    c.read(routeurProvider).go(chemin);
+    for (int i = 0; i < 6; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 80)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  final String fiche = Uri(
+    path: RouteApp.fiche.chemin,
+    queryParameters: <String, String>{
+      RouteApp.parametreChemin: 'Personnages/Monkey D. Luffy.md',
+    },
+  ).toString();
+
+  for (final ModeTheme t in <ModeTheme>[ModeTheme.sombre, ModeTheme.clair]) {
+    testWidgets('accueil ${t.name}', (WidgetTester tester) async {
+      await capturer(
+        tester,
+        nom: 'accueil_${t.name}',
+        theme: t,
+        taille: const Size(1440, 1000),
+        scenario: (ProviderContainer c) async {},
+      );
+    });
+
+    testWidgets('espace ${t.name}', (WidgetTester tester) async {
+      await capturer(
+        tester,
+        nom: 'espace_${t.name}',
+        theme: t,
+        taille: const Size(1440, 1000),
+        scenario: (ProviderContainer c) async {
+          await ouvrirDemo(tester, c);
+          await aller(tester, c, RouteApp.espace.chemin);
+        },
+      );
+    });
+
+    testWidgets('fiche ${t.name}', (WidgetTester tester) async {
+      await capturer(
+        tester,
+        nom: 'fiche_${t.name}',
+        theme: t,
+        taille: const Size(1440, 1000),
+        scenario: (ProviderContainer c) async {
+          await ouvrirDemo(tester, c);
+          await aller(tester, c, fiche);
+        },
+      );
+    });
+  }
+
+  testWidgets('fiche mobile', (WidgetTester tester) async {
+    await capturer(
+      tester,
+      nom: 'fiche_mobile',
+      theme: ModeTheme.sombre,
+      taille: const Size(412, 900),
+      scenario: (ProviderContainer c) async {
+        await ouvrirDemo(tester, c);
+        await aller(tester, c, fiche);
+      },
+    );
+  });
+
+  testWidgets('graphe', (WidgetTester tester) async {
+    await capturer(
+      tester,
+      nom: 'graphe_sombre',
+      theme: ModeTheme.sombre,
+      taille: const Size(1440, 1000),
+      scenario: (ProviderContainer c) async {
+        await ouvrirDemo(tester, c);
+        await aller(tester, c, RouteApp.graphe.chemin);
+        for (int i = 0; i < 60; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      },
+    );
+  });
+}

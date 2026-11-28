@@ -762,7 +762,7 @@ class _Legende extends ConsumerWidget {
     );
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 260, maxHeight: 320),
+      constraints: const BoxConstraints(maxWidth: 260, maxHeight: 340),
       child: Card(
         child: ExpansionTile(
           dense: true,
@@ -775,26 +775,40 @@ class _Legende extends ConsumerWidget {
             Espacements.s,
           ),
           children: <Widget>[
-            for (final TypeFiche t in registre.types)
-              if (types.contains(t.code))
-                ligne(
-                  Icon(
-                    Icons.circle,
-                    size: 12,
-                    color: ApparenceFiche.couleur(context, t),
-                  ),
-                  ApparenceFiche.libelleType(l10n, t),
+            // Beaucoup de types de relation : la légende défile.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 250),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    for (final TypeFiche t in registre.types)
+                      if (types.contains(t.code))
+                        ligne(
+                          Icon(
+                            Icons.circle,
+                            size: 12,
+                            color: ApparenceFiche.couleur(context, t),
+                          ),
+                          ApparenceFiche.libelleType(l10n, t),
+                        ),
+                    if (liens)
+                      ligne(
+                        Container(height: 1, color: theme.colorScheme.outline),
+                        l10n.grapheLiens,
+                      ),
+                    for (final String r in graphe.typesRelation)
+                      ligne(
+                        Container(
+                          height: 2,
+                          color: couleurRelation(r, palette),
+                        ),
+                        libelleRelation(l10n, catalogue, r),
+                      ),
+                  ],
                 ),
-            if (liens)
-              ligne(
-                Container(height: 1, color: theme.colorScheme.outline),
-                l10n.grapheLiens,
               ),
-            for (final String r in graphe.typesRelation)
-              ligne(
-                Container(height: 2, color: couleurRelation(r, palette)),
-                libelleRelation(l10n, catalogue, r),
-              ),
+            ),
           ],
         ),
       ),

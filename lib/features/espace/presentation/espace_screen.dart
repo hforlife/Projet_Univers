@@ -10,6 +10,8 @@ import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/theme/style_univers.dart';
+import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/core/widgets/etat_vide.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
@@ -283,59 +285,62 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
         ? Scaffold(
             appBar: barre,
             floatingActionButton: bouton,
-            body: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                NavigationRail(
-                  selectedIndex: _section.index,
-                  labelType: NavigationRailLabelType.all,
-                  onDestinationSelected: (int i) =>
-                      _choisirSection(SectionEspace.values[i]),
-                  destinations: <NavigationRailDestination>[
-                    for (final SectionEspace s in SectionEspace.values)
-                      NavigationRailDestination(
-                        icon: Icon(_icone(s)),
-                        label: Text(_libelle(l10n, s)),
-                      ),
-                  ],
-                ),
-                const VerticalDivider(width: 1),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      if (onglets.chemins.isNotEmpty)
-                        _BarreOnglets(
-                          etat: onglets,
-                          section: _libelle(l10n, _section),
-                          iconeSection: _icone(_section),
+            body: FondUnivers(
+              intensite: 0.6,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  NavigationRail(
+                    selectedIndex: _section.index,
+                    labelType: NavigationRailLabelType.all,
+                    onDestinationSelected: (int i) =>
+                        _choisirSection(SectionEspace.values[i]),
+                    destinations: <NavigationRailDestination>[
+                      for (final SectionEspace s in SectionEspace.values)
+                        NavigationRailDestination(
+                          icon: Icon(_icone(s)),
+                          label: Text(_libelle(l10n, s)),
                         ),
-                      Expanded(
-                        child: IndexedStack(
-                          index: onglets.actif == null
-                              ? 0
-                              : 1 + onglets.chemins.indexOf(onglets.actif!),
-                          children: <Widget>[
-                            _vueSection(coffre),
-                            for (final String c in onglets.chemins)
-                              FicheScreen(
-                                key: ValueKey<String>('onglet-$c'),
-                                chemin: c,
-                                enOnglet: true,
-                              ),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
-                ),
-              ],
+                  const VerticalDivider(width: 1),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (onglets.chemins.isNotEmpty)
+                          _BarreOnglets(
+                            etat: onglets,
+                            section: _libelle(l10n, _section),
+                            iconeSection: _icone(_section),
+                          ),
+                        Expanded(
+                          child: IndexedStack(
+                            index: onglets.actif == null
+                                ? 0
+                                : 1 + onglets.chemins.indexOf(onglets.actif!),
+                            children: <Widget>[
+                              _vueSection(coffre),
+                              for (final String c in onglets.chemins)
+                                FicheScreen(
+                                  key: ValueKey<String>('onglet-$c'),
+                                  chemin: c,
+                                  enOnglet: true,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           )
         : Scaffold(
             appBar: barre,
             floatingActionButton: bouton,
-            body: _vueSection(coffre),
+            body: FondUnivers(intensite: 0.6, child: _vueSection(coffre)),
             bottomNavigationBar: NavigationBar(
               selectedIndex: _section.index,
               onDestinationSelected: (int i) =>
@@ -468,6 +473,7 @@ class _EnteteCoffre extends StatelessWidget {
     final String? couverture = coffre.cheminCouverture;
     final bool afficherCouverture =
         couverture != null && File(couverture).existsSync();
+    final StyleUnivers style = StyleUnivers.de(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: Espacements.l),
       child: Column(
@@ -478,21 +484,35 @@ class _EnteteCoffre extends StatelessWidget {
               borderRadius: BorderRadius.circular(Rayons.grand),
               child: Image.file(
                 File(couverture),
-                height: 180,
+                height: 200,
                 fit: BoxFit.cover,
-                cacheHeight: 360,
+                cacheHeight: 400,
               ),
             ),
             const SizedBox(height: Espacements.m),
           ],
+          Text(coffre.nom, style: style.titreFiche.copyWith(fontSize: 34)),
           if (coffre.config.description.isNotEmpty)
-            Text(coffre.config.description, style: theme.textTheme.bodyLarge),
+            Padding(
+              padding: const EdgeInsets.only(top: Espacements.xs),
+              child: Text(
+                coffre.config.description,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontFamily: Polices.titres,
+                  fontStyle: FontStyle.italic,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          const SizedBox(height: Espacements.s),
           SelectableText(
             l10n.espaceDossier(coffre.racine),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+          const SizedBox(height: Espacements.m),
+          const Ornement(largeur: 260),
         ],
       ),
     );

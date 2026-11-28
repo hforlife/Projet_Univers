@@ -48,3 +48,4 @@ app.*.map.json
 *.g.dart
 lib/core/l10n/generated/
 untranslated_messages.json
+test/vitrine/captures/

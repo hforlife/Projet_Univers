@@ -314,7 +314,7 @@
       }
     }
   },
-  "questionGuide": "{cle, select, personnage_1{Que veut ce personnage plus que tout ?} personnage_2{Qu''est-ce qui l''empêche de l''obtenir ?} personnage_3{Quel secret cache-t-il, même à ses proches ?} personnage_4{Quel moment de son passé l''a façonné ?} personnage_5{Comment parle-t-il, comment bouge-t-il ?} lieu_1{Que ressent-on en arrivant ici pour la première fois ?} lieu_2{Qui vit ici, et de quoi vit-on ?} lieu_3{Qui détient le pouvoir sur ce lieu ?} lieu_4{Quel danger ou quel mystère s''y cache ?} lieu_5{Quelle légende raconte-t-on à son sujet ?} faction_1{Que veut cette faction, et pourquoi maintenant ?} faction_2{Comment devient-on membre, et comment la quitte-t-on ?} faction_3{Qui la dirige, et qui voudrait prendre sa place ?} faction_4{Quelles sont ses ressources et ses faiblesses ?} faction_5{Comment le peuple la voit-il ?} evenement_1{Qu''est-ce qui a déclenché cet événement ?} evenement_2{Qui en a profité, qui en a souffert ?} evenement_3{Comment s''en souvient-on aujourd''hui ?} evenement_4{Qu''est-ce qui aurait pu se passer autrement ?} evenement_5{Quelles traces a-t-il laissées dans le monde ?} pouvoir_1{D''où vient ce pouvoir ?} pouvoir_2{Que coûte-t-il à celui qui l''utilise ?} pouvoir_3{Qu''est-ce qu''il ne peut absolument pas faire ?} pouvoir_4{Qui peut l''apprendre, et comment ?} pouvoir_5{Comment la société traite-t-elle ceux qui le possèdent ?} objet_1{Qui a fabriqué cet objet, et dans quel but ?} objet_2{Que se passe-t-il quand on s''en sert ?} objet_3{Qui le possède aujourd''hui, et qui le convoite ?} objet_4{Quelle histoire raconte-t-on à son sujet ?} objet_5{Que faudrait-il pour le détruire ?} espece_1{Où vit cette espèce, et pourquoi là ?} espece_2{Comment s''organise sa société ?} espece_3{Quelles relations a-t-elle avec les autres peuples ?} espece_4{Quelle est sa plus grande force, et sa plus grande faiblesse ?} espece_5{Quel mythe raconte-t-elle sur ses origines ?} note_1{Quelle idée veux-tu garder ici ?} note_2{À quelles fiches cette note se rattache-t-elle ?} note_3{Qu''est-ce qui reste à décider ?} note_4{Quelle question ouvre-t-elle pour ton histoire ?} note_5{Où pourrais-tu l''utiliser dans ton récit ?} other{{cle}}}",
+  "questionGuide": "{cle, select, personnage_1{Que veut ce personnage plus que tout ?} personnage_2{Qu’est-ce qui l’empêche de l’obtenir ?} personnage_3{Quel secret cache-t-il, même à ses proches ?} personnage_4{Quel moment de son passé l’a façonné ?} personnage_5{Comment parle-t-il, comment bouge-t-il ?} lieu_1{Que ressent-on en arrivant ici pour la première fois ?} lieu_2{Qui vit ici, et de quoi vit-on ?} lieu_3{Qui détient le pouvoir sur ce lieu ?} lieu_4{Quel danger ou quel mystère s’y cache ?} lieu_5{Quelle légende raconte-t-on à son sujet ?} faction_1{Que veut cette faction, et pourquoi maintenant ?} faction_2{Comment devient-on membre, et comment la quitte-t-on ?} faction_3{Qui la dirige, et qui voudrait prendre sa place ?} faction_4{Quelles sont ses ressources et ses faiblesses ?} faction_5{Comment le peuple la voit-il ?} evenement_1{Qu’est-ce qui a déclenché cet événement ?} evenement_2{Qui en a profité, qui en a souffert ?} evenement_3{Comment s’en souvient-on aujourd’hui ?} evenement_4{Qu’est-ce qui aurait pu se passer autrement ?} evenement_5{Quelles traces a-t-il laissées dans le monde ?} pouvoir_1{D’où vient ce pouvoir ?} pouvoir_2{Que coûte-t-il à celui qui l’utilise ?} pouvoir_3{Qu’est-ce qu’il ne peut absolument pas faire ?} pouvoir_4{Qui peut l’apprendre, et comment ?} pouvoir_5{Comment la société traite-t-elle ceux qui le possèdent ?} objet_1{Qui a fabriqué cet objet, et dans quel but ?} objet_2{Que se passe-t-il quand on s’en sert ?} objet_3{Qui le possède aujourd’hui, et qui le convoite ?} objet_4{Quelle histoire raconte-t-on à son sujet ?} objet_5{Que faudrait-il pour le détruire ?} espece_1{Où vit cette espèce, et pourquoi là ?} espece_2{Comment s’organise sa société ?} espece_3{Quelles relations a-t-elle avec les autres peuples ?} espece_4{Quelle est sa plus grande force, et sa plus grande faiblesse ?} espece_5{Quel mythe raconte-t-elle sur ses origines ?} note_1{Quelle idée veux-tu garder ici ?} note_2{À quelles fiches cette note se rattache-t-elle ?} note_3{Qu’est-ce qui reste à décider ?} note_4{Quelle question ouvre-t-elle pour ton histoire ?} note_5{Où pourrais-tu l’utiliser dans ton récit ?} other{{cle}}}",
   "@questionGuide": {
     "description": "Question guide affichée dans une fiche (5 par type).",
     "placeholders": {
@@ -1185,5 +1185,25 @@
   "exportNon": "non",
   "@exportNon": {
     "description": "Valeur fausse d’un champ, dans l’export PDF."
+  },
+  "accueilAccroche": "Écriture et worldbuilding · 100 % local",
+  "@accueilAccroche": {
+    "description": "Petit titre au-dessus du grand titre de l’accueil."
+  },
+  "accueilTitreDebut": "Crée ton",
+  "@accueilTitreDebut": {
+    "description": "Grand titre de l’accueil, début."
+  },
+  "accueilTitreFin": "univers.",
+  "@accueilTitreFin": {
+    "description": "Grand titre de l’accueil, mot mis en valeur."
+  },
+  "accueilTypesDetail": "Huit types de fiches, chacun avec ses champs et ses questions guides. Tu peux en ajouter.",
+  "@accueilTypesDetail": {
+    "description": "Sous-titre de la section des types."
+  },
+  "accueilOuvrirRecent": "Ouvrir",
+  "@accueilOuvrirRecent": {
+    "description": "Bouton d’une carte de coffre récent."
   }
 }

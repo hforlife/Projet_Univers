@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/domain/coffre_recent.dart';
 import 'package:projet_univers/features/coffres/presentation/actions_coffres.dart';
@@ -21,7 +22,7 @@ class SectionCoffresRecents extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(l10n.accueilCoffresRecents, style: theme.textTheme.titleMedium),
+        TitreSection(l10n.accueilCoffresRecents),
         const SizedBox(height: Espacements.s),
         if (recents.isEmpty)
           Text(
@@ -31,24 +32,47 @@ class SectionCoffresRecents extends ConsumerWidget {
             ),
           )
         else
-          Card(
-            margin: EdgeInsets.zero,
-            child: Column(
-              children: <Widget>[
-                for (final CoffreRecent recent in recents)
-                  _TuileCoffreRecent(
-                    key: ValueKey<String>(recent.racine),
-                    recent: recent,
-                  ),
-              ],
-            ),
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) {
+              final int colonnes = (c.maxWidth / 340).floor().clamp(1, 3);
+              final double largeur =
+                  (c.maxWidth - (colonnes - 1) * Espacements.m) / colonnes;
+              return Wrap(
+                spacing: Espacements.m,
+                runSpacing: Espacements.m,
+                children: <Widget>[
+                  for (final CoffreRecent recent in recents)
+                    SizedBox(
+                      width: largeur,
+                      child: _CarteCoffreRecent(
+                        key: ValueKey<String>(recent.racine),
+                        recent: recent,
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
       ],
     );
   }
 }
 
-class _TuileCoffreRecent extends ConsumerWidget {
+/// Couleur stable tirée du nom d'un coffre (blason).
+Color couleurBlason(String nom) {
+  const List<Color> teintes = <Color>[
+    Color(0xFF7D1E2C),
+    Color(0xFF452C7E),
+    Color(0xFF1E5B4A),
+    Color(0xFF6B4A12),
+    Color(0xFF1F4B7A),
+    Color(0xFF6A2050),
+  ];
+  return teintes[nom.codeUnits.fold<int>(0, (int a, int b) => a + b) %
+      teintes.length];
+}
+
+class _CarteCoffreRecent extends ConsumerWidget {
   const new({required this.recent, super.key});
 
   final CoffreRecent recent;
@@ -59,25 +83,61 @@ class _TuileCoffreRecent extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     // Vérification synchrone : un simple stat, négligeable pour 10 entrées.
     final bool existe = Directory(recent.racine).existsSync();
+    final String nom = recent.nom.replaceFirst(RegExp('^Démo - '), '');
 
-    return ListTile(
-      enabled: existe,
-      leading: Icon(
-        existe ? Icons.inventory_2_outlined : Icons.folder_off_outlined,
+    return CarteBordee(
+      couleur: existe ? couleurBlason(recent.nom) : theme.colorScheme.error,
+      padding: const EdgeInsets.fromLTRB(
+        Espacements.m,
+        Espacements.m,
+        Espacements.xs,
+        Espacements.m,
       ),
-      title: Text(recent.nom),
-      subtitle: Text(
-        existe ? recent.racine : l10n.accueilCoffreIntrouvable,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: existe ? null : TextStyle(color: theme.colorScheme.error),
-      ),
-      onTap: () => ActionsCoffres.ouvrir(context, ref, recent.racine),
-      trailing: IconButton(
-        tooltip: l10n.accueilRetirerRecent,
-        icon: const Icon(Icons.close),
-        onPressed: () =>
-            ref.read(coffresRecentsProvider.notifier).oublier(recent.racine),
+      surTap: existe
+          ? () => ActionsCoffres.ouvrir(context, ref, recent.racine)
+          : null,
+      child: Row(
+        children: <Widget>[
+          Medaillon(
+            couleur: existe
+                ? couleurBlason(recent.nom)
+                : theme.colorScheme.outline,
+            texte: nom,
+            icone: existe ? null : Icons.folder_off_outlined,
+            taille: 52,
+          ),
+          const SizedBox(width: Espacements.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  recent.nom,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge,
+                ),
+                Text(
+                  existe ? recent.racine : l10n.accueilCoffreIntrouvable,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: existe
+                        ? theme.colorScheme.onSurfaceVariant
+                        : theme.colorScheme.error,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.accueilRetirerRecent,
+            icon: const Icon(Icons.close, size: 18),
+            onPressed: () => ref
+                .read(coffresRecentsProvider.notifier)
+                .oublier(recent.racine),
+          ),
+        ],
       ),
     );
   }
