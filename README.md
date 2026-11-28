@@ -47,6 +47,11 @@ flutter test --tags mesure -j 1        # mesures de performance, seules
 # Coffre de 2 000 fiches (reproductible) à ouvrir dans l'appli
 dart run tool/generer_coffre.dart ~/CoffreTest 2000
 
+# Coffres de démonstration (One Piece, Marvel, DC, univers Ankama,
+# Naruto : ~380 fiches liées, relations, chapitres) dans
+# ~/Documents/Projet Univers/ (« Démo - … », remplacés à chaque fois)
+dart run tool/generer_coffres_demo.dart
+
 # Mesures (recherche < 100 ms, graphe 2 000 nœuds ≥ 30 images/s…)
 flutter test --tags mesure -j 1 -r expanded | grep MESURE
 

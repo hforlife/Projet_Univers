@@ -1,0 +1,478 @@
+coffre: DC
+description: Gotham, Metropolis, la Ligue de justice et leurs ennemis. Coffre de démonstration.
+
+# personnage Bruce Wayne
+alias: Batman, le Chevalier noir
+tags: justice-league, gotham, detective
+statut: vivant
+origine: Gotham City
+affiliation: Ligue de justice, Wayne Enterprises
+personnalite: Obstiné, méthodique, incapable de lâcher prise.
+peur: Que d'autres enfants perdent leurs parents comme lui.
+relations: allie_de Alfred Pennyworth; allie_de Dick Grayson; ennemi_de Joker; allie_de Clark Kent; membre_de Ligue de justice
+
+Témoin enfant du meurtre de ses parents dans une ruelle de [[Gotham City]], Bruce Wayne consacre sa vie et sa fortune à la lutte contre le crime. Il ne tue pas : c'est la règle qui le sépare du [[Joker]].
+
+Il opère depuis la [[Batcave]], sous le [[Manoir Wayne]], avec l'aide d'[[Alfred Pennyworth]].
+
+# personnage Clark Kent
+alias: Superman, Kal-El, l'Homme d'acier
+tags: justice-league, kryptonien, metropolis
+statut: vivant
+origine: Krypton
+affiliation: Ligue de justice, Daily Planet
+pouvoirs: Pouvoirs kryptoniens
+relations: membre_de Ligue de justice; ennemi_de Lex Luthor; allie_de Lois Lane; allie_de Diana Prince
+
+Dernier fils de [[Krypton]], envoyé sur Terre par son père juste avant la destruction de la planète. Élevé à [[Smallville]] par les Kent, il travaille comme journaliste au [[Daily Planet]] de [[Metropolis]].
+
+Sa seule faiblesse physique : la [[Kryptonite]].
+
+# personnage Diana Prince
+alias: Wonder Woman
+tags: justice-league, amazone
+statut: vivant
+origine: Themyscira
+affiliation: Ligue de justice
+pouvoirs: Force amazone
+relations: membre_de Ligue de justice; ennemi_de Arès; allie_de Clark Kent
+
+Princesse amazone de [[Themyscira]], fille d'Hippolyte. Elle porte le [[Lasso de vérité]] et les bracelets de soumission.
+
+# personnage Barry Allen
+alias: Flash
+tags: justice-league, central-city
+statut: vivant
+origine: Central City
+pouvoirs: Force véloce
+relations: membre_de Ligue de justice; ennemi_de Reverse-Flash
+
+Expert scientifique frappé par la foudre, l'homme le plus rapide du monde. Il a modifié le temps lors de l'événement [[Flashpoint]].
+
+# personnage Hal Jordan
+alias: Green Lantern
+tags: justice-league, lantern
+statut: vivant
+pouvoirs: Anneau de pouvoir
+relations: membre_de Ligue de justice; membre_de Green Lantern Corps; ennemi_de Sinestro
+
+Pilote d'essai choisi par un [[Anneau de pouvoir]] pour son absence de peur.
+
+# personnage Arthur Curry
+alias: Aquaman
+tags: justice-league, atlantis
+statut: vivant
+origine: Atlantis
+relations: membre_de Ligue de justice
+
+Roi d'[[Atlantis]], né d'un gardien de phare et d'une reine des mers.
+
+# personnage Victor Stone
+alias: Cyborg
+tags: justice-league, teen-titans
+statut: vivant
+relations: membre_de Ligue de justice; membre_de Teen Titans
+
+Athlète reconstruit grâce à une [[Boîte mère]].
+
+# personnage Alfred Pennyworth
+tags: gotham, majordome
+statut: vivant
+relations: allie_de Bruce Wayne
+
+Majordome des Wayne, ancien soldat, père de substitution de [[Bruce Wayne]].
+
+# personnage Dick Grayson
+alias: Robin, Nightwing
+tags: gotham, teen-titans
+statut: vivant
+relations: allie_de Bruce Wayne; membre_de Teen Titans
+
+Acrobate orphelin, premier Robin, devenu Nightwing à [[Blüdhaven]].
+
+# personnage James Gordon
+alias: Commissaire Gordon
+tags: gotham, police
+statut: vivant
+relations: allie_de Bruce Wayne
+
+Policier honnête dans une ville corrompue, allié de toujours de Batman.
+
+# personnage Barbara Gordon
+alias: Batgirl, Oracle
+tags: gotham
+statut: vivant
+relations: enfant_de James Gordon; allie_de Bruce Wayne
+
+Fille du commissaire, devenue Oracle, la mémoire informatique des héros.
+
+# personnage Joker
+alias: le Prince du crime
+tags: gotham, ennemi
+statut: inconnu
+relations: ennemi_de Bruce Wayne; allie_de Harley Quinn
+
+Criminel au sourire figé, sans passé certain. Il veut prouver qu'« un seul mauvais jour » suffit à rendre n'importe qui fou. Pensionnaire régulier de l'[[Asile d'Arkham]].
+
+# personnage Harley Quinn
+alias: Harleen Quinzel
+tags: gotham, antiheros
+statut: vivant
+relations: allie_de Joker; allie_de Poison Ivy
+
+Psychiatre d'[[Asile d'Arkham]] séduite par le [[Joker]], qui finit par s'en libérer.
+
+# personnage Poison Ivy
+alias: Pamela Isley
+tags: gotham, ennemi
+statut: vivant
+relations: allie_de Harley Quinn; ennemi_de Bruce Wayne
+
+Botaniste qui commande aux plantes.
+
+# personnage Le Pingouin
+alias: Oswald Cobblepot
+tags: gotham, mafia
+statut: vivant
+relations: ennemi_de Bruce Wayne
+
+Parrain de la pègre de [[Gotham City]].
+
+# personnage Double-Face
+alias: Harvey Dent
+tags: gotham, ennemi
+statut: vivant
+relations: ennemi_de Bruce Wayne; allie_de James Gordon
+
+Procureur défiguré qui laisse une pièce décider de ses crimes.
+
+# personnage Ra's al Ghul
+alias: la Tête du démon
+tags: ligue-des-ombres
+statut: inconnu
+relations: ennemi_de Bruce Wayne; membre_de Ligue des ombres
+
+Chef immortel de la [[Ligue des ombres]], grâce aux [[Puits de Lazare]].
+
+# personnage Lex Luthor
+tags: metropolis, ennemi, milliardaire
+statut: vivant
+affiliation: LexCorp
+relations: ennemi_de Clark Kent; membre_de LexCorp
+
+Génie et milliardaire convaincu que Superman est une menace pour l'humanité.
+
+# personnage Lois Lane
+tags: metropolis, journaliste
+statut: vivant
+affiliation: Daily Planet
+relations: allie_de Clark Kent
+
+Journaliste lauréate du Pulitzer au [[Daily Planet]].
+
+# personnage Darkseid
+tags: apokolips, ennemi
+statut: vivant
+origine: Apokolips
+relations: ennemi_de Ligue de justice
+
+Tyran d'[[Apokolips]], à la recherche de l'équation anti-vie.
+
+# personnage Arès
+tags: dieu, ennemi
+statut: inconnu
+relations: ennemi_de Diana Prince
+
+Dieu grec de la guerre.
+
+# personnage Sinestro
+tags: lantern, ennemi
+statut: vivant
+relations: ennemi_de Hal Jordan
+
+Ancien Green Lantern devenu chef d'un corps de la peur.
+
+# personnage Reverse-Flash
+alias: Eobard Thawne
+tags: ennemi, vitesse
+statut: inconnu
+relations: ennemi_de Barry Allen
+
+Ennemi venu du futur, responsable de la mort de la mère de [[Barry Allen]].
+
+# personnage Zod
+alias: Général Zod
+tags: kryptonien, ennemi
+statut: inconnu
+origine: Krypton
+relations: ennemi_de Clark Kent
+
+Militaire kryptonien rescapé de la Zone fantôme.
+
+# personnage Selina Kyle
+alias: Catwoman
+tags: gotham, voleuse
+statut: vivant
+relations: allie_de Bruce Wayne
+
+Cambrioleuse au grand cœur, éternellement entre deux camps.
+
+# lieu Gotham City
+categorie: ville
+climat: Pluvieux et sombre
+dangers: Pègre, criminels costumés, police corrompue.
+description: Ville gothique, gangrenée par le crime.
+
+Ville de [[Bruce Wayne]], de l'[[Asile d'Arkham]] et du [[Manoir Wayne]].
+
+# lieu Metropolis
+categorie: ville
+description: La ville de demain, lumineuse et moderne.
+
+Ville du [[Daily Planet]] et de [[LexCorp]].
+
+# lieu Smallville
+categorie: village
+description: Petite ville agricole du Kansas.
+
+Où a grandi [[Clark Kent]].
+
+# lieu Krypton
+categorie: autre
+description: Planète au soleil rouge, détruite par l'effondrement de son noyau.
+
+Planète natale de [[Clark Kent]] et de [[Zod]].
+
+# lieu Themyscira
+categorie: royaume
+
+Île cachée des Amazones, terre natale de [[Diana Prince]].
+
+# lieu Atlantis
+categorie: royaume
+
+Royaume englouti d'[[Arthur Curry]].
+
+# lieu Central City
+categorie: ville
+
+Ville de [[Barry Allen]].
+
+# lieu Blüdhaven
+categorie: ville
+
+Ville portuaire voisine de Gotham, protégée par Nightwing.
+
+# lieu Apokolips
+categorie: autre
+
+Planète-enfer de [[Darkseid]].
+
+# lieu Asile d'Arkham
+categorie: batiment
+situe_dans: Gotham City
+
+Hôpital psychiatrique d'où les ennemis de Batman s'évadent régulièrement.
+
+# lieu Batcave
+categorie: batiment
+situe_dans: Gotham City
+
+Quartier général secret de [[Bruce Wayne]].
+
+# lieu Manoir Wayne
+categorie: batiment
+situe_dans: Gotham City
+
+Demeure familiale des Wayne.
+
+# lieu Forteresse de solitude
+categorie: batiment
+
+Refuge arctique de [[Clark Kent]].
+
+# lieu Tour de guet
+categorie: batiment
+
+Station orbitale de la [[Ligue de justice]].
+
+# faction Ligue de justice
+categorie: organisation
+chef: Clark Kent
+siege: Tour de guet
+membres: Clark Kent, Bruce Wayne, Diana Prince, Barry Allen, Hal Jordan, Arthur Curry, Victor Stone
+rivaux: Darkseid, Lex Luthor
+
+Les plus grands héros de la Terre, réunis face à l'invasion de [[Darkseid]].
+
+# faction Teen Titans
+categorie: organisation
+chef: Dick Grayson
+membres: Dick Grayson, Victor Stone
+
+Équipe des jeunes héros.
+
+# faction Green Lantern Corps
+categorie: armee
+membres: Hal Jordan
+
+Police intergalactique dotée d'[[Anneau de pouvoir]].
+
+# faction Ligue des ombres
+categorie: culte
+chef: Ra's al Ghul
+
+Ordre millénaire d'assassins.
+
+# faction LexCorp
+categorie: organisation
+chef: Lex Luthor
+siege: Metropolis
+
+Conglomérat de [[Lex Luthor]].
+
+# faction Wayne Enterprises
+categorie: organisation
+chef: Bruce Wayne
+siege: Gotham City
+
+Entreprise familiale, qui finance en secret Batman.
+
+# faction Daily Planet
+categorie: organisation
+siege: Metropolis
+membres: Clark Kent, Lois Lane
+
+Grand quotidien de [[Metropolis]].
+
+# espece Kryptoniens
+habitat: Krypton
+capacites: Sous un soleil jaune : force, vol, vision thermique.
+faiblesses: Kryptonite, magie, soleil rouge.
+
+Peuple de [[Clark Kent]] et de [[Zod]].
+
+# espece Amazones
+habitat: Themyscira
+esperance_vie: Immortelles tant qu'elles restent sur l'île.
+
+Guerrières créées par les dieux grecs.
+
+# pouvoir Pouvoirs kryptoniens
+rarete: rare
+utilisateurs: Clark Kent, Zod
+fonctionnement: Énergie solaire stockée par les cellules.
+
+Vol, force, vision thermique, souffle glacé.
+
+# pouvoir Force véloce
+rarete: rare
+utilisateurs: Barry Allen, Reverse-Flash
+fonctionnement: Énergie extradimensionnelle qui alimente la vitesse.
+
+Permet aussi de voyager dans le temps.
+
+# pouvoir Force amazone
+rarete: rare
+utilisateurs: Diana Prince
+
+Don des dieux de l'Olympe.
+
+# objet Kryptonite
+categorie: autre
+origine: Krypton
+
+Fragment radioactif de [[Krypton]] qui affaiblit [[Clark Kent]].
+
+# objet Lasso de vérité
+categorie: arme
+proprietaire: Diana Prince
+
+Oblige quiconque est lié à dire la vérité.
+
+# objet Anneau de pouvoir
+categorie: artefact
+proprietaire: Hal Jordan
+
+Crée tout ce que son porteur imagine, à condition d'avoir de la volonté.
+
+# objet Batmobile
+categorie: autre
+proprietaire: Bruce Wayne
+
+Véhicule blindé de Batman.
+
+# objet Boîte mère
+categorie: artefact
+
+Ordinateur vivant des Nouveaux Dieux.
+
+# objet Puits de Lazare
+categorie: autre
+proprietaire: Ra's al Ghul
+
+Bassins qui guérissent et rajeunissent, au prix de la raison.
+
+# evenement Meurtre des Wayne
+importance: cruciale
+lieu: Gotham City
+participants: Bruce Wayne
+consequences: Naissance de Batman.
+
+Thomas et Martha Wayne abattus dans Crime Alley.
+
+# evenement Destruction de Krypton
+importance: cruciale
+lieu: Krypton
+consequences: Kal-El est envoyé sur Terre.
+
+# evenement Flashpoint
+importance: majeure
+participants: Barry Allen, Reverse-Flash
+
+[[Barry Allen]] remonte le temps pour sauver sa mère et brise la réalité.
+
+# evenement Mort de Superman
+importance: cruciale
+lieu: Metropolis
+participants: Clark Kent
+
+Superman tombe face à Doomsday, avant de revenir.
+
+# evenement Invasion d'Apokolips
+importance: majeure
+participants: Darkseid, Ligue de justice
+consequences: Fondation de la Ligue de justice.
+
+# note Batfamily
+resume: Les alliés de Batman.
+
+- [[Alfred Pennyworth]]
+- [[Dick Grayson]]
+- [[Barbara Gordon]]
+- [[James Gordon]]
+- [[Selina Kyle]]
+
+# chapitre Année un
+[[Bruce Wayne]] revient à [[Gotham City]] après des années d'entraînement. Ses premières sorties sont des échecs. Une chauve-souris traverse une fenêtre du [[Manoir Wayne]] : il a trouvé son symbole. Au même moment, [[James Gordon]] arrive dans une police pourrie.
+
+# chapitre L'homme d'acier
+Une capsule tombe dans un champ du Kansas. [[Clark Kent]] grandit en cachant ce qu'il sait faire, jusqu'au jour où il doit choisir entre se cacher et sauver des gens. Il choisit [[Metropolis]].
+
+# chapitre La princesse amazone
+Un avion s'écrase près de [[Themyscira]]. [[Diana Prince]] quitte son île pour arrêter une guerre qu'elle croit l'œuvre d'[[Arès]].
+
+# chapitre Un long Halloween
+Un tueur frappe à chaque fête. [[Bruce Wayne]], [[James Gordon]] et [[Double-Face]] encore procureur forment une alliance qui ne survivra pas à l'année.
+
+# chapitre Rire
+Le [[Joker]] s'évade d'[[Asile d'Arkham]] et s'en prend à la famille Gordon pour prouver sa théorie du « mauvais jour ». [[James Gordon]] reste lui-même, et Batman rit à la fin.
+
+# chapitre L'invasion
+[[Darkseid]] envahit la Terre. Sept héros qui ne se connaissaient pas combattent ensemble ; la [[Ligue de justice]] est née.
+
+# chapitre La mort de Superman
+Doomsday traverse l'Amérique en ligne droite. [[Clark Kent]] l'arrête au cœur de [[Metropolis]] et tombe avec lui. [[Lois Lane]] tient son corps.
+
+# chapitre Flashpoint
+[[Barry Allen]] se réveille dans un monde où sa mère vit, où Batman est un autre homme et où la guerre entre Amazones et Atlantes ravage l'Europe. Réparer le temps aura un prix.

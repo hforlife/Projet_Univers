@@ -1,0 +1,390 @@
+coffre: Naruto
+description: Konoha, les cinq grandes nations ninja, l'Akatsuki et les démons à queues. Coffre de démonstration.
+
+# personnage Naruto Uzumaki
+alias: Hokage, l'enfant de la prophétie
+tags: konoha, equipe-7, jinchuriki
+statut: vivant
+origine: Konoha
+affiliation: Konoha, Équipe 7
+pouvoirs: Rasengan, Multiclonage, Mode Ermite
+objectif: Devenir Hokage et être reconnu par tout le village.
+peur: Être seul.
+relations: enfant_de Minato Namikaze; allie_de Sasuke Uchiwa; allie_de Sakura Haruno; membre_de Équipe 7; ennemi_de Akatsuki
+
+Orphelin qui porte en lui [[Kurama]], le démon renard à neuf queues, scellé par son père [[Minato Namikaze]] le jour de sa naissance. Rejeté par les villageois, il fait de leur regard un défi : devenir [[Hokage]].
+
+Élève de [[Kakashi Hatake]] puis de [[Jiraya]], il maîtrise le [[Rasengan]] et le [[Mode Ermite]].
+
+# personnage Sasuke Uchiwa
+tags: konoha, uchiwa, equipe-7
+statut: vivant
+origine: Konoha
+affiliation: Équipe 7, Clan Uchiwa
+pouvoirs: Sharingan, Chidori
+relations: allie_de Naruto Uzumaki; ennemi_de Itachi Uchiwa; membre_de Clan Uchiwa; membre_de Équipe 7
+
+Dernier survivant du [[Massacre du clan Uchiwa]], perpétré par son frère [[Itachi Uchiwa]]. Sa soif de vengeance l'emmène chez [[Orochimaru]], loin de [[Naruto Uzumaki]].
+
+# personnage Sakura Haruno
+tags: konoha, equipe-7, medecin
+statut: vivant
+origine: Konoha
+affiliation: Équipe 7
+relations: membre_de Équipe 7; allie_de Tsunade
+
+Ninja médicale formée par [[Tsunade]], dotée d'une force colossale.
+
+# personnage Kakashi Hatake
+alias: le Ninja copieur, Sixième Hokage
+tags: konoha, sensei
+statut: vivant
+pouvoirs: Sharingan, Chidori
+relations: allie_de Naruto Uzumaki; membre_de Équipe 7
+
+Maître de l'[[Équipe 7]], qui porte le [[Sharingan]] offert par son ami Obito.
+
+# personnage Jiraya
+alias: l'Ermite pervers
+tags: sannin, konoha
+statut: mort
+pouvoirs: Mode Ermite, Rasengan
+relations: allie_de Naruto Uzumaki; allie_de Tsunade; ennemi_de Orochimaru; membre_de Les trois Sannin
+
+L'un des [[Les trois Sannin|trois Sannin]], écrivain et maître de [[Naruto Uzumaki]]. Il meurt en enquêtant sur [[Pain]].
+
+# personnage Tsunade
+alias: Cinquième Hokage
+tags: sannin, medecin, hokage
+statut: vivant
+relations: membre_de Les trois Sannin; allie_de Jiraya
+
+Petite-fille du premier Hokage, plus grande ninja médicale de son temps.
+
+# personnage Orochimaru
+tags: sannin, ennemi
+statut: vivant
+relations: ennemi_de Konoha; membre_de Les trois Sannin
+
+Sannin déchu, obsédé par l'immortalité et toutes les techniques du monde.
+
+# personnage Itachi Uchiwa
+tags: uchiwa, akatsuki
+statut: mort
+pouvoirs: Sharingan
+relations: membre_de Akatsuki; ennemi_de Sasuke Uchiwa; membre_de Clan Uchiwa
+
+A massacré son clan pour empêcher un coup d'État. Sa vérité n'est révélée qu'après sa mort.
+
+# personnage Minato Namikaze
+alias: Quatrième Hokage, l'Éclair jaune
+tags: hokage, konoha
+statut: mort
+pouvoirs: Rasengan
+relations: parent_de Naruto Uzumaki
+
+Le plus rapide des ninjas, inventeur du [[Rasengan]]. Il scelle [[Kurama]] dans son fils.
+
+# personnage Pain
+alias: Nagato
+tags: akatsuki, ennemi
+statut: mort
+pouvoirs: Rinnegan
+relations: membre_de Akatsuki; ennemi_de Naruto Uzumaki; ennemi_de Jiraya
+
+Chef apparent de l'[[Akatsuki]], ancien élève de [[Jiraya]]. Il rase [[Konoha]] avant d'être convaincu par [[Naruto Uzumaki]].
+
+# personnage Madara Uchiwa
+tags: uchiwa, legende, ennemi
+statut: mort
+pouvoirs: Sharingan, Rinnegan
+relations: ennemi_de Hashirama Senju; membre_de Clan Uchiwa
+
+Cofondateur de [[Konoha]], rival de [[Hashirama Senju]], qui rêvait d'enfermer le monde dans un rêve éternel.
+
+# personnage Hashirama Senju
+alias: Premier Hokage
+tags: hokage, legende
+statut: mort
+relations: ennemi_de Madara Uchiwa; allie_de Madara Uchiwa
+
+Fondateur de [[Konoha]], « dieu des shinobis ».
+
+# personnage Gaara
+alias: Kazekage
+tags: suna, jinchuriki
+statut: vivant
+origine: Suna
+relations: allie_de Naruto Uzumaki
+
+Jinchuriki de Shukaku devenu [[Kazekage]] de [[Suna]] après que [[Naruto Uzumaki]] l'a sorti de sa solitude.
+
+# personnage Hinata Hyuga
+tags: konoha, hyuga
+statut: vivant
+pouvoirs: Byakugan
+relations: allie_de Naruto Uzumaki; membre_de Clan Hyuga
+
+Héritière timide du [[Clan Hyuga]], qui admire [[Naruto Uzumaki]] depuis l'enfance.
+
+# personnage Rock Lee
+tags: konoha, taijutsu
+statut: vivant
+relations: allie_de Neji Hyuga
+
+Ninja incapable de ninjutsu qui ne compte que sur le travail.
+
+# personnage Neji Hyuga
+tags: konoha, hyuga
+statut: mort
+pouvoirs: Byakugan
+relations: membre_de Clan Hyuga; allie_de Hinata Hyuga
+
+Génie de la branche secondaire du [[Clan Hyuga]], mort pendant la [[Quatrième grande guerre ninja]].
+
+# personnage Shikamaru Nara
+tags: konoha, stratege
+statut: vivant
+relations: allie_de Naruto Uzumaki
+
+Stratège paresseux et brillant.
+
+# personnage Kurama
+alias: Kyubi, le démon renard à neuf queues
+tags: bijuu
+statut: vivant
+relations: allie_de Naruto Uzumaki
+
+Le plus puissant des [[Démons à queues]], scellé dans [[Naruto Uzumaki]].
+
+# personnage Kisame Hoshigaki
+tags: akatsuki
+statut: mort
+relations: membre_de Akatsuki; allie_de Itachi Uchiwa
+
+Partenaire d'[[Itachi Uchiwa]], ancien épéiste de [[Kiri]].
+
+# personnage Iruka Umino
+tags: konoha, sensei
+statut: vivant
+relations: allie_de Naruto Uzumaki
+
+Premier adulte à avoir reconnu [[Naruto Uzumaki]].
+
+# lieu Konoha
+categorie: village
+situe_dans: Pays du Feu
+gouvernance: Tsunade, Kakashi Hatake
+
+Village caché de la Feuille, l'un des cinq grands villages.
+
+# lieu Pays du Feu
+categorie: royaume
+
+Grande nation où se trouve [[Konoha]].
+
+# lieu Suna
+categorie: village
+situe_dans: Pays du Vent
+
+Village caché du Sable, dirigé par [[Gaara]].
+
+# lieu Pays du Vent
+categorie: royaume
+climat: désertique
+
+# lieu Kiri
+categorie: village
+
+Village caché de la Brume, surnommé « la Brume sanglante ».
+
+# lieu Ame
+categorie: village
+climat: Pluie permanente
+
+Village caché de la Pluie, base de [[Pain]].
+
+# lieu Vallée de la Fin
+categorie: nature
+situe_dans: Pays du Feu
+
+Où [[Hashirama Senju]] et [[Madara Uchiwa]] se sont affrontés, puis [[Naruto Uzumaki]] et [[Sasuke Uchiwa]].
+
+# lieu Mont Myoboku
+categorie: nature
+
+Domaine des crapauds, où l'on apprend le [[Mode Ermite]].
+
+# faction Équipe 7
+categorie: organisation
+chef: Kakashi Hatake
+membres: Naruto Uzumaki, Sasuke Uchiwa, Sakura Haruno, Kakashi Hatake
+
+Cellule de [[Konoha]] formée à la sortie de l'académie.
+
+# faction Akatsuki
+categorie: organisation
+chef: Pain
+siege: Ame
+membres: Pain, Itachi Uchiwa, Kisame Hoshigaki
+rivaux: Konoha
+objectifs: Capturer tous les démons à queues.
+
+Organisation de déserteurs vêtus de manteaux à nuages rouges.
+
+# faction Clan Uchiwa
+categorie: clan
+membres: Sasuke Uchiwa, Itachi Uchiwa, Madara Uchiwa
+
+Clan détenteur du [[Sharingan]].
+
+# faction Clan Hyuga
+categorie: clan
+membres: Hinata Hyuga, Neji Hyuga
+
+Clan détenteur du [[Byakugan]].
+
+# faction Les trois Sannin
+categorie: autre
+membres: Jiraya, Tsunade, Orochimaru
+
+Trois légendes formées par le troisième Hokage.
+
+# faction Hokage
+categorie: autre
+membres: Hashirama Senju, Minato Namikaze, Tsunade, Kakashi Hatake, Naruto Uzumaki
+
+Chefs successifs de [[Konoha]].
+
+# faction Kazekage
+categorie: autre
+membres: Gaara
+
+Chefs de [[Suna]].
+
+# espece Démons à queues
+capacites: Réserves de chakra colossales.
+societe: Neuf bijus, d'une à neuf queues.
+
+[[Kurama]] en est le plus puissant ; l'[[Akatsuki]] les chasse.
+
+# pouvoir Rasengan
+rarete: rare
+source: Chakra
+utilisateurs: Naruto Uzumaki, Minato Namikaze, Jiraya
+
+Sphère de chakra en rotation, sans signe à composer.
+
+# pouvoir Multiclonage
+rarete: rare
+utilisateurs: Naruto Uzumaki
+
+Crée de vrais clones ; leur expérience revient à l'original.
+
+# pouvoir Mode Ermite
+rarete: rare
+utilisateurs: Naruto Uzumaki, Jiraya
+
+Absorbe l'énergie de la nature.
+
+# pouvoir Sharingan
+rarete: rare
+utilisateurs: Sasuke Uchiwa, Itachi Uchiwa, Kakashi Hatake, Madara Uchiwa
+
+Œil qui lit et copie les techniques.
+
+# pouvoir Byakugan
+rarete: rare
+utilisateurs: Hinata Hyuga, Neji Hyuga
+
+Vision à presque 360 degrés, à travers les corps.
+
+# pouvoir Rinnegan
+rarete: unique
+utilisateurs: Pain, Madara Uchiwa
+
+L'œil légendaire du sage des six chemins.
+
+# pouvoir Chidori
+rarete: rare
+utilisateurs: Kakashi Hatake, Sasuke Uchiwa
+
+Foudre concentrée dans la main.
+
+# objet Bandeau frontal
+categorie: vetement
+
+Symbole du village ; un trait barré marque les déserteurs.
+
+# objet Rouleau des techniques interdites
+categorie: document
+origine: Konoha
+
+Volé par [[Naruto Uzumaki]] le jour de son examen, il lui apprend le [[Multiclonage]].
+
+# evenement Attaque de Kyubi
+date: Naissance de Naruto
+importance: cruciale
+lieu: Konoha
+participants: Minato Namikaze, Kurama
+
+[[Minato Namikaze]] scelle [[Kurama]] dans son fils.
+
+# evenement Massacre du clan Uchiwa
+importance: cruciale
+lieu: Konoha
+participants: Itachi Uchiwa, Sasuke Uchiwa
+
+# evenement Examen chunin
+importance: majeure
+lieu: Konoha
+participants: Naruto Uzumaki, Sasuke Uchiwa, Gaara, Orochimaru
+
+Interrompu par l'attaque d'[[Orochimaru]].
+
+# evenement Invasion de Pain
+importance: majeure
+lieu: Konoha
+participants: Pain, Naruto Uzumaki
+
+[[Konoha]] est rasée, puis sauvée.
+
+# evenement Quatrième grande guerre ninja
+importance: cruciale
+participants: Naruto Uzumaki, Sasuke Uchiwa, Madara Uchiwa, Akatsuki
+
+Les cinq nations s'unissent contre [[Madara Uchiwa]].
+
+# note Les équipes de Konoha
+resume: Équipes de la génération de Naruto.
+
+- [[Équipe 7]] : [[Naruto Uzumaki]], [[Sasuke Uchiwa]], [[Sakura Haruno]]
+- Équipe 8 : [[Hinata Hyuga]] et ses camarades
+- Équipe Gai : [[Rock Lee]], [[Neji Hyuga]]
+
+# chapitre Le rouleau interdit
+Le jour de l'examen, [[Naruto Uzumaki]] échoue encore. Trompé par un instructeur, il vole le [[Rouleau des techniques interdites]] et apprend le [[Multiclonage]] en une nuit. [[Iruka Umino]] se jette devant lui pour le protéger : pour la première fois, quelqu'un le reconnaît.
+
+# chapitre Le pays des vagues
+Première vraie mission de l'[[Équipe 7]] : escorter un vieux constructeur de pont. Un ninja déserteur et un garçon au visage de fille leur montrent ce que coûte la vie de shinobi.
+
+# chapitre L'examen chunin
+Épreuves écrites, forêt de la mort, tournoi. [[Gaara]] fait peur à tout le monde, [[Rock Lee]] se brise les os pour son rêve, et [[Orochimaru]] marque [[Sasuke Uchiwa]].
+
+# chapitre La fuite de Sasuke
+[[Sasuke Uchiwa]] quitte [[Konoha]] pour la puissance d'[[Orochimaru]]. À la [[Vallée de la Fin]], [[Naruto Uzumaki]] échoue à le ramener.
+
+# chapitre Le sauvetage du Kazekage
+Deux ans et demi plus tard, l'[[Akatsuki]] enlève [[Gaara]]. Naruto court au secours de celui qui, autrefois, lui ressemblait tant.
+
+# chapitre Le maître et l'élève
+[[Jiraya]] infiltre [[Ame]] et découvre que [[Pain]] est son ancien élève. Il meurt en laissant un message codé.
+
+# chapitre Pain
+[[Konoha]] est rasée. [[Naruto Uzumaki]] revient du [[Mont Myoboku]] en [[Mode Ermite]], vainc les six corps et va parler à Nagato.
+
+# chapitre La guerre
+La [[Quatrième grande guerre ninja]] réunit toutes les nations. [[Naruto Uzumaki]] et [[Kurama]] deviennent enfin partenaires.
+
+# chapitre La vallée, encore
+Une dernière fois à la [[Vallée de la Fin]]. Deux bras perdus, deux amis allongés côte à côte.

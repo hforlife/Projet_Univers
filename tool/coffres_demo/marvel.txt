@@ -1,0 +1,683 @@
+coffre: Marvel
+description: Les Avengers, les X-Men, les Gardiens de la galaxie et la quête des Pierres d'infinité. Coffre de démonstration.
+
+# personnage Tony Stark
+alias: Iron Man
+tags: avengers, genie, milliardaire
+statut: mort
+origine: New York
+affiliation: Avengers, Stark Industries
+pouvoirs: Armure Iron Man
+personnalite: Brillant, sarcastique, rongé par la culpabilité.
+relations: membre_de Avengers; allie_de Peter Parker; ennemi_de Thanos; allie_de Pepper Potts
+
+Génie et industriel, Tony Stark construit sa première [[Armure Iron Man]] prisonnier dans une grotte. Il fonde les [[Avengers]] avec [[Nick Fury]] et finit par se sacrifier avec le [[Gant de l'infini]] pour arrêter [[Thanos]].
+
+Son désaccord avec [[Steve Rogers]] sur les [[Accords de Sokovie]] a divisé l'équipe pendant la [[Guerre civile]].
+
+# personnage Steve Rogers
+alias: Captain America
+tags: avengers, soldat
+statut: vivant
+origine: New York
+affiliation: Avengers
+pouvoirs: Sérum du super-soldat
+objectif: Protéger les gens, pas les institutions.
+relations: membre_de Avengers; allie_de Bucky Barnes; ennemi_de Crâne rouge; allie_de Tony Stark
+
+Soldat frêle transformé par le [[Sérum du super-soldat]], héros de la Seconde Guerre mondiale, figé dans la glace puis réveillé soixante-dix ans plus tard. Il porte le [[Bouclier de Captain America]] et finit par soulever [[Mjolnir]].
+
+# personnage Thor
+alias: Dieu du tonnerre
+tags: avengers, asgardien, dieu
+statut: vivant
+origine: Asgard
+affiliation: Avengers, Gardiens de la galaxie
+pouvoirs: Maîtrise de la foudre
+relations: enfant_de Odin; allie_de Loki; ennemi_de Hela; ennemi_de Thanos; membre_de Avengers
+
+Prince d'[[Asgard]], fils d'[[Odin]]. Banni sur Terre pour apprendre l'humilité, il devient l'un des piliers des [[Avengers]]. Il a manié [[Mjolnir]] puis [[Stormbreaker]].
+
+# personnage Loki
+alias: Dieu de la malice
+tags: asgardien, ennemi, antiheros
+statut: inconnu
+origine: Jotunheim
+pouvoirs: Magie asgardienne
+relations: allie_de Thor; ennemi_de Avengers; enfant_de Odin
+
+Frère adoptif de [[Thor]], géant des glaces élevé à [[Asgard]]. Il mène l'[[Invasion de New York]] avec le [[Sceptre de Loki]], puis devient, peu à peu, un allié incertain.
+
+# personnage Bruce Banner
+alias: Hulk
+tags: avengers, scientifique
+statut: vivant
+pouvoirs: Rayons gamma
+relations: membre_de Avengers; allie_de Natasha Romanoff
+
+Physicien exposé aux [[Rayons gamma]] qui se transforme en Hulk sous la colère. Il finit par réconcilier ses deux moitiés.
+
+# personnage Natasha Romanoff
+alias: Black Widow, Veuve noire
+tags: avengers, espionne
+statut: mort
+affiliation: Avengers, SHIELD
+relations: membre_de Avengers; membre_de SHIELD; allie_de Clint Barton
+
+Espionne formée dans la Chambre rouge, passée au [[SHIELD]]. Elle donne sa vie sur [[Vormir]] pour obtenir la [[Pierre de l'Âme]].
+
+# personnage Clint Barton
+alias: Hawkeye, Œil de faucon
+tags: avengers, archer
+statut: vivant
+affiliation: Avengers, SHIELD
+relations: membre_de Avengers; allie_de Natasha Romanoff
+
+Archer d'élite du [[SHIELD]], père de famille, ami le plus proche de [[Natasha Romanoff]].
+
+# personnage Peter Parker
+alias: Spider-Man
+tags: avengers, etudiant, new-york
+statut: vivant
+origine: New York
+pouvoirs: Sens d'araignée
+relations: allie_de Tony Stark; ennemi_de Le Bouffon vert; ennemi_de Venom
+
+Lycéen du Queens mordu par une araignée modifiée. « Un grand pouvoir implique de grandes responsabilités » : la leçon de son oncle Ben guide chacun de ses choix.
+
+# personnage Nick Fury
+tags: shield, espion
+statut: vivant
+affiliation: SHIELD
+relations: membre_de SHIELD; allie_de Carol Danvers
+
+Directeur du [[SHIELD]] et initiateur du projet [[Avengers]].
+
+# personnage Carol Danvers
+alias: Captain Marvel
+tags: kree, pilote
+statut: vivant
+pouvoirs: Énergie du Tesseract
+relations: allie_de Nick Fury; ennemi_de Kree
+
+Pilote de l'US Air Force qui absorbe l'énergie du [[Tesseract]] et devient l'une des êtres les plus puissants de l'univers.
+
+# personnage Stephen Strange
+alias: Doctor Strange
+tags: sorcier, sanctum
+statut: vivant
+pouvoirs: Arts mystiques
+relations: allie_de Tony Stark; membre_de Avengers
+
+Neurochirurgien devenu Sorcier suprême. Gardien de l'[[Œil d'Agamotto]] et de la [[Pierre du Temps]], il voit 14 000 605 avenirs possibles.
+
+# personnage T'Challa
+alias: Black Panther
+tags: wakanda, roi
+statut: mort
+origine: Wakanda
+pouvoirs: Herbe en forme de cœur
+relations: membre_de Avengers; allie_de Shuri
+
+Roi du [[Wakanda]], héritier de la tradition de la Panthère noire. Il ouvre son pays au monde.
+
+# personnage Shuri
+tags: wakanda, genie
+statut: vivant
+origine: Wakanda
+relations: allie_de T'Challa
+
+Sœur de [[T'Challa]], génie de la technologie au [[Vibranium]].
+
+# personnage Wanda Maximoff
+alias: Scarlet Witch, la Sorcière rouge
+tags: avengers, sorciere
+statut: inconnu
+origine: Sokovie
+pouvoirs: Magie du chaos
+relations: membre_de Avengers; allie_de Vision
+
+Originaire de [[Sokovie]], dotée de pouvoirs par la [[Pierre de l'Esprit]]. Son chagrin après la mort de [[Vision]] la pousse à réécrire une ville entière.
+
+# personnage Vision
+tags: avengers, androide
+statut: mort
+pouvoirs: Pierre de l'Esprit
+relations: allie_de Wanda Maximoff; membre_de Avengers
+
+Androïde né d'Ultron, de Stark et de la [[Pierre de l'Esprit]] logée dans son front.
+
+# personnage Thanos
+alias: le Titan fou
+tags: titan, ennemi
+statut: mort
+origine: Titan
+pouvoirs: Gant de l'infini
+objectif: Effacer la moitié de la vie de l'univers pour « sauver » l'autre.
+relations: ennemi_de Avengers; parent_de Gamora; parent_de Nebula
+
+Titan qui rassemble les six [[Pierres d'infinité]] dans le [[Gant de l'infini]] et provoque le [[Claquement]].
+
+# personnage Gamora
+tags: gardiens, assassin
+statut: inconnu
+relations: enfant_de Thanos; membre_de Gardiens de la galaxie; allie_de Peter Quill
+
+Fille adoptive de [[Thanos]], sacrifiée sur [[Vormir]] pour la [[Pierre de l'Âme]].
+
+# personnage Nebula
+tags: gardiens, cyborg
+statut: vivant
+relations: enfant_de Thanos; membre_de Gardiens de la galaxie
+
+Sœur adoptive de [[Gamora]], reconstruite pièce par pièce par [[Thanos]].
+
+# personnage Peter Quill
+alias: Star-Lord
+tags: gardiens, pilote
+statut: vivant
+relations: membre_de Gardiens de la galaxie; allie_de Gamora
+
+Enlevé enfant par des Ravageurs, chef autoproclamé des [[Gardiens de la galaxie]], amateur de cassettes des années 80.
+
+# personnage Rocket
+tags: gardiens, raton-laveur
+statut: vivant
+relations: membre_de Gardiens de la galaxie; allie_de Groot
+
+Ancien sujet d'expériences devenu génie de la mécanique et des armes.
+
+# personnage Groot
+tags: gardiens, arbre
+statut: vivant
+relations: membre_de Gardiens de la galaxie; allie_de Rocket
+
+Être végétal dont le vocabulaire se limite à « Je s'appelle Groot ».
+
+# personnage Bucky Barnes
+alias: Soldat de l'hiver
+tags: soldat, hydra
+statut: vivant
+relations: allie_de Steve Rogers; ennemi_de HYDRA
+
+Ami d'enfance de [[Steve Rogers]], conditionné par [[HYDRA]] pour devenir un assassin.
+
+# personnage Crâne rouge
+alias: Johann Schmidt
+tags: hydra, ennemi
+statut: inconnu
+relations: ennemi_de Steve Rogers; membre_de HYDRA
+
+Chef nazi de [[HYDRA]], obsédé par le [[Tesseract]]. Il finit gardien de la [[Pierre de l'Âme]] sur [[Vormir]].
+
+# personnage Odin
+tags: asgardien, roi
+statut: mort
+origine: Asgard
+relations: parent_de Thor; parent_de Hela
+
+Roi d'[[Asgard]], père de [[Thor]] et de [[Hela]].
+
+# personnage Hela
+alias: Déesse de la mort
+tags: asgardien, ennemi
+statut: inconnu
+relations: enfant_de Odin; ennemi_de Thor
+
+Aînée d'[[Odin]], dont le retour entraîne la chute d'[[Asgard]].
+
+# personnage Le Bouffon vert
+alias: Norman Osborn
+tags: ennemi, new-york
+statut: inconnu
+relations: ennemi_de Peter Parker
+
+Industriel rendu fou par son propre sérum, ennemi juré de [[Peter Parker]].
+
+# personnage Venom
+alias: Eddie Brock
+tags: symbiote, antiheros
+statut: vivant
+relations: ennemi_de Peter Parker
+
+Journaliste lié à un symbiote extraterrestre.
+
+# personnage Charles Xavier
+alias: Professeur X
+tags: x-men, telepathe
+statut: inconnu
+affiliation: X-Men
+pouvoirs: Télépathie
+relations: membre_de X-Men; allie_de Magneto; ennemi_de Magneto
+
+Télépathe fondateur des [[X-Men]] et de l'école pour jeunes surdoués, au [[Manoir X]].
+
+# personnage Magneto
+alias: Erik Lehnsherr
+tags: mutant, confrerie
+statut: vivant
+pouvoirs: Magnétisme
+relations: ennemi_de Charles Xavier; allie_de Charles Xavier; membre_de Confrérie des mauvais mutants
+
+Survivant des camps, maître du magnétisme. Il croit que les [[Mutants]] doivent se défendre avant d'être exterminés.
+
+# personnage Wolverine
+alias: Logan
+tags: x-men, mutant
+statut: vivant
+pouvoirs: Facteur auto-guérisseur
+relations: membre_de X-Men; allie_de Charles Xavier
+
+Mutant au squelette recouvert d'[[Adamantium]], âgé de plus d'un siècle.
+
+# personnage Jean Grey
+alias: Phénix
+tags: x-men, telepathe
+statut: inconnu
+pouvoirs: Force Phénix
+relations: membre_de X-Men; allie_de Wolverine
+
+Télépathe dont les pouvoirs attirent la [[Force Phénix]].
+
+# personnage Tornade
+alias: Ororo Munroe
+tags: x-men, mutant
+statut: vivant
+relations: membre_de X-Men
+
+Mutante qui commande au climat, élevée au Kenya.
+
+# personnage Pepper Potts
+alias: Rescue
+tags: stark
+statut: vivant
+affiliation: Stark Industries
+relations: allie_de Tony Stark
+
+Directrice de [[Stark Industries]], compagne de [[Tony Stark]].
+
+# lieu New York
+categorie: ville
+situe_dans: Terre
+
+Ville de [[Tony Stark]], [[Steve Rogers]] et [[Peter Parker]] ; théâtre de l'[[Invasion de New York]].
+
+# lieu Terre
+categorie: autre
+description: Midgard, pour les Asgardiens.
+
+Planète protégée par les [[Avengers]].
+
+# lieu Asgard
+categorie: royaume
+gouvernance: Odin
+description: Royaume des dieux nordiques, relié aux autres mondes par le Bifrost.
+
+Détruit lors du Ragnarok provoqué contre [[Hela]].
+
+# lieu Wakanda
+categorie: royaume
+situe_dans: Terre
+gouvernance: T'Challa
+
+Royaume africain caché, riche du seul gisement de [[Vibranium]] connu.
+
+# lieu Sokovie
+categorie: royaume
+situe_dans: Terre
+
+Pays d'Europe de l'Est dont la capitale est soulevée dans les airs par Ultron, ce qui mène aux [[Accords de Sokovie]].
+
+# lieu Titan
+categorie: nature
+
+Planète morte, monde natal de [[Thanos]].
+
+# lieu Vormir
+categorie: nature
+
+Planète où repose la [[Pierre de l'Âme]], qui exige le sacrifice d'un être aimé.
+
+# lieu Manoir X
+categorie: batiment
+situe_dans: New York
+
+École de [[Charles Xavier]] et quartier général des [[X-Men]].
+
+# lieu Sanctum Sanctorum
+categorie: batiment
+situe_dans: New York
+
+Demeure de [[Stephen Strange]] à Greenwich Village.
+
+# faction Avengers
+categorie: organisation
+chef: Tony Stark
+siege: New York
+membres: Tony Stark, Steve Rogers, Thor, Bruce Banner, Natasha Romanoff, Clint Barton, Wanda Maximoff, Vision, T'Challa, Peter Parker
+allies: SHIELD, Gardiens de la galaxie
+rivaux: Thanos, HYDRA
+objectifs: Défendre la Terre contre les menaces qu'aucun héros ne peut affronter seul.
+
+Équipe réunie par [[Nick Fury]] lors de l'[[Invasion de New York]].
+
+# faction SHIELD
+categorie: organisation
+chef: Nick Fury
+membres: Nick Fury, Natasha Romanoff, Clint Barton
+rivaux: HYDRA
+
+Agence d'espionnage et de défense, infiltrée de l'intérieur par [[HYDRA]].
+
+# faction HYDRA
+categorie: organisation
+chef: Crâne rouge
+rivaux: SHIELD, Avengers
+valeurs: « Coupez une tête, deux autres repousseront. »
+
+Organisation née dans l'armée nazie, cachée pendant des décennies au sein du [[SHIELD]].
+
+# faction Gardiens de la galaxie
+categorie: organisation
+chef: Peter Quill
+membres: Peter Quill, Gamora, Rocket, Groot, Nebula
+
+Bande de hors-la-loi devenus héros malgré eux.
+
+# faction X-Men
+categorie: organisation
+chef: Charles Xavier
+siege: Manoir X
+membres: Charles Xavier, Wolverine, Jean Grey, Tornade
+rivaux: Confrérie des mauvais mutants
+
+Mutants qui défendent un monde qui les craint.
+
+# faction Confrérie des mauvais mutants
+categorie: organisation
+chef: Magneto
+rivaux: X-Men
+
+Mutants qui veulent imposer leur suprématie.
+
+# faction Stark Industries
+categorie: organisation
+chef: Pepper Potts
+membres: Tony Stark, Pepper Potts
+
+Entreprise de la famille Stark, reconvertie des armes vers l'énergie propre.
+
+# faction Kree
+categorie: armee
+
+Empire extraterrestre militariste.
+
+# espece Mutants
+capacites: Pouvoirs apparus à la puberté grâce au gène X.
+societe: Divisés entre la coexistence (Xavier) et la défense armée (Magneto).
+
+Humains porteurs du gène X : [[Wolverine]], [[Jean Grey]], [[Magneto]].
+
+# espece Asgardiens
+habitat: Asgard
+esperance_vie: Environ 5 000 ans
+
+Peuple de [[Thor]] et d'[[Odin]].
+
+# pouvoir Sérum du super-soldat
+rarete: unique
+utilisateurs: Steve Rogers
+fonctionnement: Porte le corps humain à son maximum.
+
+Créé par le docteur Erskine ; la formule disparaît avec lui.
+
+# pouvoir Rayons gamma
+rarete: rare
+utilisateurs: Bruce Banner
+
+À l'origine de Hulk.
+
+# pouvoir Arts mystiques
+rarete: rare
+utilisateurs: Stephen Strange, Wanda Maximoff
+
+Magie enseignée à Kamar-Taj.
+
+# pouvoir Télépathie
+rarete: rare
+utilisateurs: Charles Xavier, Jean Grey
+
+Lire et influencer les esprits ; amplifiée par Cerebro.
+
+# pouvoir Magnétisme
+rarete: unique
+utilisateurs: Magneto
+
+Contrôle des champs magnétiques et de tous les métaux.
+
+# pouvoir Force Phénix
+rarete: unique
+utilisateurs: Jean Grey
+
+Entité cosmique de vie et de destruction.
+
+# pouvoir Sens d'araignée
+rarete: unique
+utilisateurs: Peter Parker
+
+Pressentiment du danger.
+
+# pouvoir Facteur auto-guérisseur
+rarete: rare
+utilisateurs: Wolverine
+
+Cicatrisation presque instantanée.
+
+# pouvoir Magie du chaos
+rarete: unique
+utilisateurs: Wanda Maximoff
+
+Capable de réécrire la réalité.
+
+# pouvoir Maîtrise de la foudre
+rarete: unique
+utilisateurs: Thor
+
+Pouvoir du dieu du tonnerre, avec ou sans marteau.
+
+# pouvoir Magie asgardienne
+rarete: rare
+utilisateurs: Loki
+
+Illusions, métamorphoses et doubles.
+
+# pouvoir Télékinésie
+rarete: rare
+utilisateurs: Jean Grey
+
+Déplacer la matière par la pensée.
+
+# objet Armure Iron Man
+categorie: vetement
+proprietaire: Tony Stark
+histoire: Plus de quatre-vingts modèles, de la Mark I bricolée dans une grotte aux nano-armures.
+
+Alimentée par un réacteur arc miniature.
+
+# objet Bouclier de Captain America
+categorie: arme
+proprietaire: Steve Rogers
+apparence: Disque étoilé en vibranium.
+
+Forgé en [[Vibranium]] par Howard Stark.
+
+# objet Mjolnir
+categorie: arme
+proprietaire: Thor
+histoire: Seuls les dignes peuvent le soulever.
+
+Marteau forgé dans le cœur d'une étoile, brisé par [[Hela]].
+
+# objet Stormbreaker
+categorie: arme
+proprietaire: Thor
+origine: Nidavellir
+
+Hache forgée par Eitri pour [[Thor]], capable d'appeler le Bifrost.
+
+# objet Vibranium
+categorie: autre
+origine: Wakanda
+
+Métal absorbant les vibrations, tombé avec une météorite au [[Wakanda]].
+
+# objet Adamantium
+categorie: autre
+proprietaire: Wolverine
+
+Alliage presque indestructible.
+
+# objet Gant de l'infini
+categorie: artefact
+proprietaire: Thanos
+pouvoirs: Pierre de l'Espace, Pierre de l'Esprit, Pierre de la Réalité, Pierre du Pouvoir, Pierre du Temps, Pierre de l'Âme
+
+Gant forgé à Nidavellir pour réunir les [[Pierres d'infinité]].
+
+# objet Pierres d'infinité
+categorie: artefact
+histoire: Six singularités antérieures à l'univers.
+
+[[Pierre de l'Espace]], [[Pierre de l'Esprit]], [[Pierre de la Réalité]], [[Pierre du Pouvoir]], [[Pierre du Temps]], [[Pierre de l'Âme]].
+
+# objet Tesseract
+categorie: artefact
+histoire: Cube contenant la Pierre de l'Espace.
+
+Convoité par le [[Crâne rouge]], puis par [[Loki]].
+
+# objet Sceptre de Loki
+categorie: arme
+proprietaire: Loki
+
+Contient la [[Pierre de l'Esprit]].
+
+# objet Œil d'Agamotto
+categorie: artefact
+proprietaire: Stephen Strange
+
+Pendentif qui renferme la [[Pierre du Temps]].
+
+# pouvoir Pierre de l'Espace
+rarete: unique
+utilisateurs: Thanos
+
+Cachée dans le [[Tesseract]]. Permet d'aller partout.
+
+# pouvoir Pierre de l'Esprit
+rarete: unique
+utilisateurs: Vision, Thanos
+
+Logée dans le [[Sceptre de Loki]], puis dans le front de [[Vision]].
+
+# pouvoir Pierre de la Réalité
+rarete: unique
+utilisateurs: Thanos
+
+Sous la forme liquide de l'Éther.
+
+# pouvoir Pierre du Pouvoir
+rarete: unique
+utilisateurs: Thanos
+
+Gardée dans l'Orbe ; trop puissante pour un simple mortel.
+
+# pouvoir Pierre du Temps
+rarete: unique
+utilisateurs: Stephen Strange, Thanos
+
+Dans l'[[Œil d'Agamotto]].
+
+# pouvoir Pierre de l'Âme
+rarete: unique
+utilisateurs: Thanos
+cout: Le sacrifice d'un être aimé.
+
+Sur [[Vormir]], gardée par le [[Crâne rouge]].
+
+# evenement Invasion de New York
+importance: majeure
+lieu: New York
+participants: Avengers, Loki
+consequences: Naissance des Avengers aux yeux du monde.
+
+[[Loki]] ouvre un portail au-dessus de la ville grâce au [[Tesseract]].
+
+# evenement Accords de Sokovie
+importance: majeure
+lieu: Sokovie
+participants: Tony Stark, Steve Rogers
+consequences: La guerre civile entre les Avengers.
+
+Texte qui place les surhumains sous le contrôle de l'ONU.
+
+# evenement Guerre civile
+importance: majeure
+participants: Tony Stark, Steve Rogers, Bucky Barnes, Peter Parker, T'Challa
+causes: Les Accords de Sokovie.
+
+Les [[Avengers]] se déchirent.
+
+# evenement Claquement
+importance: cruciale
+participants: Thanos
+consequences: La moitié de la vie de l'univers disparaît pendant cinq ans.
+
+[[Thanos]] claque des doigts avec le [[Gant de l'infini]] complet.
+
+# evenement Bataille finale
+importance: cruciale
+participants: Avengers, Gardiens de la galaxie, Thanos
+consequences: Mort de Tony Stark ; retour des disparus.
+
+Les héros revenus du [[Claquement]] affrontent [[Thanos]].
+
+# note Ordre de visionnage conseillé
+resume: Ordre chronologique des grands arcs.
+
+1. [[Steve Rogers]] pendant la guerre
+2. [[Carol Danvers]] dans les années 90
+3. [[Tony Stark]] et la première armure
+4. [[Invasion de New York]]
+5. [[Guerre civile]]
+6. [[Claquement]] puis [[Bataille finale]]
+
+# chapitre Le premier vengeur
+1943. Un jeune homme trop maigre pour l'armée accepte une expérience. Quand il sort de la capsule, [[Steve Rogers]] est devenu le soldat parfait. Il affronte le [[Crâne rouge]] et [[HYDRA]], perd son ami [[Bucky Barnes]] dans un ravin et précipite un avion dans la glace pour sauver des millions de vies.
+
+# chapitre L'armure
+Enlevé en Afghanistan, [[Tony Stark]] bricole dans une grotte une [[Armure Iron Man]] pour s'échapper. De retour, il arrête de vendre des armes et annonce au monde : « Je suis Iron Man. »
+
+# chapitre Le dieu banni
+[[Thor]], trop arrogant pour régner, est privé de ses pouvoirs et envoyé sur [[Terre]]. Pendant ce temps, [[Loki]] découvre qu'il n'est pas le fils d'[[Odin]] par le sang. Le marteau [[Mjolnir]] attend que son maître redevienne digne.
+
+# chapitre Rassemblement
+[[Loki]] vole le [[Tesseract]]. [[Nick Fury]] réunit une équipe qui ne s'entend sur rien. Il faut la mort d'un agent et l'[[Invasion de New York]] pour que naissent les [[Avengers]].
+
+# chapitre Le soldat de l'hiver
+[[Steve Rogers]] découvre que [[HYDRA]] a grandi à l'intérieur du [[SHIELD]]. Le tueur qui le traque porte le visage de [[Bucky Barnes]].
+
+# chapitre Les accords
+Après la [[Sokovie]], le monde veut contrôler ses héros. [[Tony Stark]] signe les [[Accords de Sokovie]], [[Steve Rogers]] refuse. Dans un bunker de Sibérie, une vieille vidéo transforme le désaccord en haine.
+
+# chapitre Le Titan fou
+[[Thanos]] rassemble les [[Pierres d'infinité]]. [[Gamora]] meurt sur [[Vormir]], [[Vision]] au [[Wakanda]]. Il claque des doigts, et la moitié de l'univers devient poussière.
+
+# chapitre Cinq ans plus tard
+Les survivants vivent avec le vide. Un voyage dans le temps devient possible ; [[Natasha Romanoff]] reste sur [[Vormir]]. Les pierres sont réunies, le gant claque à nouveau.
+
+# chapitre La dernière bataille
+Tous les héros reviennent. [[Steve Rogers]] soulève [[Mjolnir]]. [[Tony Stark]] reprend les pierres à [[Thanos]] et dit sa dernière phrase. Les funérailles réunissent tout le monde au bord d'un lac.
+
+# chapitre Enfants de l'atome
+Au [[Manoir X]], [[Charles Xavier]] accueille [[Wolverine]] et des adolescents dont personne ne veut. Sur l'autre rive, son vieil ami [[Magneto]] prépare la guerre.

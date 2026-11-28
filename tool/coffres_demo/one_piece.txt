@@ -1,0 +1,661 @@
+coffre: One Piece
+description: Les mers de Grand Line, l'équipage du Chapeau de paille et la quête du One Piece. Coffre de démonstration.
+
+# personnage Monkey D. Luffy
+alias: Luffy, Chapeau de paille
+tags: chapeau-de-paille, capitaine, empereur
+statut: vivant
+age: 19 ans
+origine: Village de Fuchsia
+affiliation: Équipage du Chapeau de paille
+pouvoirs: Gomu Gomu no Mi, Haki
+objectif: Trouver le One Piece et devenir le Roi des pirates.
+peur: Perdre ses amis.
+relations: enfant_de Monkey D. Dragon; allie_de Portgas D. Ace; allie_de Roronoa Zoro; ennemi_de Barbe Noire; membre_de Équipage du Chapeau de paille
+
+Capitaine de l'[[Équipage du Chapeau de paille]], Luffy a mangé le [[Gomu Gomu no Mi]] enfant, ce qui a rendu son corps élastique. Il porte le chapeau de paille confié par [[Shanks]], promesse qu'il le lui rendra une fois devenu un grand pirate.
+
+Naïf en apparence, il a un instinct sûr pour juger les gens et ne laisse jamais un ami derrière lui. Son grand-père est le vice-amiral [[Monkey D. Garp]] et son père le révolutionnaire [[Monkey D. Dragon]].
+
+## Parcours
+Parti seul de [[Village de Fuchsia]], il recrute [[Roronoa Zoro]] puis [[Nami]], libère [[Arlong Park]], traverse [[Alabasta]], défie le [[Gouvernement mondial]] à [[Enies Lobby]] et survit à la [[Guerre au sommet]].
+
+# personnage Roronoa Zoro
+alias: Zoro, le chasseur de pirates
+tags: chapeau-de-paille, sabreur
+statut: vivant
+age: 21 ans
+affiliation: Équipage du Chapeau de paille
+pouvoirs: Santoryu, Haki
+objectif: Devenir le meilleur sabreur du monde.
+relations: allie_de Monkey D. Luffy; ennemi_de Dracule Mihawk; membre_de Équipage du Chapeau de paille
+
+Premier compagnon de [[Monkey D. Luffy]], Zoro combat avec trois sabres selon le style [[Santoryu]]. Il a juré à son amie d'enfance de devenir le plus grand sabreur, ce qui passe par vaincre [[Dracule Mihawk]].
+
+Il se perd dans n'importe quelle ville et dort dès qu'il le peut, mais reste le second que tout l'équipage écoute dans les moments graves.
+
+# personnage Nami
+alias: la Chatte voleuse
+tags: chapeau-de-paille, navigatrice
+statut: vivant
+age: 20 ans
+origine: Village de Cocoyashi
+affiliation: Équipage du Chapeau de paille
+pouvoirs: Climatact
+objectif: Dessiner la carte du monde entier.
+relations: membre_de Équipage du Chapeau de paille; ennemi_de Arlong
+
+Navigatrice de génie, Nami lit le temps qu'il fera à la sensation de l'air. Elle a longtemps travaillé pour [[Arlong]] afin de racheter son village, [[Village de Cocoyashi]], avant que [[Monkey D. Luffy]] ne fasse tomber [[Arlong Park]].
+
+Elle se bat avec le [[Climatact]], un bâton qui crée nuages et éclairs.
+
+# personnage Usopp
+alias: Sogeking, Dieu Usopp
+tags: chapeau-de-paille, tireur
+statut: vivant
+affiliation: Équipage du Chapeau de paille
+relations: membre_de Équipage du Chapeau de paille; enfant_de Yasopp
+
+Tireur d'élite et menteur incorrigible, Usopp rêve d'être un brave guerrier des mers comme son père [[Yasopp]], membre de l'équipage de [[Shanks]]. Il a offert à l'équipage son premier navire, le [[Vogue Merry]].
+
+# personnage Vinsmoke Sanji
+alias: Sanji, Jambe noire
+tags: chapeau-de-paille, cuisinier
+statut: vivant
+affiliation: Équipage du Chapeau de paille
+objectif: Trouver All Blue, la mer où vivent tous les poissons du monde.
+relations: membre_de Équipage du Chapeau de paille; allie_de Roronoa Zoro
+
+Cuisinier de l'équipage, Sanji ne se bat qu'avec les jambes pour préserver ses mains. Il refuse de laisser quiconque avoir faim, une leçon apprise du chef Zeff au restaurant flottant [[Baratie]]. Ses disputes avec [[Roronoa Zoro]] sont légendaires.
+
+# personnage Tony Tony Chopper
+alias: Chopper
+tags: chapeau-de-paille, medecin
+statut: vivant
+affiliation: Équipage du Chapeau de paille
+pouvoirs: Hito Hito no Mi
+relations: membre_de Équipage du Chapeau de paille
+
+Renne qui a mangé le [[Hito Hito no Mi]], Chopper est le médecin de bord. Rejeté par les siens à cause de son nez bleu, il rêve de devenir un médecin capable de guérir toutes les maladies.
+
+# personnage Nico Robin
+alias: Miss All Sunday, l'enfant démon
+tags: chapeau-de-paille, archeologue
+statut: vivant
+origine: Ohara
+affiliation: Équipage du Chapeau de paille
+pouvoirs: Hana Hana no Mi
+relations: membre_de Équipage du Chapeau de paille; ennemi_de Gouvernement mondial
+
+Seule survivante des savants d'[[Ohara]], Robin sait lire les [[Ponéglyphes]], ces pierres qui racontent le [[Siècle oublié]]. Traquée depuis l'enfance par le [[Gouvernement mondial]], elle a fini par trouver dans l'équipage des gens qui voulaient qu'elle vive, comme l'a montré l'assaut d'[[Enies Lobby]].
+
+# personnage Franky
+alias: Cutty Flam
+tags: chapeau-de-paille, charpentier, cyborg
+statut: vivant
+origine: Water Seven
+affiliation: Équipage du Chapeau de paille
+relations: membre_de Équipage du Chapeau de paille
+
+Charpentier cyborg de [[Water Seven]], Franky a construit le [[Thousand Sunny]] avec le bois d'Adam. Il est l'élève du légendaire Tom, qui bâtit le navire de [[Gol D. Roger]].
+
+# personnage Brook
+alias: Soul King
+tags: chapeau-de-paille, musicien
+statut: vivant
+affiliation: Équipage du Chapeau de paille
+pouvoirs: Yomi Yomi no Mi
+relations: membre_de Équipage du Chapeau de paille
+
+Squelette musicien revenu à la vie grâce au [[Yomi Yomi no Mi]], Brook a erré cinquante ans dans le [[Triangle de Florian]]. Il a promis à une baleine, Laboon, de revenir la voir à l'entrée de [[Grand Line]].
+
+# personnage Jinbe
+alias: Chevalier des mers
+tags: chapeau-de-paille, homme-poisson, timonier
+statut: vivant
+origine: Île des Hommes-Poissons
+affiliation: Équipage du Chapeau de paille
+relations: membre_de Équipage du Chapeau de paille; allie_de Monkey D. Luffy
+
+Homme-poisson maître du karaté des hommes-poissons, ancien grand corsaire, Jinbe a sauvé [[Monkey D. Luffy]] après la [[Guerre au sommet]] avant de rejoindre l'équipage comme timonier.
+
+# personnage Shanks
+alias: Le Roux
+tags: empereur, roux
+statut: vivant
+affiliation: Équipage du Roux
+pouvoirs: Haki
+relations: allie_de Monkey D. Luffy; membre_de Équipage du Roux
+
+L'un des [[Quatre Empereurs]], Shanks a perdu un bras pour sauver le jeune [[Monkey D. Luffy]]. Il a servi comme mousse sur le navire de [[Gol D. Roger]]. Sa simple présence a mis fin à la [[Guerre au sommet]].
+
+# personnage Gol D. Roger
+alias: Roi des pirates, Gold Roger
+tags: roi-des-pirates, legende
+statut: mort
+relations: allie_de Shanks; ennemi_de Monkey D. Garp
+
+Seul pirate à avoir conquis [[Grand Line]] et trouvé le [[One Piece]]. Ses derniers mots, avant son exécution à [[Loguetown]], ont lancé la [[Grande Ère de la piraterie]].
+
+# personnage Portgas D. Ace
+alias: Ace aux poings ardents
+tags: barbe-blanche, frere
+statut: mort
+pouvoirs: Mera Mera no Mi
+affiliation: Équipage de Barbe Blanche
+relations: allie_de Monkey D. Luffy; membre_de Équipage de Barbe Blanche; ennemi_de Barbe Noire
+
+Frère juré de [[Monkey D. Luffy]], fils caché de [[Gol D. Roger]]. Capturé après avoir poursuivi [[Barbe Noire]], son exécution annoncée a déclenché la [[Guerre au sommet]], où il est mort en protégeant Luffy.
+
+# personnage Edward Newgate
+alias: Barbe Blanche
+tags: empereur, legende
+statut: mort
+pouvoirs: Gura Gura no Mi
+affiliation: Équipage de Barbe Blanche
+relations: membre_de Équipage de Barbe Blanche; ennemi_de Barbe Noire
+
+Considéré comme l'homme le plus fort du monde, Barbe Blanche voyait ses hommes comme ses fils. Il est tombé à [[Marineford]] pendant la [[Guerre au sommet]].
+
+# personnage Barbe Noire
+alias: Marshall D. Teach
+tags: empereur, traitre
+statut: vivant
+pouvoirs: Yami Yami no Mi, Gura Gura no Mi
+relations: ennemi_de Monkey D. Luffy; ennemi_de Portgas D. Ace; ennemi_de Edward Newgate
+
+Ancien membre de l'[[Équipage de Barbe Blanche]], Teach a tué un camarade pour voler le [[Yami Yami no Mi]]. Il est le seul à posséder deux fruits du démon et fait désormais partie des [[Quatre Empereurs]].
+
+# personnage Monkey D. Garp
+alias: Garp le héros
+tags: marine, vice-amiral
+statut: vivant
+affiliation: Marine
+relations: parent_de Monkey D. Dragon; membre_de Marine; ennemi_de Gol D. Roger
+
+Héros de la [[Marine]] qui a acculé [[Gol D. Roger]] à maintes reprises. Grand-père de [[Monkey D. Luffy]], il a élevé Luffy et [[Portgas D. Ace]] à coups de poing « d'amour ».
+
+# personnage Monkey D. Dragon
+alias: le révolutionnaire
+tags: revolutionnaire
+statut: vivant
+affiliation: Armée révolutionnaire
+relations: parent_de Monkey D. Luffy; ennemi_de Gouvernement mondial; membre_de Armée révolutionnaire
+
+Chef de l'[[Armée révolutionnaire]], l'homme le plus recherché du monde. Son lien avec [[Monkey D. Luffy]] a été révélé à la fin de l'arc d'[[Enies Lobby]].
+
+# personnage Dracule Mihawk
+alias: Œil de faucon
+tags: sabreur, corsaire
+statut: vivant
+relations: ennemi_de Roronoa Zoro
+
+Plus grand sabreur du monde, ancien grand corsaire. Il a vaincu [[Roronoa Zoro]] au [[Baratie]] sans le tuer, attendant qu'il devienne assez fort pour un vrai duel.
+
+# personnage Arlong
+tags: homme-poisson, pirate
+statut: inconnu
+affiliation: Pirates d'Arlong
+relations: ennemi_de Nami; ennemi_de Monkey D. Luffy
+
+Homme-poisson qui a tenu le [[Village de Cocoyashi]] sous sa coupe et forcé [[Nami]] à dessiner ses cartes. Il a été vaincu à [[Arlong Park]].
+
+# personnage Crocodile
+alias: Mr. 0
+tags: corsaire, baroque-works
+statut: vivant
+pouvoirs: Suna Suna no Mi
+affiliation: Baroque Works
+relations: ennemi_de Monkey D. Luffy; membre_de Baroque Works
+
+Ancien grand corsaire qui voulait s'emparer d'[[Alabasta]] grâce à l'organisation secrète [[Baroque Works]]. Il a été vaincu par [[Monkey D. Luffy]] au troisième affrontement.
+
+# personnage Nefertari Vivi
+alias: Miss Wednesday
+tags: princesse
+statut: vivant
+origine: Alabasta
+relations: allie_de Monkey D. Luffy; ennemi_de Crocodile
+
+Princesse d'[[Alabasta]] infiltrée dans [[Baroque Works]] pour sauver son pays. Elle a voyagé avec l'équipage avant de rester auprès de son peuple.
+
+# personnage Trafalgar D. Water Law
+alias: Law, le Chirurgien de la mort
+tags: supernova, medecin
+statut: vivant
+relations: allie_de Monkey D. Luffy
+
+Capitaine des pirates du Heart, Law a formé avec [[Monkey D. Luffy]] l'alliance qui a mené à la chute de [[Donquixote Doflamingo]] à [[Dressrosa]].
+
+# personnage Donquixote Doflamingo
+alias: Joker
+tags: corsaire, dressrosa
+statut: vivant
+relations: ennemi_de Trafalgar D. Water Law; ennemi_de Monkey D. Luffy
+
+Roi de [[Dressrosa]] et courtier du marché noir sous le nom de Joker. Il a régné par le mensonge jusqu'à sa défaite face à [[Monkey D. Luffy]].
+
+# personnage Kaido
+alias: la Créature
+tags: empereur, wano
+statut: inconnu
+relations: ennemi_de Monkey D. Luffy
+
+Empereur réputé invincible qui tenait [[Wano]] sous son contrôle. Sa défaite, au terme de la [[Bataille d'Onigashima]], a libéré le pays.
+
+# personnage Charlotte Linlin
+alias: Big Mom
+tags: empereur
+statut: inconnu
+relations: ennemi_de Vinsmoke Sanji
+
+Empereur à la tête d'une immense famille, elle voulait marier [[Vinsmoke Sanji]] pour une alliance avant que l'équipage ne sabote la cérémonie.
+
+# personnage Yasopp
+tags: roux, tireur
+statut: vivant
+affiliation: Équipage du Roux
+relations: parent_de Usopp; membre_de Équipage du Roux
+
+Tireur de l'équipage de [[Shanks]], père d'[[Usopp]].
+
+# lieu Village de Fuchsia
+categorie: village
+situe_dans: East Blue
+climat: tempéré
+population: quelques centaines
+description: Petit village paisible où Luffy a grandi.
+
+Village de [[East Blue]] où [[Shanks]] a fait escale pendant un an et où [[Monkey D. Luffy]] a mangé le [[Gomu Gomu no Mi]].
+
+# lieu East Blue
+categorie: region
+description: La plus paisible des quatre mers.
+
+Mer d'origine de [[Monkey D. Luffy]], [[Roronoa Zoro]], [[Nami]], [[Usopp]] et [[Vinsmoke Sanji]]. On y trouve [[Loguetown]], dernière ville avant [[Grand Line]].
+
+# lieu Grand Line
+categorie: region
+dangers: Courants imprévisibles, climat déréglé, monstres marins.
+
+Route qui fait le tour du monde à angle droit de la [[Red Line]]. Sa deuxième moitié s'appelle le [[Nouveau Monde]].
+
+# lieu Red Line
+categorie: nature
+description: Continent unique qui ceinture le monde.
+
+Au sommet se trouve [[Marie Joie]], la cité des Dragons célestes.
+
+# lieu Nouveau Monde
+categorie: region
+situe_dans: Grand Line
+
+Seconde moitié de [[Grand Line]], domaine des [[Quatre Empereurs]].
+
+# lieu Loguetown
+categorie: ville
+situe_dans: East Blue
+
+Ville du commencement et de la fin : [[Gol D. Roger]] y est né et y a été exécuté.
+
+# lieu Village de Cocoyashi
+categorie: village
+situe_dans: East Blue
+
+Village de mandariniers où a grandi [[Nami]], longtemps soumis à [[Arlong]].
+
+# lieu Arlong Park
+categorie: batiment
+situe_dans: East Blue
+
+Repaire des pirates d'[[Arlong]], détruit par [[Monkey D. Luffy]].
+
+# lieu Baratie
+categorie: batiment
+situe_dans: East Blue
+
+Restaurant flottant où [[Vinsmoke Sanji]] a appris son métier et où [[Roronoa Zoro]] a affronté [[Dracule Mihawk]].
+
+# lieu Alabasta
+categorie: royaume
+situe_dans: Grand Line
+climat: désertique
+gouvernance: Nefertari Vivi
+
+Royaume du désert menacé par la sécheresse orchestrée par [[Crocodile]].
+
+# lieu Water Seven
+categorie: ville
+situe_dans: Grand Line
+
+Cité des charpentiers navals, ville natale de [[Franky]]. L'équipage y a dû abandonner le [[Vogue Merry]].
+
+# lieu Enies Lobby
+categorie: batiment
+situe_dans: Grand Line
+gouvernance: Gouvernement mondial
+
+Île judiciaire du [[Gouvernement mondial]], où l'équipage est venu reprendre [[Nico Robin]].
+
+# lieu Ohara
+categorie: village
+description: Île des archéologues, rasée par le Buster Call.
+
+Ses savants étudiaient le [[Siècle oublié]] ; le [[Gouvernement mondial]] l'a détruite. [[Nico Robin]] en est la seule survivante.
+
+# lieu Marineford
+categorie: batiment
+situe_dans: Grand Line
+
+Ancien quartier général de la [[Marine]], théâtre de la [[Guerre au sommet]].
+
+# lieu Île des Hommes-Poissons
+categorie: royaume
+situe_dans: Grand Line
+
+Royaume sous-marin, à dix mille mètres de profondeur, d'où vient [[Jinbe]].
+
+# lieu Dressrosa
+categorie: royaume
+situe_dans: Nouveau Monde
+
+Royaume de l'amour et des jouets, dominé en secret par [[Donquixote Doflamingo]].
+
+# lieu Wano
+categorie: royaume
+situe_dans: Nouveau Monde
+
+Pays fermé des samouraïs, sous la coupe de [[Kaido]] jusqu'à la [[Bataille d'Onigashima]].
+
+# lieu Marie Joie
+categorie: ville
+situe_dans: Red Line
+
+Capitale du [[Gouvernement mondial]] et cité des Dragons célestes.
+
+# lieu Triangle de Florian
+categorie: nature
+situe_dans: Grand Line
+
+Mer de brume où erre le navire de [[Brook]].
+
+# faction Équipage du Chapeau de paille
+categorie: organisation
+chef: Monkey D. Luffy
+siege: Thousand Sunny
+membres: Monkey D. Luffy, Roronoa Zoro, Nami, Usopp, Vinsmoke Sanji, Tony Tony Chopper, Nico Robin, Franky, Brook, Jinbe
+allies: Armée révolutionnaire
+rivaux: Barbe Noire, Marine
+objectifs: Accompagner chacun jusqu'à son rêve.
+
+Équipage pirate parti d'[[East Blue]]. Chacun y poursuit son propre rêve, et tous se battent pour celui des autres.
+
+# faction Marine
+categorie: armee
+siege: Marineford
+rivaux: Équipage du Chapeau de paille
+valeurs: Justice absolue (pour certains), justice morale (pour d'autres).
+
+Force armée du [[Gouvernement mondial]]. [[Monkey D. Garp]] en est un héros.
+
+# faction Gouvernement mondial
+categorie: organisation
+siege: Marie Joie
+rivaux: Armée révolutionnaire
+
+Pouvoir qui réunit plus de cent soixante-dix pays. Il cache la vérité sur le [[Siècle oublié]].
+
+# faction Armée révolutionnaire
+categorie: organisation
+chef: Monkey D. Dragon
+rivaux: Gouvernement mondial
+
+Mouvement qui veut renverser le [[Gouvernement mondial]].
+
+# faction Équipage de Barbe Blanche
+categorie: organisation
+chef: Edward Newgate
+membres: Edward Newgate, Portgas D. Ace
+
+Famille de pirates de [[Edward Newgate]], décimée à [[Marineford]].
+
+# faction Équipage du Roux
+categorie: organisation
+chef: Shanks
+membres: Shanks, Yasopp
+
+Équipage de [[Shanks]], l'un des plus puissants de la mer.
+
+# faction Quatre Empereurs
+categorie: autre
+
+Les quatre pirates qui règnent sur le [[Nouveau Monde]] : selon les époques [[Shanks]], [[Edward Newgate]], [[Kaido]], [[Charlotte Linlin]], puis [[Barbe Noire]] et [[Monkey D. Luffy]].
+
+# faction Baroque Works
+categorie: organisation
+chef: Crocodile
+
+Organisation secrète d'agents à numéros, au service des plans de [[Crocodile]] sur [[Alabasta]].
+
+# faction Pirates d'Arlong
+categorie: organisation
+chef: Arlong
+siege: Arlong Park
+
+Bande d'hommes-poissons d'[[Arlong]].
+
+# pouvoir Gomu Gomu no Mi
+rarete: unique
+source: Fruit du démon
+utilisateurs: Monkey D. Luffy
+fonctionnement: Rend le corps élastique comme du caoutchouc.
+limites: Comme tous les fruits du démon, l'utilisateur ne peut plus nager.
+
+Fruit volé par [[Monkey D. Luffy]] sur la table de [[Shanks]]. Son vrai nom et sa vraie nature ont longtemps été cachés par le [[Gouvernement mondial]].
+
+# pouvoir Haki
+rarete: rare
+source: Volonté
+utilisateurs: Monkey D. Luffy, Roronoa Zoro, Shanks
+fonctionnement: Trois formes : observation, armement et, chez quelques élus, le Haki des rois.
+
+Force de la volonté que l'on apprend surtout dans le [[Nouveau Monde]].
+
+# pouvoir Santoryu
+rarete: unique
+source: Entraînement
+utilisateurs: Roronoa Zoro
+
+Style à trois sabres de [[Roronoa Zoro]], le troisième tenu entre les dents.
+
+# pouvoir Mera Mera no Mi
+rarete: unique
+source: Fruit du démon
+utilisateurs: Portgas D. Ace
+
+Fruit du feu de [[Portgas D. Ace]].
+
+# pouvoir Gura Gura no Mi
+rarete: unique
+source: Fruit du démon
+utilisateurs: Edward Newgate, Barbe Noire
+
+Fruit des séismes, pris par [[Barbe Noire]] à la mort de [[Edward Newgate]].
+
+# pouvoir Yami Yami no Mi
+rarete: unique
+source: Fruit du démon
+utilisateurs: Barbe Noire
+
+Fruit des ténèbres qui absorbe tout, y compris les pouvoirs des autres.
+
+# pouvoir Hana Hana no Mi
+rarete: unique
+source: Fruit du démon
+utilisateurs: Nico Robin
+
+Fait éclore des membres de [[Nico Robin]] sur n'importe quelle surface.
+
+# pouvoir Suna Suna no Mi
+rarete: unique
+source: Fruit du démon
+utilisateurs: Crocodile
+
+Change le corps en sable et assèche tout ce qu'il touche.
+
+# pouvoir Yomi Yomi no Mi
+rarete: unique
+source: Fruit du démon
+utilisateurs: Brook
+
+Donne une seconde vie après la mort ; c'est grâce à lui que [[Brook]] est revenu.
+
+# pouvoir Hito Hito no Mi
+rarete: unique
+source: Fruit du démon
+utilisateurs: Tony Tony Chopper
+
+Donne une forme humaine à un animal, ici [[Tony Tony Chopper]].
+
+# objet Chapeau de paille
+categorie: vetement
+proprietaire: Monkey D. Luffy
+origine: Gol D. Roger
+histoire: Passé de Roger à Shanks, puis de Shanks à Luffy.
+
+Symbole de la promesse entre [[Shanks]] et [[Monkey D. Luffy]].
+
+# objet Vogue Merry
+categorie: autre
+proprietaire: Équipage du Chapeau de paille
+
+Premier navire de l'équipage, offert par le village d'[[Usopp]]. Il a reçu des funérailles vikings après [[Enies Lobby]].
+
+# objet Thousand Sunny
+categorie: autre
+proprietaire: Équipage du Chapeau de paille
+
+Navire construit par [[Franky]] pour aller jusqu'au bout de [[Grand Line]].
+
+# objet Climatact
+categorie: arme
+proprietaire: Nami
+
+Bâton météorologique conçu par [[Usopp]] pour [[Nami]].
+
+# objet Ponéglyphes
+categorie: document
+histoire: Pierres indestructibles gravées pendant le Siècle oublié.
+
+Seule [[Nico Robin]] sait les lire. Quatre d'entre elles mènent à [[Laftel]].
+
+# objet One Piece
+categorie: artefact
+proprietaire: Gol D. Roger
+
+Le trésor laissé par [[Gol D. Roger]] à [[Laftel]]. Personne ne sait ce que c'est.
+
+# lieu Laftel
+categorie: nature
+situe_dans: Nouveau Monde
+
+Dernière île de [[Grand Line]], où repose le [[One Piece]].
+
+# espece Hommes-poissons
+habitat: Île des Hommes-Poissons
+capacites: Dix fois plus forts qu'un humain, à l'aise sous l'eau.
+
+Peuple de la mer, longtemps discriminé. [[Jinbe]] et [[Arlong]] en sont deux visages opposés.
+
+# evenement Grande Ère de la piraterie
+date: An 1500
+importance: cruciale
+lieu: Loguetown
+participants: Gol D. Roger
+causes: Les derniers mots de Gol D. Roger avant son exécution.
+
+Ruée vers la mer de milliers de pirates à la recherche du [[One Piece]].
+
+# evenement Siècle oublié
+date: il y a 800 ans
+importance: cruciale
+
+Cent ans d'histoire effacés par le [[Gouvernement mondial]]. Seuls les [[Ponéglyphes]] en gardent la trace.
+
+# evenement Guerre au sommet
+date: An 1522
+importance: cruciale
+lieu: Marineford
+participants: Monkey D. Luffy, Portgas D. Ace, Edward Newgate, Barbe Noire, Shanks, Marine
+consequences: Mort d'Ace et de Barbe Blanche ; fin d'une époque.
+
+Affrontement entre la [[Marine]] et l'[[Équipage de Barbe Blanche]] pour l'exécution de [[Portgas D. Ace]].
+
+# evenement Bataille d'Onigashima
+importance: majeure
+lieu: Wano
+participants: Monkey D. Luffy, Kaido, Trafalgar D. Water Law
+
+Assaut contre le repaire de [[Kaido]] qui a libéré [[Wano]].
+
+# note Chronologie de l'équipage
+resume: Ordre de recrutement des membres.
+
+1. [[Roronoa Zoro]]
+2. [[Nami]]
+3. [[Usopp]]
+4. [[Vinsmoke Sanji]]
+5. [[Tony Tony Chopper]]
+6. [[Nico Robin]]
+7. [[Franky]]
+8. [[Brook]]
+9. [[Jinbe]]
+
+# note Primes
+resume: Évolution des primes de l'équipage.
+
+| Membre | Première prime |
+| --- | --- |
+| [[Monkey D. Luffy]] | 30 millions |
+| [[Roronoa Zoro]] | 60 millions |
+| [[Nico Robin]] | 79 millions |
+
+# chapitre Romance Dawn
+Sur une barque à peine plus grande qu'un tonneau, [[Monkey D. Luffy]] quitte le [[Village de Fuchsia]]. Il a dix-sept ans, un chapeau de paille et une seule idée : devenir le Roi des pirates.
+
+Une tempête, un tonneau, un jeune mousse terrorisé et une pirate à massue plus tard, Luffy entend parler d'un chasseur de pirates enchaîné dans la cour d'une base de la [[Marine]]. Il décide aussitôt qu'il sera son premier compagnon.
+
+# chapitre Le chasseur de pirates
+[[Roronoa Zoro]] tient depuis des semaines, attaché à un poteau, pour sauver une enfant de la colère d'un fils de colonel. [[Monkey D. Luffy]] lui propose de devenir pirate. Zoro refuse, puis accepte quand Luffy lui rapporte ses trois sabres sous le feu des marines.
+
+« Si je ne deviens pas le meilleur sabreur du monde, tu pourras me tuer. » Le marché est conclu.
+
+# chapitre La voleuse et le clown
+À Orange, l'équipage croise [[Nami]], voleuse qui ne s'intéresse qu'aux pirates à détrousser, et un équipage de clowns dont le capitaine sépare son corps en morceaux. Luffy gagne une navigatrice, sans qu'elle accepte encore le mot « équipage ».
+
+# chapitre Le village du menteur
+Au village de Sirop, [[Usopp]] crie chaque matin que les pirates arrivent. Le jour où c'est vrai, personne ne le croit. L'équipage l'aide à protéger le village et repart à bord du [[Vogue Merry]], avec un nouveau tireur.
+
+# chapitre Le Baratie
+Le restaurant flottant [[Baratie]] voit débarquer en même temps [[Vinsmoke Sanji]], des pirates affamés et le plus grand sabreur du monde. [[Roronoa Zoro]] perd son duel contre [[Dracule Mihawk]] et jure à Luffy de ne plus jamais perdre.
+
+# chapitre Arlong Park
+[[Nami]] trahit l'équipage, ou c'est ce qu'elle veut faire croire. À [[Village de Cocoyashi]], on découvre la dette qu'elle rembourse à [[Arlong]] depuis huit ans. Elle pose enfin son chapeau sur la tête de Luffy : « Aide-moi. » [[Arlong Park]] tombe avant la nuit.
+
+# chapitre Loguetown
+Dernière escale avant [[Grand Line]] : la ville où [[Gol D. Roger]] est mort. Luffy monte sur l'échafaud, échappe à la hache par un coup de foudre et croise, sans le savoir, un homme en cape : [[Monkey D. Dragon]].
+
+# chapitre Alabasta
+La princesse [[Nefertari Vivi]] voit son pays se déchirer pendant que [[Crocodile]] attise la révolte. Trois combats sont nécessaires à Luffy pour vaincre le sable. La pluie revient sur [[Alabasta]] ; Vivi reste, et salue l'équipage d'un bras levé.
+
+# chapitre Enies Lobby
+[[Nico Robin]] se livre au [[Gouvernement mondial]] pour protéger ses amis. L'équipage attaque l'île judiciaire d'[[Enies Lobby]] et Luffy fait brûler le drapeau du Gouvernement. Robin crie qu'elle veut vivre. Le [[Vogue Merry]] vient les chercher une dernière fois.
+
+# chapitre La guerre au sommet
+Luffy s'évade de la prison d'Impel Down pour sauver [[Portgas D. Ace]]. À [[Marineford]], la [[Guerre au sommet]] coûte la vie à Ace et à [[Edward Newgate]]. Luffy, brisé, ne se relève qu'avec l'aide de [[Jinbe]] : il lui reste ses amis.
+
+# chapitre Deux ans plus tard
+L'équipage se retrouve à l'archipel Sabaody, plus fort, et plonge vers l'[[Île des Hommes-Poissons]]. Le [[Nouveau Monde]] commence.
+
+# chapitre Wano
+Le pays des samouraïs vit sous la loi de [[Kaido]]. Alliances, trahisons et une nuit de fête qui tourne à la [[Bataille d'Onigashima]] : quand le soleil se lève, [[Wano]] est libre.

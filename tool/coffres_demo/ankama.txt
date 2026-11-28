@@ -1,0 +1,414 @@
+coffre: Univers Ankama
+description: Le Krosmoz, le Monde des Douze, les Dofus et la confrérie du Tofu. Coffre de démonstration.
+
+# personnage Yugo
+alias: Roi des Éliatropes
+tags: confrerie-du-tofu, eliatrope
+statut: vivant
+origine: Emelka
+affiliation: Confrérie du Tofu
+pouvoirs: Portails éliatropes, Wakfu
+objectif: Retrouver son peuple et le guider.
+relations: allie_de Adamaï; membre_de Confrérie du Tofu; ennemi_de Nox; ennemi_de Qilby; allie_de Amalia Sheran Sharm
+
+Adopté par Alibert, l'aubergiste d'[[Emelka]], Yugo découvre à douze ans qu'il est un [[Éliatropes|Éliatrope]] et le roi d'un peuple disparu. Il ouvre des [[Portails éliatropes]] à volonté et voyage avec la [[Confrérie du Tofu]].
+
+Son frère jumeau [[Adamaï]] est un dragon : ils sont nés du même [[Dofus]].
+
+# personnage Adamaï
+tags: dragon, eliatrope
+statut: vivant
+pouvoirs: Wakfu
+relations: allie_de Yugo; enfant_de Grougaloragran
+
+Frère jumeau de [[Yugo]], dragon né du même œuf. Son ressentiment envers ceux qui ont trahi leur peuple le fait parfois douter du camp à choisir.
+
+# personnage Amalia Sheran Sharm
+alias: Amalia
+tags: confrerie-du-tofu, sadida, princesse
+statut: vivant
+origine: Royaume Sadida
+affiliation: Confrérie du Tofu
+pouvoirs: Magie sadida
+relations: membre_de Confrérie du Tofu; allie_de Evangelyne; allie_de Yugo
+
+Princesse du [[Royaume Sadida]], fille du roi, fugueuse et impulsive. Elle commande aux plantes et finit par porter le poids de son royaume.
+
+# personnage Evangelyne
+alias: Eva
+tags: confrerie-du-tofu, cra, archere
+statut: vivant
+affiliation: Confrérie du Tofu
+pouvoirs: Tir cra
+relations: membre_de Confrérie du Tofu; allie_de Tristepin Percedal; allie_de Amalia Sheran Sharm
+
+Archère [[Cra]], garde du corps d'[[Amalia Sheran Sharm]]. Son sang-froid compense la fougue de [[Tristepin Percedal]], qu'elle finit par épouser.
+
+# personnage Tristepin Percedal
+alias: Pin, le Iop
+tags: confrerie-du-tofu, iop, guerrier
+statut: vivant
+affiliation: Confrérie du Tofu
+pouvoirs: Rubilax
+relations: membre_de Confrérie du Tofu; allie_de Evangelyne; enfant_de Dieu Iop
+
+Guerrier [[Iop]] au grand cœur et à la petite cervelle, qui fonce d'abord et réfléchit (parfois) ensuite. Il manie [[Rubilax]], une épée possédée par un démon. Il apprend plus tard qu'il est le fils du [[Dieu Iop]].
+
+# personnage Ruel Stroud
+tags: confrerie-du-tofu, enutrof
+statut: vivant
+affiliation: Confrérie du Tofu
+relations: membre_de Confrérie du Tofu; allie_de Yugo
+
+Vieux chasseur de primes [[Enutrof]], pingre, attaché à sa pelle et aux kamas.
+
+# personnage Az
+alias: le Tofu
+tags: confrerie-du-tofu, tofu
+statut: vivant
+relations: allie_de Yugo; membre_de Confrérie du Tofu
+
+Le petit [[Tofu]] qui a donné son nom à la confrérie.
+
+# personnage Grougaloragran
+alias: Grougal, Dragon de Wakfu
+tags: dragon
+statut: mort
+pouvoirs: Wakfu
+relations: allie_de Yugo; parent_de Adamaï
+
+Dragon ancestral qui a veillé sur [[Yugo]] et [[Adamaï]] sous forme humaine.
+
+# personnage Nox
+alias: Noximilien l'horloger
+tags: xelor, ennemi
+statut: mort
+pouvoirs: Magie xélor
+objectif: Remonter le temps pour sauver sa famille.
+relations: ennemi_de Yugo; ennemi_de Confrérie du Tofu
+
+Horloger [[Xélor]] qui vole le [[Wakfu]] de tout ce qui vit pour remonter le temps de quelques minutes. Son échec est l'une des plus grandes tragédies du [[Monde des Douze]].
+
+# personnage Qilby
+alias: le Traître
+tags: eliatrope, ennemi
+statut: inconnu
+pouvoirs: Portails éliatropes
+relations: ennemi_de Yugo; ennemi_de Adamaï
+
+Éliatrope millénaire, gardien de la mémoire de son peuple, qui a jadis trahi les siens.
+
+# personnage Ogrest
+tags: ogre, legende
+statut: vivant
+relations: allie_de Otomaï
+
+Ogre colossal, élevé par [[Otomaï]]. Ses larmes, après avoir perdu sa bien-aimée, ont noyé le monde : c'est le [[Chaos d'Ogrest]].
+
+# personnage Otomaï
+tags: alchimiste, legende
+statut: inconnu
+relations: allie_de Ogrest
+
+Alchimiste génial, créateur d'Ogrest et des fameux bateaux.
+
+# personnage Goultard
+alias: Goultard le Barbare
+tags: iop, legende
+statut: vivant
+relations: allie_de Kerubim Crépin
+
+Héros [[Iop]] légendaire, aussi redouté que respecté.
+
+# personnage Kerubim Crépin
+alias: Kerub
+tags: ecaflip, dofus
+statut: vivant
+relations: allie_de Joris; allie_de Goultard
+
+Vieil [[Ecaflip]] antiquaire de [[Bonta]], ancien aventurier aux mille histoires. Il élève [[Joris]].
+
+# personnage Joris
+alias: Maître Joris
+tags: dofus, bonta
+statut: vivant
+relations: allie_de Kerubim Crépin
+
+Petit être mystérieux adopté par [[Kerubim Crépin]], devenu le Maître de [[Bonta]].
+
+# personnage Harebourg
+alias: Comte Harebourg
+tags: xelor, ennemi
+statut: inconnu
+relations: ennemi_de Confrérie du Tofu
+
+Xélor de Frigost, maître du temps et de la glace.
+
+# personnage Rubilax
+tags: shushu, demon
+statut: vivant
+relations: allie_de Tristepin Percedal
+
+Démon [[Shushus|Shushu]] enfermé dans une épée, que seul Pin parvient à dompter.
+
+# personnage Dieu Iop
+tags: dieu, douze
+statut: vivant
+relations: parent_de Tristepin Percedal
+
+Dieu de la bagarre, l'un des [[Dieux du Krosmoz|Douze]].
+
+# lieu Monde des Douze
+categorie: autre
+description: Monde où vivent les peuples des douze dieux.
+
+Monde du [[Krosmoz]] où se déroulent les aventures de [[Yugo]], entre [[Bonta]], [[Brâkmar]] et le [[Royaume Sadida]].
+
+# lieu Krosmoz
+categorie: autre
+
+L'univers entier, dont le [[Monde des Douze]] n'est qu'une partie.
+
+# lieu Emelka
+categorie: village
+situe_dans: Monde des Douze
+
+Village paisible d'Alibert, où a grandi [[Yugo]].
+
+# lieu Bonta
+categorie: ville
+situe_dans: Monde des Douze
+gouvernance: Joris
+
+Cité blanche des Bontariens, éternelle rivale de [[Brâkmar]].
+
+# lieu Brâkmar
+categorie: ville
+situe_dans: Monde des Douze
+
+Cité sombre, rivale de [[Bonta]].
+
+# lieu Royaume Sadida
+categorie: royaume
+situe_dans: Monde des Douze
+gouvernance: Amalia Sheran Sharm
+
+Royaume forestier autour de l'[[Arbre de Vie]].
+
+# lieu Arbre de Vie
+categorie: nature
+situe_dans: Royaume Sadida
+
+Arbre géant au cœur du [[Royaume Sadida]], source de sa magie.
+
+# lieu Astrub
+categorie: ville
+situe_dans: Monde des Douze
+
+Ville où commencent beaucoup d'aventuriers.
+
+# lieu Frigost
+categorie: region
+situe_dans: Monde des Douze
+climat: Glacial
+
+Île prisonnière de l'hiver du comte [[Harebourg]].
+
+# lieu Pandala
+categorie: region
+situe_dans: Monde des Douze
+
+Île des [[Pandawa]] et de leurs bières.
+
+# lieu Mont Zinit
+categorie: nature
+description: Vaisseau géant des Éliatropes.
+
+Refuge des [[Éliatropes]] pendant leur long exil.
+
+# faction Confrérie du Tofu
+categorie: organisation
+chef: Yugo
+membres: Yugo, Amalia Sheran Sharm, Evangelyne, Tristepin Percedal, Ruel Stroud, Az, Adamaï
+rivaux: Nox, Qilby
+
+Petite troupe d'aventuriers partie d'[[Emelka]] pour retrouver la famille de [[Yugo]].
+
+# faction Dieux du Krosmoz
+categorie: culte
+membres: Dieu Iop
+
+Les douze dieux dont descendent les peuples : [[Iop]], [[Cra]], Eniripsa, [[Sram]], Osamodas, [[Féca]], Sadida, [[Enutrof]], [[Xélor]], [[Ecaflip]], [[Pandawa]], [[Sacrieur]].
+
+# faction Milice de Bonta
+categorie: armee
+siege: Bonta
+
+Gardes de [[Bonta]].
+
+# espece Éliatropes
+habitat: Mont Zinit
+esperance_vie: Ils renaissent de leur Dofus.
+capacites: Portails, maîtrise du Wakfu.
+societe: Peuple frère des dragons, né du premier dragon et de la déesse Éliatrope.
+
+Peuple de [[Yugo]] et de [[Qilby]].
+
+# espece Dragons
+capacites: Wakfu, longévité extrême.
+
+Les plus anciennes créatures du [[Krosmoz]]. Leurs œufs sont les [[Dofus]].
+
+# espece Tofu
+habitat: Monde des Douze
+capacites: Voler, piailler.
+
+Petit oiseau jaune et rond. [[Az]] en est le plus célèbre.
+
+# espece Shushus
+capacites: Possèdent les objets.
+
+Démons du Shukrute enfermés dans des armes, comme [[Rubilax]].
+
+# espece Iop
+societe: Guerriers fonceurs.
+
+Peuple du [[Dieu Iop]], dont [[Tristepin Percedal]] et [[Goultard]].
+
+# espece Cra
+societe: Archers.
+
+Peuple d'[[Evangelyne]].
+
+# espece Xélor
+societe: Mages du temps.
+
+Peuple de [[Nox]] et d'[[Harebourg]].
+
+# espece Enutrof
+societe: Chercheurs de trésors.
+
+Peuple de [[Ruel Stroud]].
+
+# espece Ecaflip
+societe: Joueurs, chats et chanceux.
+
+Peuple de [[Kerubim Crépin]].
+
+# espece Sram
+societe: Assassins et pièges.
+
+Peuple de l'ombre.
+
+# espece Féca
+societe: Protecteurs, maîtres des glyphes.
+
+# espece Pandawa
+habitat: Pandala
+societe: Bagarreurs et brasseurs.
+
+# espece Sacrieur
+societe: Ils tirent leur force de leur propre sang.
+
+# pouvoir Wakfu
+rarete: commune
+source: Énergie de la création
+utilisateurs: Yugo, Adamaï, Grougaloragran
+fonctionnement: Énergie présente dans tout ce qui vit.
+limites: S'oppose à la Stasis, énergie de destruction.
+
+L'énergie de la vie dans le [[Krosmoz]], que [[Nox]] vole pour remonter le temps.
+
+# pouvoir Portails éliatropes
+rarete: rare
+utilisateurs: Yugo, Qilby
+
+Portails bleus qui relient deux points de l'espace.
+
+# pouvoir Magie sadida
+rarete: rare
+utilisateurs: Amalia Sheran Sharm
+
+Les plantes poussent et se battent pour les Sadidas.
+
+# pouvoir Tir cra
+rarete: commune
+utilisateurs: Evangelyne
+
+Flèches d'énergie.
+
+# pouvoir Magie xélor
+rarete: rare
+utilisateurs: Nox, Harebourg
+
+Ralentir, arrêter ou remonter le temps.
+
+# objet Dofus
+categorie: artefact
+histoire: Œufs de dragon, sources de puissance immense.
+
+Les [[Dofus primordiaux]] sont les plus puissants.
+
+# objet Dofus primordiaux
+categorie: artefact
+histoire: Émeraude, Pourpre, Turquoise, Ivoire, Ébène et Ocre.
+
+Six œufs des premiers dragons, convoités par tous.
+
+# objet Kamas
+categorie: autre
+
+Monnaie du [[Monde des Douze]], adorée par [[Ruel Stroud]].
+
+# objet Chapeau de Yugo
+categorie: vetement
+proprietaire: Yugo
+
+Bonnet qui cache les ailes de Wakfu de [[Yugo]].
+
+# evenement Chaos d'Ogrest
+importance: cruciale
+participants: Ogrest, Otomaï
+consequences: Le monde est noyé, les continents se séparent.
+
+Les larmes d'[[Ogrest]] inondent le [[Monde des Douze]].
+
+# evenement Trahison de Qilby
+importance: cruciale
+participants: Qilby
+lieu: Mont Zinit
+consequences: Exil des Éliatropes.
+
+# evenement Bataille de l'horloger
+importance: majeure
+participants: Nox, Yugo, Confrérie du Tofu
+consequences: Nox comprend que tout ce qu'il a volé n'a servi à rien.
+
+# note Les Douze
+resume: Liste des dieux.
+
+Iop, Cra, Eniripsa, Sram, Osamodas, Féca, Sadida, Enutrof, Xélor, Ecaflip, Pandawa, Sacrieur (et plus tard Roublard, Zobal, Steamer, Éliotrope…). Voir [[Dieux du Krosmoz]].
+
+# chapitre L'enfant aux portails
+À [[Emelka]], un jeune garçon ouvre sans le vouloir des portails bleus. [[Ruel Stroud]] et le dragon [[Grougaloragran]] lui apprennent qu'il est un [[Éliatropes|Éliatrope]]. [[Yugo]] part chercher sa famille.
+
+# chapitre La princesse en fuite
+La route croise celle d'[[Amalia Sheran Sharm]], de sa garde [[Evangelyne]] et d'un Iop trop enthousiaste, [[Tristepin Percedal]]. La [[Confrérie du Tofu]] se forme sans que personne ne l'ait vraiment décidé.
+
+# chapitre L'horloger
+Des arbres meurent dans le [[Royaume Sadida]]. Derrière les vols de [[Wakfu]], un horloger, [[Nox]], et un projet fou : vingt minutes dans le passé.
+
+# chapitre Le temps perdu
+Au sommet de sa puissance, [[Nox]] remonte le temps… de vingt minutes. Tout ce qu'il a volé, tous ceux qui sont morts, pour rien. [[Yugo]] perd [[Grougaloragran]].
+
+# chapitre Le frère
+[[Yugo]] rencontre [[Adamaï]], son jumeau dragon, et [[Qilby]], le dernier gardien de leur histoire. Le passé des [[Éliatropes]] n'est pas celui qu'on lui a raconté.
+
+# chapitre La trahison
+[[Qilby]] révèle son vrai visage. Le [[Mont Zinit]] se réveille. [[Yugo]] doit choisir entre ses origines et le monde qui l'a élevé.
+
+# chapitre Les larmes de l'ogre
+Récit des anciens : [[Ogrest]] pleure, et la mer monte jusqu'à couvrir le [[Monde des Douze]]. C'est le [[Chaos d'Ogrest]].
+
+# chapitre Le Iop et l'archère
+Entre deux batailles, [[Tristepin Percedal]] et [[Evangelyne]] finissent par s'avouer ce que tout le monde savait.
