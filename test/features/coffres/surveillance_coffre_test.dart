@@ -66,6 +66,8 @@ void main() {
         temps.elapse(const Duration(milliseconds: 300));
         evt(ChangeType.MODIFY, 'Lieux/Niani.md');
         evt(ChangeType.REMOVE, 'Notes/Vieille.MD');
+        evt(ChangeType.MODIFY, 'Toiles/Alliances.canvas');
+        evt(ChangeType.MODIFY, 'Toiles/Alliances.canvas.bak');
         temps.elapse(const Duration(milliseconds: 300));
         expect(lots, isEmpty, reason: 'des fichiers bougent encore');
         temps.elapse(const Duration(milliseconds: 200));
@@ -73,6 +75,7 @@ void main() {
         expect(lots.single.chemins, <String>{
           'Lieux/Niani.md',
           'Notes/Vieille.MD',
+          'Toiles/Alliances.canvas',
         });
         expect(lots.single.complet, isFalse);
 

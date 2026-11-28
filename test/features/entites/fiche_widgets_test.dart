@@ -40,10 +40,7 @@ void main() {
   ) async {
     await monter(tester, PanneauQuestions(type: personnage));
     expect(find.text('Questions guides'), findsOneWidget);
-    expect(
-      find.text('Que veut ce personnage plus que tout ?'),
-      findsOneWidget,
-    );
+    expect(find.text('Que veut ce personnage plus que tout ?'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Masquer les questions'));
     await tester.pumpAndSettle();

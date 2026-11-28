@@ -132,3 +132,49 @@ class EntiteTags extends Table {
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{entiteId, tagId};
 }
+
+/// Une toile (fichier `.canvas`) indexée — schéma v2.
+@DataClassName('ToileIndexee')
+class Toiles extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Nom du fichier, sans `.canvas`.
+  TextColumn get titre => text()();
+
+  /// Chemin relatif à la racine du coffre, séparateurs `/`.
+  TextColumn get chemin => text().unique()();
+  DateTimeColumn get modifieLe => dateTime()();
+
+  /// Empreinte du fichier (réindexation incrémentale).
+  TextColumn get hashContenu => text()();
+}
+
+/// Éléments d'une toile qui pointent vers un fichier (fiche, image) —
+/// schéma v2.
+@DataClassName('ElementToileIndexe')
+class ToileElements extends Table {
+  IntColumn get toileId =>
+      integer().references(Toiles, #id, onDelete: KeyAction.cascade)();
+
+  /// `id` du nœud dans le fichier `.canvas`.
+  TextColumn get elementId => text()();
+
+  /// Code JSON Canvas du nœud (`file`…).
+  TextColumn get type => text()();
+
+  /// Chemin du fichier visé, tel qu'écrit dans la toile.
+  TextColumn get fichier => text().nullable()();
+
+  /// `univers_entite_id` écrit dans la toile (sans contrainte : la fiche
+  /// peut avoir disparu).
+  TextColumn get entiteIdDeclare => text().nullable()();
+
+  /// Fiche visée, retrouvée par son chemin puis par l'id déclaré ;
+  /// `null` si aucune (fichier absent, note sans id…).
+  @ReferenceName('elementsDeToiles')
+  TextColumn get entiteId =>
+      text().nullable().references(Entites, #id, onDelete: KeyAction.setNull)();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{toileId, elementId};
+}

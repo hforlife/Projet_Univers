@@ -119,6 +119,7 @@ void main() {
         '/fiche',
         '/manuscrit',
         '/graphe',
+        '/toile',
         '/sauvegardes',
         '/parametres',
       ]);

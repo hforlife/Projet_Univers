@@ -10,6 +10,7 @@ import 'package:projet_univers/features/espace/presentation/espace_screen.dart';
 import 'package:projet_univers/features/graphe/presentation/graphe_screen.dart';
 import 'package:projet_univers/features/parametres/presentation/parametres_screen.dart';
 import 'package:projet_univers/features/sauvegardes/presentation/sauvegardes_screen.dart';
+import 'package:projet_univers/features/toiles/presentation/toile_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'routeur_provider.g.dart';
@@ -56,6 +57,13 @@ GoRouter routeur(Ref ref) {
         name: RouteApp.graphe.name,
         builder: (BuildContext context, GoRouterState state) => GrapheScreen(
           centre: state.uri.queryParameters[RouteApp.parametreCentre],
+        ),
+      ),
+      GoRoute(
+        path: RouteApp.toile.chemin,
+        name: RouteApp.toile.name,
+        builder: (BuildContext context, GoRouterState state) => ToileScreen(
+          chemin: state.uri.queryParameters[RouteApp.parametreChemin] ?? '',
         ),
       ),
       GoRoute(

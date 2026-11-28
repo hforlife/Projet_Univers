@@ -1205,5 +1205,75 @@
   "accueilOuvrirRecent": "Ouvrir",
   "@accueilOuvrirRecent": {
     "description": "Bouton d’une carte de coffre récent."
+  },
+  "sectionToiles": "Toiles",
+  "@sectionToiles": {
+    "description": "Section de l’espace : tableaux blancs."
+  },
+  "toilesNouvelle": "Nouvelle toile",
+  "@toilesNouvelle": {
+    "description": "Bouton de création d’une toile."
+  },
+  "toilesTitreChamp": "Titre de la toile",
+  "@toilesTitreChamp": {
+    "description": "Champ du dialogue de création."
+  },
+  "toilesTitreVide": "Donne un titre à la toile.",
+  "@toilesTitreVide": {
+    "description": "Validation."
+  },
+  "toilesAucune": "Aucune toile pour l’instant",
+  "@toilesAucune": {
+    "description": "État vide."
+  },
+  "toilesAucuneDetail": "Une toile est un tableau blanc infini : cartes de fiches, notes, groupes et flèches. Elle s’ouvre aussi dans Obsidian (format .canvas).",
+  "@toilesAucuneDetail": {
+    "description": "État vide."
+  },
+  "toilesExplication": "Tableaux blancs au format ouvert JSON Canvas (.canvas), compatibles avec Obsidian.",
+  "@toilesExplication": {
+    "description": "Sous-titre de la section."
+  },
+  "toileCartesFiches": "{nombre, plural, =0{aucune carte de fiche} =1{1 carte de fiche} other{{nombre} cartes de fiches}}",
+  "@toileCartesFiches": {
+    "description": "Nombre de cartes reliées.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "toileRenommer": "Renommer",
+  "@toileRenommer": {
+    "description": "Menu d’une toile."
+  },
+  "toileDeplacer": "Déplacer",
+  "@toileDeplacer": {
+    "description": "Menu d’une toile."
+  },
+  "toileSupprimer": "Supprimer",
+  "@toileSupprimer": {
+    "description": "Menu d’une toile."
+  },
+  "toileSupprimerTitre": "Supprimer cette toile ?",
+  "@toileSupprimerTitre": {
+    "description": "Confirmation."
+  },
+  "toileSupprimerMessage": "La toile « {titre} » sera supprimée (les fiches qu’elle montre ne sont pas touchées). Une sauvegarde récente permet de la retrouver.",
+  "@toileSupprimerMessage": {
+    "description": "Confirmation.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "toileApercuInfo": "Aperçu en lecture seule : l’éditeur de toile arrive au prochain lot.",
+  "@toileApercuInfo": {
+    "description": "Bandeau de l’écran d’une toile."
+  },
+  "toileVide": "Cette toile est vide.",
+  "@toileVide": {
+    "description": "Toile sans élément."
   }
 }

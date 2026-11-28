@@ -24,6 +24,8 @@ part 'index_coffre.g.dart';
     Relations,
     Tags,
     EntiteTags,
+    Toiles,
+    ToileElements,
   ],
 )
 class IndexCoffre extends _$IndexCoffre {
@@ -45,7 +47,7 @@ class IndexCoffre extends _$IndexCoffre {
       relationsNatives;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -72,13 +74,20 @@ class IndexCoffre extends _$IndexCoffre {
   );
 
   /// Étape de migration vers la version [cible].
-  ///
-  /// Exemple pour une future v2 :
-  /// `2 => await m.addColumn(entites, entites.nouvelleColonne),`
   Future<void> _migrerVers(Migrator m, int cible) async => switch (cible) {
-    // Aucune migration : la v1 est la première version du schéma.
+    // v2 (V2, lot 1) : toiles.
+    2 => await _creerTablesToiles(m),
     _ => throw StateError('Migration vers la version $cible non écrite.'),
   };
+
+  Future<void> _creerTablesToiles(Migrator m) async {
+    await m.createTable(toiles);
+    await m.createTable(toileElements);
+    await customStatement(_indexToileElements);
+  }
+
+  static const String _indexToileElements =
+      'CREATE INDEX idx_toile_elements_entite ON toile_elements (entite_id)';
 
   Future<void> _creerIndexSecondaires() async {
     const List<String> instructions = <String>[
@@ -89,6 +98,7 @@ class IndexCoffre extends _$IndexCoffre {
       'CREATE INDEX idx_relations_source ON relations (source_id)',
       'CREATE INDEX idx_relations_cible ON relations (cible_id)',
       'CREATE INDEX idx_entite_tags_tag ON entite_tags (tag_id)',
+      _indexToileElements,
     ];
     for (final String sql in instructions) {
       await customStatement(sql);

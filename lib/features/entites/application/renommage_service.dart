@@ -12,6 +12,7 @@ import 'package:projet_univers/features/entites/data/entite_repository.dart';
 import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
 import 'package:projet_univers/features/entites/data/serialiseur_fiche.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
+import 'package:projet_univers/features/toiles/application/toiles_service.dart';
 import 'package:ulid/ulid.dart';
 
 /// Opérations sur le disque utilisées par le renommage (remplaçables dans
@@ -76,11 +77,16 @@ class RenommageService {
     required this.depot,
     required this.indexeur,
     this.ecrivain = const EcrivainFichiersSysteme(),
+    this.toiles,
   });
 
   final EntiteRepository depot;
   final IndexeurFiches indexeur;
   final EcrivainFichiers ecrivain;
+
+  /// Toiles du coffre : leurs cartes vers la fiche et les `[[liens]]` de
+  /// leurs cartes texte sont réécrits DANS LE MÊME tout-ou-rien.
+  final ToilesService? toiles;
 
   Future<Result<ResultatRenommage>> renommer(
     Entite fiche,
@@ -261,6 +267,24 @@ class RenommageService {
         );
       }
     }
+    // Toiles : cartes vers la fiche, liens des cartes texte.
+    final ToilesService? t = toiles;
+    if (t != null) {
+      for (final ReecritureToile r in await t.preparerDeplacement(
+        chemin,
+        nouveauChemin,
+        cibleDe: cibleDe,
+      )) {
+        ecritures.add(
+          _Ecriture(
+            chemin: r.chemin,
+            ancien: r.ancien,
+            nouveau: r.nouveau,
+            toile: true,
+          ),
+        );
+      }
+    }
     return Succes<_Plan>(_Plan(ecritures: ecritures, liens: liens));
   }
 
@@ -385,9 +409,13 @@ class RenommageService {
     try {
       final Set<String> chemins = <String>{
         for (final _Ecriture e in ecritures)
-          if (e.chemin != ancienChemin) e.chemin,
+          if (e.chemin != ancienChemin && !e.toile) e.chemin,
         nouveauChemin,
       };
+      await toiles?.synchroniserChemins(<String>[
+        for (final _Ecriture e in ecritures)
+          if (e.toile) e.chemin,
+      ]);
       final List<FicheAIndexer> lot = <FicheAIndexer>[];
       for (final String c in chemins) {
         final Result<(Entite, String)> r = await depot.lire(c);
@@ -411,12 +439,20 @@ class RenommageService {
 }
 
 class _Ecriture {
-  new({required this.chemin, required this.ancien, required this.nouveau});
+  new({
+    required this.chemin,
+    required this.ancien,
+    required this.nouveau,
+    this.toile = false,
+  });
 
   /// Chemin relatif ACTUEL du fichier.
   final String chemin;
   final String ancien;
   final String nouveau;
+
+  /// Fichier `.canvas` (réindexé comme une toile).
+  final bool toile;
 }
 
 class _Plan {

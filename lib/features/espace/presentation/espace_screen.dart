@@ -33,6 +33,7 @@ import 'package:projet_univers/features/graphe/presentation/graphe_vue.dart';
 import 'package:projet_univers/features/recherche/presentation/recherche_vue.dart';
 import 'package:projet_univers/features/sauvegardes/application/sauvegardes_providers.dart';
 import 'package:projet_univers/features/tags/presentation/arbre_tags_vue.dart';
+import 'package:projet_univers/features/toiles/presentation/toiles_vue.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesEspace {
@@ -192,6 +193,7 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     SectionEspace.recherche => const RechercheVue(),
     SectionEspace.tags => const ArbreTagsVue(),
     SectionEspace.graphe => const GrapheVue(),
+    SectionEspace.toiles => const ToilesVue(),
     SectionEspace.manuscrit => const ManuscritScreen(avecBarre: false),
   };
 
@@ -200,6 +202,7 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     SectionEspace.recherche => Icons.search,
     SectionEspace.tags => Icons.sell_outlined,
     SectionEspace.graphe => Icons.hub_outlined,
+    SectionEspace.toiles => Icons.dashboard_outlined,
     SectionEspace.manuscrit => Icons.menu_book_outlined,
   };
 
@@ -208,6 +211,7 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     SectionEspace.recherche => l10n.sectionRecherche,
     SectionEspace.tags => l10n.sectionTags,
     SectionEspace.graphe => l10n.sectionGraphe,
+    SectionEspace.toiles => l10n.sectionToiles,
     SectionEspace.manuscrit => l10n.sectionManuscrit,
   };
 

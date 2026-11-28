@@ -19,8 +19,8 @@ typedef LotChangements = ({Set<String> chemins, bool complet});
 ///
 /// Les événements sont regroupés : rien n'est émis tant que des
 /// fichiers bougent encore ([delai] sans événement). Seules les notes
-/// `.md` visibles comptent : dossiers cachés (`.univers`, `.obsidian`)
-/// et fichiers temporaires sont ignorés.
+/// `.md` et les toiles `.canvas` visibles comptent : dossiers cachés
+/// (`.univers`, `.obsidian`) et fichiers temporaires sont ignorés.
 ///
 /// Les écritures de l'appli elle-même sont aussi vues ; elles sont sans
 /// effet car l'index les connaît déjà (même empreinte).
@@ -76,14 +76,16 @@ class SurveillanceCoffre {
     await _sortie.close();
   }
 
-  /// Chemin relatif de [absolu] s'il désigne une note à surveiller.
+  /// Chemin relatif de [absolu] s'il désigne une note (`.md`) ou une toile
+  /// (`.canvas`) à surveiller.
   String? notePertinente(String absolu) {
     if (!p.isWithin(racine, absolu)) return null;
     final List<String> parties = p.split(p.relative(absolu, from: racine));
     for (final String s in parties) {
       if (s.startsWith('.')) return null; // caché ou temporaire
     }
-    if (!parties.last.toLowerCase().endsWith('.md')) return null;
+    final String nom = parties.last.toLowerCase();
+    if (!nom.endsWith('.md') && !nom.endsWith('.canvas')) return null;
     if (parties.last.startsWith(EcritureAtomique.prefixeTemporaire)) {
       return null;
     }

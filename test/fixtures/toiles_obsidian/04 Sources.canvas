@@ -1,0 +1,10 @@
+{
+	"nodes":[
+		{"id":"l1","type":"link","url":"https://fr.wikipedia.org/wiki/Empire_du_Mali","x":0,"y":0,"width":400,"height":400},
+		{"id":"l2","type":"link","url":"https://www.bnf.fr","x":600,"y":0,"width":400,"height":400,"color":"#8E2431"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"l1","fromSide":"right","fromEnd":"arrow","toNode":"l2","toSide":"left","toEnd":"arrow","color":"#C8963E"},
+		{"id":"e2","fromNode":"l2","toNode":"l1","toEnd":"none"}
+	]
+}

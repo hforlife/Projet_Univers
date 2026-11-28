@@ -1,0 +1,10 @@
+{
+	"nodes":[
+		{"id":"p1","type":"text","text":"Carte stylée","styleAttributes":{"shape":"pill","border":"dashed"},"x":0,"y":0,"width":250,"height":60,"zIndex":3},
+		{"id":"p2","type":"file","file":"Notes/Idée.md","x":300,"y":0,"width":250,"height":60,"styleAttributes":{},"portalToFile":"Notes/Idée.md"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"p1","toNode":"p2","styleAttributes":{"path":"dotted"},"pathfindingMethod":"square"}
+	],
+	"metadata":{"version":"1.0-1.0","frontmatter":{"tags":["essai"]}}
+}

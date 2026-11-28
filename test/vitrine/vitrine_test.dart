@@ -190,6 +190,28 @@ void main() {
     );
   });
 
+  testWidgets('toile', (WidgetTester tester) async {
+    await capturer(
+      tester,
+      nom: 'toile_sombre',
+      theme: ModeTheme.sombre,
+      taille: const Size(1440, 1000),
+      scenario: (ProviderContainer c) async {
+        await ouvrirDemo(tester, c);
+        await aller(
+          tester,
+          c,
+          Uri(
+            path: RouteApp.toile.chemin,
+            queryParameters: <String, String>{
+              RouteApp.parametreChemin: 'Toiles/Équipage.canvas',
+            },
+          ).toString(),
+        );
+      },
+    );
+  });
+
   testWidgets('graphe', (WidgetTester tester) async {
     await capturer(
       tester,

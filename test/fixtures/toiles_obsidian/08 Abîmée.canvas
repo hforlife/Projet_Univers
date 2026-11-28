@@ -1,0 +1,10 @@
+{
+	"nodes":[
+		{"id":"v1","type":"text","text":"x en texte","x":"10","y":0,"width":250,"height":60,"color":3},
+		{"id":"v2","type":"group","x":0,"y":100,"width":250,"height":60,"backgroundStyle":"stretch"},
+		"pas un nœud"
+	],
+	"edges":[
+		{"id":"e1","fromNode":"v1","fromSide":"middle","toNode":"v2","toEnd":"diamond"}
+	]
+}

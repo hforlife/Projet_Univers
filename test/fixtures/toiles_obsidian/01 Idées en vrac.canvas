@@ -1,0 +1,9 @@
+{
+	"nodes":[
+		{"id":"a1b2c3d4e5f60718","x":-380,"y":-180,"width":250,"height":60,"type":"text","text":"Une idée"},
+		{"id":"b1b2c3d4e5f60718","x":0,"y":-180,"width":320,"height":140,"type":"text","text":"# Titre\n\nUn paragraphe avec un [[Lien]] et du **gras**."}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"a1b2c3d4e5f60718","fromSide":"right","toNode":"b1b2c3d4e5f60718","toSide":"left"}
+	]
+}

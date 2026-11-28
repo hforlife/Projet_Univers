@@ -21,6 +21,9 @@ import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/relation.dart';
 import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/entites/domain/retroliens.dart';
+import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
+import 'package:projet_univers/features/toiles/application/toiles_service.dart';
+import 'package:projet_univers/features/toiles/domain/toile.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'entites_providers.g.dart';
@@ -49,6 +52,7 @@ EntiteService? entiteService(Ref ref) {
   return EntiteService(
     depot: EntiteRepository(ouvert.coffre.racine),
     indexeur: IndexeurFiches(ouvert.index, ref.watch(registreTypesProvider)),
+    toiles: ref.watch(toilesServiceProvider),
   );
 }
 
@@ -65,6 +69,12 @@ Future<BilanSynchronisation?> synchronisationFiches(Ref ref) async {
   final EntiteService? service = ref.read(entiteServiceProvider);
   if (service == null) return null;
   final Result<BilanSynchronisation> r = await service.synchroniser();
+  // Les toiles après les fiches : leurs cartes se relient aux fiches.
+  if (await service.toiles?.synchroniser() case Echec<Object?>(
+    :final Failure failure,
+  )) {
+    JournalErreurs.consigner(failure);
+  }
   try {
     await service.indexeur.synchroniserTypesRelation(
       ref.read(catalogueRelationsProvider),
@@ -118,11 +128,26 @@ Stream<LotChangements> changementsExternes(Ref ref) {
   ref.onDispose(() => unawaited(surveillance.fermer()));
   surveillance.demarrer();
   return surveillance.changements.asyncMap((LotChangements lot) async {
+    final Iterable<String> notes = lot.chemins.where(
+      (String c) => !c.toLowerCase().endsWith(Toile.extension),
+    );
+    final Iterable<String> toiles = lot.chemins.where(
+      (String c) => c.toLowerCase().endsWith(Toile.extension),
+    );
     final Result<BilanSynchronisation> r = lot.complet
         ? await service.synchroniser()
-        : await service.synchroniserChemins(lot.chemins);
+        : await service.synchroniserChemins(notes);
     if (r case Echec<BilanSynchronisation>(:final Failure failure)) {
       JournalErreurs.consigner(failure);
+    }
+    final ToilesService? t = service.toiles;
+    if (t != null && (lot.complet || toiles.isNotEmpty)) {
+      final Result<Object?> rt = lot.complet
+          ? await t.synchroniser()
+          : await t.synchroniserChemins(toiles);
+      if (rt case Echec<Object?>(:final Failure failure)) {
+        JournalErreurs.consigner(failure);
+      }
     }
     return lot;
   });
@@ -202,7 +227,11 @@ Stream<List<RelationEntrante>> relationsEntrantes(Ref ref, String id) =>
 RenommageService? renommageService(Ref ref) {
   final EntiteService? service = ref.watch(entiteServiceProvider);
   if (service == null) return null;
-  return RenommageService(depot: service.depot, indexeur: service.indexeur);
+  return RenommageService(
+    depot: service.depot,
+    indexeur: service.indexeur,
+    toiles: service.toiles,
+  );
 }
 
 @riverpod

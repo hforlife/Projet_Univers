@@ -1,0 +1,11 @@
+{
+	"nodes":[
+		{"id":"n1","type":"file","file":"Personnages/Soundiata.md","x":0,"y":0,"width":400,"height":400,"color":"4"},
+		{"id":"n2","type":"file","file":"Personnages/Sogolon.md","subpath":"#Enfance","x":500,"y":0,"width":400,"height":300,"color":"6"},
+		{"id":"n3","type":"file","file":"Lieux/Niani.md","subpath":"#^bloc1","x":250,"y":500,"width":400,"height":200}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"n2","fromSide":"left","toNode":"n1","toSide":"right","label":"mère de"},
+		{"id":"e2","fromNode":"n1","fromSide":"bottom","toNode":"n3","toSide":"top","color":"2","label":"règne sur"}
+	]
+}

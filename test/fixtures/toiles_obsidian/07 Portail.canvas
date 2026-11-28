@@ -1,0 +1,9 @@
+{
+	"nodes":[
+		{"id":"x1","type":"portal","x":0,"y":0,"width":500,"height":300,"file":"Autre.canvas","portalOpen":true},
+		{"id":"t1","type":"text","text":"À côté du portail","x":600,"y":0,"width":250,"height":60}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"t1","fromSide":"left","toNode":"x1","toSide":"right"}
+	]
+}

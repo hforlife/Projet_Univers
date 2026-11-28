@@ -6,6 +6,7 @@ enum RouteApp {
   fiche(chemin: '/fiche'),
   manuscrit(chemin: '/manuscrit'),
   graphe(chemin: '/graphe'),
+  toile(chemin: '/toile'),
   sauvegardes(chemin: '/sauvegardes'),
   parametres(chemin: '/parametres');
 

@@ -328,7 +328,9 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     if (f == null || service == null) return;
     final List<String> dossiers = <String>{
       ...StructureCoffre.dossiersStandard.where(
-        (String d) => d != StructureCoffre.dossierMedias,
+        (String d) =>
+            d != StructureCoffre.dossierMedias &&
+            d != StructureCoffre.dossierToiles,
       ),
       for (final TypeFiche t in registre.types) t.dossier,
     }.toList();

@@ -5,6 +5,7 @@ import 'package:projet_univers/features/entites/data/entite_repository.dart';
 import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
+import 'package:projet_univers/features/toiles/application/toiles_service.dart';
 import 'package:ulid/ulid.dart';
 
 /// Cas d'usage des fiches d'un coffre ouvert.
@@ -14,10 +15,13 @@ import 'package:ulid/ulid.dart';
 /// l'échec est consigné, et la synchronisation suivante réparera
 /// l'index (l'empreinte du fichier ne correspondra plus).
 class EntiteService {
-  const new({required this.depot, required this.indexeur});
+  const new({required this.depot, required this.indexeur, this.toiles});
 
   final EntiteRepository depot;
   final IndexeurFiches indexeur;
+
+  /// Toiles du coffre : mises à jour quand une fiche change de chemin.
+  final ToilesService? toiles;
 
   /// Crée une fiche de [type] intitulée [titre] dans le dossier du type.
   Future<Result<Entite>> creer({
@@ -87,6 +91,10 @@ class EntiteService {
           valeur: (final Entite e, final String t),
         )) {
           await _indexer(e, t);
+          // Les cartes des toiles suivent la fiche.
+          await _proteger(() async {
+            await toiles?.apresDeplacementFiche(chemin, valeur);
+          });
           return Succes<Entite>(e);
         }
         return Echec<Entite>(relue.failureOuNull!);
@@ -125,7 +133,11 @@ class EntiteService {
   /// Vide l'index des fiches et le reconstruit à partir des fichiers.
   Future<Result<BilanSynchronisation>> reconstruireIndex() =>
       Result.capturer<BilanSynchronisation>(
-        () => indexeur.reconstruire(depot),
+        () async {
+          final BilanSynchronisation b = await indexeur.reconstruire(depot);
+          await toiles?.reconstruire();
+          return b;
+        },
         versFailure: (Object erreur, StackTrace pile) => EchecIndex(
           message: 'Reconstruction de l’index impossible.',
           cause: erreur,

@@ -1,0 +1,8 @@
+{
+	"nodes":[
+		{"id":"i1","type":"file","file":"Medias/portrait.png","x":0,"y":0,"width":300,"height":400},
+		{"id":"i2","type":"file","file":"Medias/Carte du monde.JPG","x":350,"y":0,"width":600,"height":400},
+		{"id":"t1","type":"text","text":"Légende : é, ü, ɛ, ŋ","x":0,"y":450,"width":300,"height":60}
+	],
+	"edges":[]
+}

@@ -9,7 +9,7 @@ import 'package:projet_univers/core/domain/type_entite.dart';
 ///   .univers/config.json
 ///   .univers/index.sqlite
 ///   .univers/sauvegardes/
-///   Personnages/ Lieux/ … Notes/ Chapitres/ Medias/
+///   Personnages/ Lieux/ … Notes/ Chapitres/ Toiles/ Medias/
 /// ```
 abstract final class StructureCoffre {
   /// Dossier technique, caché (Obsidian ignore les dossiers commençant
@@ -22,10 +22,14 @@ abstract final class StructureCoffre {
   static const String dossierChapitres = 'Chapitres';
   static const String dossierMedias = 'Medias';
 
+  /// Toiles (tableaux blancs, fichiers `.canvas`) créées par l'appli.
+  static const String dossierToiles = 'Toiles';
+
   /// Dossiers visibles créés pour un nouveau coffre, dans l'ordre.
   static List<String> get dossiersStandard => <String>[
     for (final TypeEntite type in TypeEntite.values) type.dossier,
     dossierChapitres,
+    dossierToiles,
     dossierMedias,
   ];
 
