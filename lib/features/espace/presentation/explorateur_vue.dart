@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
@@ -15,12 +16,19 @@ import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
+import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 import 'package:projet_univers/features/espace/domain/explorateur.dart';
+import 'package:projet_univers/features/import/application/adoption_notes.dart';
 import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
 
 /// Section « Fiches » : explorateur par type ou par dossier, tri, filtres,
 /// glisser-déposer d'une fiche sur un dossier pour l'y déplacer.
+/// Clés des widgets, pour les tests.
+abstract final class ClesExplorateur {
+  static const Key sansIdentifiant = Key('explorateur.sansIdentifiant');
+}
+
 class ExplorateurVue extends ConsumerStatefulWidget {
   const new({this.entete, super.key});
 
@@ -61,6 +69,40 @@ class _ExplorateurVueState extends ConsumerState<ExplorateurVue> {
     }
   }
 
+  /// Ajoute `id:` et `type:` aux notes qui n'en ont pas (coffre
+  /// Obsidian ouvert tel quel), puis resynchronise l'index.
+  Future<void> _adopter() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final EntiteService? service = ref.read(entiteServiceProvider);
+    if (service == null) return;
+    final bool ok = await DialoguesFiche.confirmer(
+      context,
+      titre: l10n.adoptionTitre,
+      message: l10n.adoptionMessage,
+      action: l10n.adoptionAction,
+    );
+    if (!ok || !mounted) return;
+    final ScaffoldMessengerState messager = ScaffoldMessenger.of(context);
+    try {
+      final BilanAdoption bilan = await AdoptionNotes(
+        ref.read(registreTypesProvider),
+      ).adopter(service.depot);
+      ref.invalidate(synchronisationFichesProvider);
+      messager.showSnackBar(
+        SnackBar(content: Text(l10n.adoptionTerminee(bilan.modifiees))),
+      );
+    } on Object catch (erreur, pile) {
+      final Failure echec = EchecFichier(
+        message: 'Intégration des notes impossible.',
+        chemin: service.depot.racine,
+        cause: erreur,
+        pileAppels: pile,
+      );
+      JournalErreurs.consigner(echec);
+      if (mounted) afficherEchec(context, echec);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -86,9 +128,17 @@ class _ExplorateurVueState extends ConsumerState<ExplorateurVue> {
       if (widget.entete case final Widget e) e,
       if (synchro.isLoading) const LinearProgressIndicator(),
       if (sansId > 0)
-        Padding(
-          padding: const EdgeInsets.only(bottom: Espacements.s),
-          child: Text(l10n.espaceFichesSansId('$sansId')),
+        Card(
+          key: ClesExplorateur.sansIdentifiant,
+          child: ListTile(
+            leading: const Icon(Icons.playlist_add_check_outlined),
+            title: Text(l10n.espaceFichesSansId('$sansId')),
+            subtitle: Text(l10n.adoptionDetail),
+            trailing: FilledButton.tonal(
+              onPressed: _adopter,
+              child: Text(l10n.adoptionAction),
+            ),
+          ),
         ),
       if (toutes.isEmpty && !synchro.isLoading)
         Card(

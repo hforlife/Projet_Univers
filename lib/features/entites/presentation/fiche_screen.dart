@@ -10,6 +10,7 @@ import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
+import 'package:projet_univers/features/coffres/application/surveillance_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/structure_coffre.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
@@ -31,6 +32,7 @@ import 'package:projet_univers/features/entites/presentation/widgets/images_fich
 import 'package:projet_univers/features/entites/presentation/widgets/panneau_questions.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/panneaux_liens.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
+import 'package:projet_univers/features/export/presentation/actions_export.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesFicheEcran {
@@ -39,6 +41,8 @@ abstract final class ClesFicheEcran {
   static const Key tags = Key('fiche.tags');
   static const Key concentration = Key('fiche.concentration');
   static const Key enregistrer = Key('fiche.enregistrer');
+  static const Key conflitExterne = Key('fiche.conflitExterne');
+  static const Key exporterPdf = Key('fiche.exporterPdf');
   static Key champ(String cle) => Key('fiche.champ.$cle');
 }
 
@@ -71,6 +75,10 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
 
   /// L'utilisateur a choisi de quitter sans enregistrer (après un échec).
   bool _abandon = false;
+
+  /// Le fichier a été modifié hors de l'appli alors que la fiche avait
+  /// des modifications pas encore enregistrées : l'utilisateur choisit.
+  bool _conflitExterne = false;
 
   /// Change à chaque rechargement : recrée les champs de saisie.
   int _generation = 0;
@@ -127,6 +135,38 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       _generation++;
       _cleEditeur = GlobalKey(debugLabel: 'editeur-$_generation');
     });
+  }
+
+  /// Le fichier de la fiche a changé sur le disque (autre éditeur).
+  Future<void> _verifierModificationExterne() async {
+    final EntiteService? service = _service;
+    final Entite? f = _fiche;
+    if (service == null || f == null || _enregistrement) return;
+    final Result<Entite> r = await service.lire(widget.chemin);
+    if (!mounted) return;
+    final String? texte = r.valeurOuNull?.source?.texte;
+    // Fichier supprimé, illisible, ou écrit par l'appli elle-même.
+    final Entite? actuelle = _fiche;
+    if (texte == null || actuelle == null) return;
+    if (texte == actuelle.source?.texte) return;
+    if (actuelle.estModifiee) {
+      setState(() => _conflitExterne = true);
+      return;
+    }
+    await _charger();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).ficheRechargeeExterne),
+      ),
+    );
+  }
+
+  /// Conflit : abandonne les frappes locales et relit le fichier.
+  Future<void> _rechargerVersionExterne() async {
+    _minuteur?.cancel();
+    setState(() => _conflitExterne = false);
+    await _charger();
   }
 
   void _modifier(Entite Function(Entite f) modification) {
@@ -371,6 +411,14 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    ref.listen(changementsExternesProvider, (
+      AsyncValue<LotChangements>? _,
+      AsyncValue<LotChangements> lot,
+    ) {
+      if (lot.value?.chemins.contains(widget.chemin) ?? false) {
+        unawaited(_verifierModificationExterne());
+      }
+    });
     final RegistreTypes registre = ref.watch(registreTypesProvider);
     final List<NomFiche> noms =
         ref.watch(nomsFichesProvider).value ?? const <NomFiche>[];
@@ -467,6 +515,13 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
               child: Text(l10n.ficheDeplacer),
             ),
             PopupMenuItem<VoidCallback>(
+              key: ClesFicheEcran.exporterPdf,
+              value: () => unawaited(
+                ActionsExport.exporterFichePdf(context, ref, fiche),
+              ),
+              child: Text(l10n.ficheExporterPdf),
+            ),
+            PopupMenuItem<VoidCallback>(
               value: _supprimer,
               child: Text(l10n.ficheSupprimer),
             ),
@@ -541,7 +596,30 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
           title: Text(_concentration ? '' : fiche.titre),
           actions: actions,
         ),
-        body: corps,
+        body: _conflitExterne
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  MaterialBanner(
+                    key: ClesFicheEcran.conflitExterne,
+                    leading: const Icon(Icons.sync_problem_outlined),
+                    content: Text(l10n.ficheConflitExterne),
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () =>
+                            setState(() => _conflitExterne = false),
+                        child: Text(l10n.ficheGarderMaVersion),
+                      ),
+                      TextButton(
+                        onPressed: _rechargerVersionExterne,
+                        child: Text(l10n.ficheRechargerVersionExterne),
+                      ),
+                    ],
+                  ),
+                  Expanded(child: corps),
+                ],
+              )
+            : corps,
       ),
     );
   }

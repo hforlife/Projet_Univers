@@ -531,7 +531,7 @@
   "@espaceToutes": {
     "description": "Filtre : toutes les fiches."
   },
-  "espaceFichesSansId": "{nombre} fiche(s) Obsidian sans identifiant : elles seront prises en charge par l'import (prochaine version).",
+  "espaceFichesSansId": "{nombre} note(s) sans identifiant : elles n’apparaissent ni dans la recherche, ni dans les liens, ni dans le graphe.",
   "@espaceFichesSansId": {
     "description": "Fiches non indexées faute d'id.",
     "placeholders": {
@@ -963,5 +963,227 @@
         "type": "int"
       }
     }
+  },
+  "ficheRechargeeExterne": "Fiche rechargée : elle a été modifiée hors de l’appli.",
+  "@ficheRechargeeExterne": {
+    "description": "Fiche relue après une modification externe."
+  },
+  "ficheConflitExterne": "Cette fiche a été modifiée hors de l’appli pendant que vous l’éditiez.",
+  "@ficheConflitExterne": {
+    "description": "Bandeau de conflit avec un autre éditeur."
+  },
+  "ficheGarderMaVersion": "Garder ma version",
+  "@ficheGarderMaVersion": {
+    "description": "Conflit : garder les frappes locales."
+  },
+  "ficheRechargerVersionExterne": "Recharger le fichier",
+  "@ficheRechargerVersionExterne": {
+    "description": "Conflit : abandonner les frappes locales."
+  },
+  "ficheExporterPdf": "Exporter en PDF",
+  "@ficheExporterPdf": {
+    "description": "Menu de la fiche."
+  },
+  "exportPdfEnCours": "Création du PDF…",
+  "@exportPdfEnCours": {
+    "description": "Export PDF en cours."
+  },
+  "exportPdfTermine": "PDF enregistré : {chemin}",
+  "@exportPdfTermine": {
+    "description": "Export PDF terminé.",
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  },
+  "accueilImporterObsidian": "Importer un coffre Obsidian",
+  "@accueilImporterObsidian": {
+    "description": "Bouton de l’accueil."
+  },
+  "importEnCours": "Import du coffre Obsidian…",
+  "@importEnCours": {
+    "description": "Attente de l’import."
+  },
+  "importBilanTitre": "Coffre Obsidian importé",
+  "@importBilanTitre": {
+    "description": "Titre du bilan d’import."
+  },
+  "importBilanNotes": "{notes} notes, {fichiers} fichiers copiés.",
+  "@importBilanNotes": {
+    "description": "Bilan d’import.",
+    "placeholders": {
+      "notes": {
+        "type": "int"
+      },
+      "fichiers": {
+        "type": "int"
+      }
+    }
+  },
+  "importBilanIdentifiants": "Identifiants ajoutés : {nombre}",
+  "@importBilanIdentifiants": {
+    "description": "Bilan d’import.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "importBilanDoublons": "Identifiants en double remplacés : {nombre}",
+  "@importBilanDoublons": {
+    "description": "Bilan d’import.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "importBilanTypes": "Types déduits : {types}",
+  "@importBilanTypes": {
+    "description": "Bilan d’import.",
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "importBilanLiens": "Liens [[…]] conservés tels quels : {nombre}",
+  "@importBilanLiens": {
+    "description": "Bilan d’import.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "importBilanIllisibles": "Notes laissées telles quelles (en-tête YAML invalide) : {nombre}",
+  "@importBilanIllisibles": {
+    "description": "Bilan d’import.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "importBilanOrigine": "Le coffre d’origine n’a pas été modifié : l’appli travaille sur une copie.",
+  "@importBilanOrigine": {
+    "description": "Bilan d’import."
+  },
+  "actionOk": "OK",
+  "@actionOk": {
+    "description": "Bouton de validation."
+  },
+  "adoptionDetail": "Intégrez-les : un identifiant leur est ajouté, rien d’autre ne change.",
+  "@adoptionDetail": {
+    "description": "Bandeau des notes sans identifiant."
+  },
+  "adoptionAction": "Intégrer",
+  "@adoptionAction": {
+    "description": "Bouton d’intégration des notes."
+  },
+  "adoptionTitre": "Intégrer les notes sans identifiant ?",
+  "@adoptionTitre": {
+    "description": "Confirmation."
+  },
+  "adoptionMessage": "Un identifiant (id) et, s’il manque, un type sont ajoutés à l’en-tête YAML de ces notes. Rien d’autre n’est modifié : le texte et les liens restent identiques, et les notes restent lisibles dans Obsidian.",
+  "@adoptionMessage": {
+    "description": "Confirmation."
+  },
+  "adoptionTerminee": "Notes intégrées : {nombre}",
+  "@adoptionTerminee": {
+    "description": "Fin de l’intégration.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "sauvegardesTitre": "Sauvegardes",
+  "@sauvegardesTitre": {
+    "description": "Titre de l’écran des sauvegardes."
+  },
+  "sauvegardeMaintenant": "Sauvegarder maintenant",
+  "@sauvegardeMaintenant": {
+    "description": "Bouton."
+  },
+  "sauvegardeCreee": "Sauvegarde créée.",
+  "@sauvegardeCreee": {
+    "description": "Confirmation."
+  },
+  "sauvegardeRestaurer": "Restaurer",
+  "@sauvegardeRestaurer": {
+    "description": "Bouton."
+  },
+  "sauvegardeRestaurerTitre": "Restaurer cette sauvegarde ?",
+  "@sauvegardeRestaurerTitre": {
+    "description": "Confirmation."
+  },
+  "sauvegardeRestaurerMessage": "Le coffre reviendra à son état du {date}. L’état actuel est d’abord sauvegardé : vous pourrez revenir en arrière.",
+  "@sauvegardeRestaurerMessage": {
+    "description": "Confirmation.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sauvegardeRestauree": "Sauvegarde restaurée.",
+  "@sauvegardeRestauree": {
+    "description": "Confirmation."
+  },
+  "sauvegardeMotifAuto": "Automatique",
+  "@sauvegardeMotifAuto": {
+    "description": "Motif."
+  },
+  "sauvegardeMotifManuelle": "Manuelle",
+  "@sauvegardeMotifManuelle": {
+    "description": "Motif."
+  },
+  "sauvegardeMotifAvant": "Avant restauration",
+  "@sauvegardeMotifAvant": {
+    "description": "Motif."
+  },
+  "sauvegardesExplication": "Le coffre est sauvegardé automatiquement toutes les 10 minutes quand il a changé. Les {nombre} dernières sauvegardes sont gardées dans .univers/sauvegardes/ (archives ZIP, sans l’index).",
+  "@sauvegardesExplication": {
+    "description": "Explication.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "sauvegardesAucune": "Aucune sauvegarde pour l’instant",
+  "@sauvegardesAucune": {
+    "description": "État vide."
+  },
+  "sauvegardesAucuneDetail": "La première sauvegarde automatique est faite peu après l’ouverture du coffre.",
+  "@sauvegardesAucuneDetail": {
+    "description": "État vide."
+  },
+  "espaceReconstruireIndex": "Reconstruire l’index",
+  "@espaceReconstruireIndex": {
+    "description": "Action de la palette."
+  },
+  "espaceIndexEnCours": "Reconstruction de l’index…",
+  "@espaceIndexEnCours": {
+    "description": "Attente."
+  },
+  "espaceIndexReconstruit": "Index reconstruit : {nombre} fiches.",
+  "@espaceIndexReconstruit": {
+    "description": "Fin.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "exportOui": "oui",
+  "@exportOui": {
+    "description": "Valeur vraie d’un champ, dans l’export PDF."
+  },
+  "exportNon": "non",
+  "@exportNon": {
+    "description": "Valeur fausse d’un champ, dans l’export PDF."
   }
 }

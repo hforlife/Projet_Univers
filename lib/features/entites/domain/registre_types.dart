@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:projet_univers/core/domain/type_entite.dart';
+import 'package:projet_univers/features/entites/domain/deduction_type.dart';
 import 'package:projet_univers/features/entites/domain/definition_champ.dart';
 import 'package:projet_univers/features/entites/domain/schemas_natifs.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
@@ -27,12 +28,30 @@ class RegistreTypes {
     Map<String, Object?> champsPersonnalises = const <String, Object?>{},
   }) : types = List<TypeFiche>.unmodifiable(
          _construire(typesPersonnalises, champsPersonnalises),
-       );
+       ) {
+    for (final TypeFiche t in types) {
+      for (final String mot in <String>[t.code, ?t.libelle, t.dossier]) {
+        _parMot.putIfAbsent(DeductionType.normaliser(mot), () => t);
+      }
+    }
+    for (final MapEntry<String, String> e in DeductionType.synonymes.entries) {
+      if (type(e.value) case final TypeFiche t) {
+        _parMot.putIfAbsent(e.key, () => t);
+      }
+    }
+  }
 
   /// Registre sans personnalisation.
   factory natif() => RegistreTypes.depuisConfig();
 
   final List<TypeFiche> types;
+
+  /// Mot normalisé (code, libellé, dossier, synonyme) → type.
+  final Map<String, TypeFiche> _parMot = <String, TypeFiche>{};
+
+  /// Type désigné par [mot] (« Personnages », « characters », « PNJ »…),
+  /// ou `null`.
+  TypeFiche? typeDuMot(String mot) => _parMot[DeductionType.normaliser(mot)];
 
   /// Type de code [code], ou `null` s'il est inconnu.
   TypeFiche? type(String code) {
@@ -42,14 +61,30 @@ class RegistreTypes {
     return null;
   }
 
-  /// Type d'une fiche : son code s'il est connu, sinon le type natif dont
-  /// le dossier correspond (fiche Obsidian sans `type:`), sinon note.
-  TypeFiche typePourFiche({String? code, String? cheminRelatif}) {
-    final TypeFiche? connu = code == null ? null : type(code.trim());
-    if (connu != null) return connu;
-    final String premierDossier = (cheminRelatif ?? '').split('/').first;
-    for (final TypeFiche t in types) {
-      if (t.dossier == premierDossier) return t;
+  /// Type d'une fiche (fiche Obsidian comprise) :
+  /// 1. son `type:` s'il est connu, ou s'il désigne un type connu
+  ///    (« Personnage », « character ») ;
+  /// 2. sinon le dossier qui désigne un type, du plus profond au plus
+  ///    haut (`Monde/Personnages/Soundiata.md` → personnage) ;
+  /// 3. sinon un de ses [tags] qui désigne un type ;
+  /// 4. sinon note.
+  TypeFiche typePourFiche({
+    String? code,
+    String? cheminRelatif,
+    List<String> tags = const <String>[],
+  }) {
+    if (code != null) {
+      if (type(code.trim()) ?? typeDuMot(code) case final TypeFiche t) {
+        return t;
+      }
+    }
+    final List<String> dossiers = (cheminRelatif ?? '').split('/')
+      ..removeLast();
+    for (final String d in dossiers.reversed) {
+      if (typeDuMot(d) case final TypeFiche t) return t;
+    }
+    for (final String tag in tags) {
+      if (typeDuMot(tag.split('/').last) case final TypeFiche t) return t;
     }
     return type(TypeEntite.note.code)!;
   }

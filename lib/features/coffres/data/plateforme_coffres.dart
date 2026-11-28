@@ -33,6 +33,9 @@ abstract interface class PlateformeCoffres {
 
   /// Demande où enregistrer un ZIP ; `null` s'il annule.
   Future<String?> choisirDestinationZip({required String nomSuggere});
+
+  /// Demande où enregistrer un PDF ; `null` s'il annule.
+  Future<String?> choisirDestinationPdf({required String nomSuggere});
 }
 
 /// Implémentation réelle (file_selector + path_provider).
@@ -53,6 +56,13 @@ class PlateformeCoffresSysteme implements PlateformeCoffres {
     extensions: <String>['zip'],
     mimeTypes: <String>['application/zip'],
     uniformTypeIdentifiers: <String>['public.zip-archive'],
+  );
+
+  static const XTypeGroup _pdf = XTypeGroup(
+    label: 'PDF',
+    extensions: <String>['pdf'],
+    mimeTypes: <String>['application/pdf'],
+    uniformTypeIdentifiers: <String>['com.adobe.pdf'],
   );
 
   @override
@@ -107,6 +117,15 @@ class PlateformeCoffresSysteme implements PlateformeCoffres {
     final FileSaveLocation? emplacement = await getSaveLocation(
       suggestedName: nomSuggere,
       acceptedTypeGroups: const <XTypeGroup>[_zip],
+    );
+    return emplacement?.path;
+  }
+
+  @override
+  Future<String?> choisirDestinationPdf({required String nomSuggere}) async {
+    final FileSaveLocation? emplacement = await getSaveLocation(
+      suggestedName: nomSuggere,
+      acceptedTypeGroups: const <XTypeGroup>[_pdf],
     );
     return emplacement?.path;
   }

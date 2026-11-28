@@ -110,6 +110,29 @@ class EntiteService {
         ),
       );
 
+  /// Réindexe seulement les notes [chemins] (modifications externes).
+  Future<Result<BilanSynchronisation>> synchroniserChemins(
+    Iterable<String> chemins,
+  ) => Result.capturer<BilanSynchronisation>(
+    () => indexeur.synchroniserChemins(depot, chemins),
+    versFailure: (Object erreur, StackTrace pile) => EchecIndex(
+      message: 'Réindexation des fichiers modifiés impossible.',
+      cause: erreur,
+      pileAppels: pile,
+    ),
+  );
+
+  /// Vide l'index des fiches et le reconstruit à partir des fichiers.
+  Future<Result<BilanSynchronisation>> reconstruireIndex() =>
+      Result.capturer<BilanSynchronisation>(
+        () => indexeur.reconstruire(depot),
+        versFailure: (Object erreur, StackTrace pile) => EchecIndex(
+          message: 'Reconstruction de l’index impossible.',
+          cause: erreur,
+          pileAppels: pile,
+        ),
+      );
+
   Future<void> _indexer(Entite e, String texte) =>
       _proteger(() => indexeur.indexer(e, texte: texte));
 

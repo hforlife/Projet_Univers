@@ -136,7 +136,10 @@ class IndexeurFiches {
             ..insertAll(index.liens, <LiensCompanion>[
               for (final _Ligne l in paquet)
                 for (final LienTrouve lien in Wikilien.extraire(l.texte))
-                  if (lien.cible.isNotEmpty)
+                  // Les pièces jointes (`![[carte.png]]`) ne sont pas des
+                  // liens entre fiches.
+                  if (lien.cible.isNotEmpty &&
+                      !Wikilien.visePieceJointe(lien.cible))
                     LiensCompanion.insert(
                       sourceId: l.id,
                       cibleTexte: lien.cible,
@@ -224,13 +227,27 @@ class IndexeurFiches {
 
   /// Noms sous lesquels on peut viser chaque fiche, normalisés, vers son
   /// id. Priorité (comme Obsidian) : nom du fichier, puis titre, puis
-  /// alias.
+  /// alias, puis chemin (`[[Lieux/Niani]]`, `[[Monde/Lieux/Niani]]`).
   Future<Map<String, String>> nomsDesFiches() async {
     final Map<String, String> noms = <String, String>{};
+    final List<EntiteIndexee> fiches = await index.select(index.entites).get();
+    // Chemins les plus longs d'abord : en cas d'ambiguïté sur un suffixe,
+    // la fiche la moins profonde l'emporte (comme Obsidian).
+    final List<EntiteIndexee> parProfondeur = <EntiteIndexee>[...fiches]
+      ..sort(
+        (EntiteIndexee a, EntiteIndexee b) => '/'
+            .allMatches(b.chemin)
+            .length
+            .compareTo('/'.allMatches(a.chemin).length),
+      );
+    for (final EntiteIndexee f in parProfondeur) {
+      for (final String cle in Wikilien.clesChemin(f.chemin)) {
+        noms[cle] = f.id;
+      }
+    }
     for (final AliasIndexe a in await index.select(index.aliasEntites).get()) {
       noms[Wikilien.normaliser(a.alias)] = a.entiteId;
     }
-    final List<EntiteIndexee> fiches = await index.select(index.entites).get();
     for (final EntiteIndexee f in fiches) {
       noms[Wikilien.normaliser(f.titre)] = f.id;
     }
@@ -254,7 +271,7 @@ class IndexeurFiches {
     // coûtaient un aller-retour vers l'isolate SQLite chacune.
     await index.batch((Batch b) {
       for (final LienIndexe l in liens) {
-        final String? cible = noms[Wikilien.normaliser(l.cibleTexte)];
+        final String? cible = noms[Wikilien.cleCible(l.cibleTexte)];
         if (cible != l.cibleId) {
           b.update(
             index.liens,
@@ -268,7 +285,7 @@ class IndexeurFiches {
         final String? texte = r.cibleTexte;
         final String? cible = texte == null
             ? null
-            : noms[Wikilien.normaliser(texte)];
+            : noms[Wikilien.cleCible(texte)];
         if (cible != r.cibleId) {
           b.update(
             index.relations,
@@ -317,7 +334,8 @@ class IndexeurFiches {
   /// Met l'index en accord avec les fichiers du coffre : fiches nouvelles
   /// ou modifiées (empreinte différente) réindexées, fiches disparues
   /// retirées. Les fiches sans `id:` (Obsidian) sont comptées mais pas
-  /// indexées : l'import du lot 6 leur attribuera un identifiant.
+  /// indexées : l’adoption (`AdoptionNotes`) leur attribue un
+  /// identifiant.
   Future<BilanSynchronisation> synchroniser(EntiteRepository depot) async {
     final List<EntiteIndexee> lignes = await index.select(index.entites).get();
     final Map<String, EntiteIndexee> parChemin = <String, EntiteIndexee>{
@@ -380,6 +398,107 @@ class IndexeurFiches {
       sansIdentifiant: sansId,
       illisibles: illisibles,
     );
+  }
+
+  /// Réindexe seulement les fichiers [chemins] (relatifs) : ceux qui
+  /// ont changé (empreinte) sont relus, ceux qui ont disparu sont
+  /// retirés. Sert à la surveillance des modifications externes.
+  Future<BilanSynchronisation> synchroniserChemins(
+    EntiteRepository depot,
+    Iterable<String> chemins,
+  ) async {
+    int indexees = 0;
+    int inchangees = 0;
+    int retirees = 0;
+    int sansId = 0;
+    int illisibles = 0;
+    final List<FicheAIndexer> aIndexer = <FicheAIndexer>[];
+    final Set<String> uniques = chemins.toSet();
+    final Map<String, EntiteIndexee> parChemin = <String, EntiteIndexee>{
+      for (final List<String> paquet in _paquetsTextes(uniques.toList()))
+        for (final EntiteIndexee e in await (index.select(
+          index.entites,
+        )..where(($EntitesTable t) => t.chemin.isIn(paquet))).get())
+          e.chemin: e,
+    };
+
+    for (final String chemin in uniques) {
+      final File fichier = File(depot.absolu(chemin));
+      final EntiteIndexee? ligne = parChemin[chemin];
+      if (!fichier.existsSync()) {
+        if (ligne != null) {
+          await retirer(ligne.id, resoudre: false);
+          retirees++;
+        }
+        continue;
+      }
+      final String texte;
+      try {
+        texte = await fichier.readAsString();
+      } on FileSystemException {
+        illisibles++;
+        continue;
+      } on FormatException {
+        illisibles++;
+        continue;
+      }
+      if (ligne != null && ligne.hashContenu == empreinte(texte)) {
+        inchangees++;
+        continue;
+      }
+      switch (SerialiseurFiche.lire(texte, chemin: chemin)) {
+        case Succes<Entite>(valeur: final Entite e) when e.id != null:
+          aIndexer.add((
+            entite: e,
+            texte: texte,
+            modifieLe: fichier.lastModifiedSync(),
+          ));
+          indexees++;
+        case Succes<Entite>():
+          sansId++;
+          if (ligne != null) {
+            await retirer(ligne.id, resoudre: false);
+            retirees++;
+          }
+        case Echec<Entite>():
+          // YAML cassé pendant une saisie dans un autre éditeur : on garde
+          // la dernière version indexée.
+          illisibles++;
+      }
+    }
+    await indexerLot(aIndexer, resoudre: false);
+    if (indexees > 0 || retirees > 0) await resoudreCibles();
+    return (
+      indexees: indexees,
+      inchangees: inchangees,
+      retirees: retirees,
+      sansIdentifiant: sansId,
+      illisibles: illisibles,
+    );
+  }
+
+  /// Réindexation COMPLÈTE : l'index des fiches est vidé puis reconstruit
+  /// à partir des fichiers (index douteux, après une restauration…).
+  Future<BilanSynchronisation> reconstruire(EntiteRepository depot) async {
+    await index.transaction(() async {
+      await index.delete(index.relations).go();
+      await index.delete(index.liens).go();
+      await index.delete(index.entiteTags).go();
+      await index.delete(index.aliasEntites).go();
+      await index.delete(index.entites).go();
+      await index.delete(index.tags).go();
+      await index.customStatement('DELETE FROM ${IndexCoffre.tableRecherche}');
+    });
+    return await synchroniser(depot);
+  }
+
+  static Iterable<List<String>> _paquetsTextes(List<String> valeurs) sync* {
+    for (int i = 0; i < valeurs.length; i += _taillePaquet) {
+      yield valeurs.sublist(
+        i,
+        i + _taillePaquet > valeurs.length ? valeurs.length : i + _taillePaquet,
+      );
+    }
   }
 
   /// Supprime les tags qui ne sont plus utilisés par aucune fiche.

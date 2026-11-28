@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:projet_univers/core/domain/relations_natives.dart';
 import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
@@ -6,6 +8,7 @@ import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
+import 'package:projet_univers/features/coffres/application/surveillance_coffre.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
@@ -84,6 +87,45 @@ Future<BilanSynchronisation?> synchronisationFiches(Ref ref) async {
     JournalErreurs.consigner(failure);
   }
   return r.valeurOuNull;
+}
+
+/// Source des événements de fichiers ; `null` : surveillance du système
+/// (remplacée dans les tests).
+@Riverpod(keepAlive: true)
+FabriqueSurveillance? fabriqueSurveillance(Ref ref) => null;
+
+/// Modifications faites HORS de l'appli dans le coffre ouvert : chaque
+/// lot est d'abord appliqué à l'index (fiches touchées réindexées), puis
+/// émis (une fiche ouverte peut alors se recharger).
+///
+/// La surveillance tourne tant que quelqu'un écoute (l'espace de
+/// travail).
+@riverpod
+Stream<LotChangements> changementsExternes(Ref ref) {
+  final String? racine = ref.watch(
+    coffreOuvertControleurProvider.select(
+      (CoffreOuvert? o) => o?.coffre.racine,
+    ),
+  );
+  final EntiteService? service = ref.watch(entiteServiceProvider);
+  if (racine == null || service == null) {
+    return const Stream<LotChangements>.empty();
+  }
+  final SurveillanceCoffre surveillance = SurveillanceCoffre(
+    racine: racine,
+    fabrique: ref.watch(fabriqueSurveillanceProvider),
+  );
+  ref.onDispose(() => unawaited(surveillance.fermer()));
+  surveillance.demarrer();
+  return surveillance.changements.asyncMap((LotChangements lot) async {
+    final Result<BilanSynchronisation> r = lot.complet
+        ? await service.synchroniser()
+        : await service.synchroniserChemins(lot.chemins);
+    if (r case Echec<BilanSynchronisation>(:final Failure failure)) {
+      JournalErreurs.consigner(failure);
+    }
+    return lot;
+  });
 }
 
 /// Fiches indexées du coffre ouvert (avec leurs tags), triées par titre,

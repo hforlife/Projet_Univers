@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
@@ -7,6 +8,9 @@ import 'package:projet_univers/features/coffres/data/archive_coffre.dart';
 import 'package:projet_univers/features/coffres/data/coffre_repository.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/coffre.dart';
+import 'package:projet_univers/features/entites/data/entite_repository.dart';
+import 'package:projet_univers/features/entites/domain/registre_types.dart';
+import 'package:projet_univers/features/import/application/adoption_notes.dart';
 
 /// Ouvre l'index SQLite d'un fichier (remplaçable dans les tests).
 typedef OuvreurIndex = IndexCoffre Function(File fichier);
@@ -33,13 +37,34 @@ class CoffreService {
       await (await _depot.ouvrir(racine)).flatMapAsync(_ouvrirIndex);
 
   /// Extrait [zip] dans [dossierParent] puis ouvre le coffre obtenu.
+  ///
+  /// Le dossier extrait est une copie neuve : ses notes sans identifiant
+  /// (coffre Obsidian zippé) sont adoptées avant l'ouverture.
   Future<Result<CoffreOuvert>> importerZip({
     required String zip,
     required String dossierParent,
-  }) async => await (await _archive.importer(
-    zip: zip,
-    dossierParent: dossierParent,
-  )).flatMapAsync(ouvrir);
+  }) async =>
+      await (await _archive.importer(
+        zip: zip,
+        dossierParent: dossierParent,
+      )).flatMapAsync((String racine) async {
+        try {
+          await AdoptionNotes(RegistreTypes.natif())
+              .adopter(EntiteRepository(racine));
+        } on Object catch (erreur, pile) {
+          // Le coffre reste utilisable : les notes non adoptées seront
+          // signalées dans l'explorateur.
+          JournalErreurs.consigner(
+            EchecFichier(
+              message: 'Adoption des notes importées incomplète.',
+              chemin: racine,
+              cause: erreur,
+              pileAppels: pile,
+            ),
+          );
+        }
+        return await ouvrir(racine);
+      });
 
   /// Exporte le coffre ouvert dans le fichier [destination].
   Future<Result<String>> exporterZip(

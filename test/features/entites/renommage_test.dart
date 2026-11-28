@@ -1,3 +1,8 @@
+// Le critère du lot 3 (500 fiches) est l'exactitude, pas la durée :
+// 2 minutes par test pour les machines chargées.
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Variable;

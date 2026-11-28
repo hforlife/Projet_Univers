@@ -18,15 +18,23 @@ class ArchiveCoffre {
   const new();
 
   /// Fichiers jamais exportés : l'index (reconstructible, et peut-être
-  /// en cours d'écriture) et les fichiers temporaires.
+  /// en cours d'écriture), les sauvegardes (une archive ne contient pas
+  /// les archives précédentes) et les fichiers temporaires.
   static bool estExclu(String cheminRelatifPosix) {
-    final String nom = p.posix.basename(cheminRelatifPosix);
     final String index = p.posix.join(
       StructureCoffre.dossierTechnique,
       StructureCoffre.fichierIndex,
     );
+    const String sauvegardes =
+        '${StructureCoffre.dossierTechnique}/'
+        '${StructureCoffre.dossierSauvegardes}/';
     return cheminRelatifPosix.startsWith(index) ||
-        nom.startsWith(EcritureAtomique.prefixeTemporaire);
+        cheminRelatifPosix.startsWith(sauvegardes) ||
+        p.posix
+            .split(cheminRelatifPosix)
+            .any(
+              (String s) => s.startsWith(EcritureAtomique.prefixeTemporaire),
+            );
   }
 
   /// Écrit le coffre [racine] dans le ZIP [destination].
@@ -91,6 +99,41 @@ class ArchiveCoffre {
     final Directory extraction = Directory(
       p.join(dossierParent, '${EcritureAtomique.prefixeTemporaire}${Ulid()}'),
     );
+    final Result<String> r = await extraire(zip: zip, dossier: extraction.path);
+    if (r case Echec<String>(:final Failure failure)) {
+      return Echec<String>(failure);
+    }
+    try {
+      final String nom = _nomImporte(
+        extraction.path,
+        zip: zip,
+        prefixe: r.valeurOuNull!,
+      );
+      final String destination = cheminLibre(dossierParent, nom);
+      await extraction.rename(destination);
+      return Succes<String>(destination);
+    } on Object catch (erreur, pile) {
+      _supprimer(extraction);
+      return Echec<String>(
+        EchecFichier(
+          message: 'Import de l’archive impossible.',
+          chemin: zip,
+          cause: erreur,
+          pileAppels: pile,
+        ),
+      );
+    }
+  }
+
+  /// Extrait le contenu du coffre archivé dans [zip] vers [dossier]
+  /// (créé), sans le dossier de premier niveau éventuel, dont le nom est
+  /// renvoyé (`MonUnivers/`, ou chaîne vide). Les fichiers exclus
+  /// ([estExclu]) sont ignorés. En cas d'échec, [dossier] est supprimé.
+  Future<Result<String>> extraire({
+    required String zip,
+    required String dossier,
+  }) async {
+    final Directory extraction = Directory(dossier);
     final InputFileStream flux;
     try {
       flux = InputFileStream(zip);
@@ -150,15 +193,7 @@ class ArchiveCoffre {
           await sortie.close();
         }
       }
-
-      final String nom = _nomImporte(
-        extraction.path,
-        zip: zip,
-        prefixe: prefixe,
-      );
-      final String destination = _cheminLibre(dossierParent, nom);
-      await extraction.rename(destination);
-      return Succes<String>(destination);
+      return Succes<String>(prefixe);
     } on _CheminDangereux catch (erreur, pile) {
       _supprimer(extraction);
       return Echec<String>(
@@ -173,7 +208,7 @@ class ArchiveCoffre {
       _supprimer(extraction);
       return Echec<String>(
         EchecFichier(
-          message: 'Import de l’archive impossible.',
+          message: 'Extraction de l’archive impossible.',
           chemin: zip,
           cause: erreur,
           pileAppels: pile,
@@ -231,7 +266,8 @@ class ArchiveCoffre {
     return depuisZip.isEmpty ? 'Coffre importé' : depuisZip;
   }
 
-  static String _cheminLibre(String dossierParent, String nom) {
+  /// `dossierParent/nom`, ou `nom (2)`, `nom (3)`… si déjà pris.
+  static String cheminLibre(String dossierParent, String nom) {
     String candidat = p.join(dossierParent, nom);
     int numero = 2;
     while (FileSystemEntity.typeSync(candidat) !=

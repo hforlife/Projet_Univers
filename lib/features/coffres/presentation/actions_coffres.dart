@@ -8,6 +8,9 @@ import 'package:projet_univers/features/coffres/application/coffres_providers.da
 import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
 import 'package:projet_univers/features/coffres/presentation/widgets/liste_coffres_locaux.dart';
+import 'package:projet_univers/features/import/application/import_obsidian.dart';
+import 'package:projet_univers/features/import/application/import_providers.dart';
+import 'package:projet_univers/features/import/presentation/bilan_import_dialogue.dart';
 
 /// Actions sur les coffres déclenchées depuis l'interface : dialogue,
 /// opération, puis navigation ou message d'erreur.
@@ -49,6 +52,41 @@ abstract final class ActionsCoffres {
         .read(coffreOuvertControleurProvider.notifier)
         .importerZip(zip: zip, dossierParent: parent);
     if (context.mounted) _apresOuverture(context, r);
+  }
+
+  /// Demande un coffre Obsidian (dossier), le COPIE dans le dossier des
+  /// coffres en adoptant ses notes, ouvre la copie et affiche le bilan.
+  /// Le dossier d'origine n'est pas modifié.
+  static Future<void> importerObsidian(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final PlateformeCoffres plateforme = ref.read(plateformeCoffresProvider);
+    final String? source = await plateforme.choisirDossier();
+    if (source == null || !context.mounted) return;
+    final String parent = await plateforme.dossierCoffresParDefaut();
+    if (!context.mounted) return;
+    final Result<BilanImport> r = await AttenteImport.pendant(
+      context,
+      ref.read(importeurObsidianProvider)(
+        source: source,
+        dossierParent: parent,
+      ),
+    );
+    if (!context.mounted) return;
+    switch (r) {
+      case Echec<BilanImport>(:final failure):
+        afficherEchec(context, failure);
+      case Succes<BilanImport>(valeur: final BilanImport bilan):
+        final Result<CoffreOuvert> ouvert = await ref
+            .read(coffreOuvertControleurProvider.notifier)
+            .ouvrir(bilan.racine);
+        if (!context.mounted) return;
+        _apresOuverture(context, ouvert);
+        if (ouvert case Succes<CoffreOuvert>()) {
+          await BilanImportDialogue.afficher(context, bilan);
+        }
+    }
   }
 
   static void _apresOuverture(BuildContext context, Result<CoffreOuvert> r) {

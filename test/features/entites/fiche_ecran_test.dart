@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/routing/routeur_provider.dart';
+import 'package:projet_univers/features/coffres/application/surveillance_coffre.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
@@ -61,6 +62,10 @@ void main() {
   });
   tearDown(() => index.close());
 
+  late StreamController<LotChangements> externes;
+  setUp(() => externes = StreamController<LotChangements>.broadcast());
+  tearDown(() => externes.close());
+
   Future<void> ouvrirFiche(
     WidgetTester tester, {
     Size taille = const Size(1400, 900),
@@ -70,7 +75,10 @@ void main() {
     addTearDown(tester.view.reset);
     final ProviderContainer c = await monterApp(
       tester,
-      overrides: [entiteServiceProvider.overrideWithValue(service)],
+      overrides: [
+        entiteServiceProvider.overrideWithValue(service),
+        changementsExternesProvider.overrideWith((Ref ref) => externes.stream),
+      ],
     );
     unawaited(
       c
@@ -174,5 +182,59 @@ void main() {
     await tester.pump();
     expect(find.text('Rétroliens'), findsOneWidget);
     await demonter(tester);
+  });
+
+  group('Modification hors de l’appli', () {
+    const String externe =
+        '---\nid: 01JD3Q8Z5K7M2N4P6R8T0V2X00\ntype: personnage\n'
+        'titre: Soundiata Keïta\n---\nRoi du [[Mali]].\n';
+
+    Future<void> signaler(WidgetTester tester) async {
+      externes.add((chemins: <String>{chemin}, complet: false));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('sans frappe en attente : la fiche se recharge', (
+      WidgetTester tester,
+    ) async {
+      await ouvrirFiche(tester);
+      // L'appli voit aussi ses propres écritures : sans effet.
+      await signaler(tester);
+      expect(find.text('Soundiata Keïta'), findsNothing);
+
+      service.fichiers[chemin] = externe;
+      await signaler(tester);
+      expect(find.text('Soundiata Keïta'), findsWidgets);
+      expect(
+        find.text('Fiche rechargée : elle a été modifiée hors de l’appli.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(ClesFicheEcran.conflitExterne), findsNothing);
+      await demonter(tester);
+    });
+
+    testWidgets('avec des frappes en attente : l’auteur choisit', (
+      WidgetTester tester,
+    ) async {
+      await ouvrirFiche(tester);
+      await tester.enterText(find.byKey(ClesFicheEcran.titre), 'Mari Djata');
+      await tester.pump();
+      service.fichiers[chemin] = externe;
+      await signaler(tester);
+      expect(find.byKey(ClesFicheEcran.conflitExterne), findsOneWidget);
+      // Rien n'a été écrasé dans un sens ou dans l'autre.
+      expect(service.enregistrements, isEmpty);
+
+      await tester.tap(find.text('Recharger le fichier'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(ClesFicheEcran.conflitExterne), findsNothing);
+      expect(find.text('Soundiata Keïta'), findsWidgets);
+      // La version externe est gardée : plus rien à enregistrer.
+      await tester.pump(const Duration(seconds: 3));
+      expect(service.enregistrements, isEmpty);
+      await demonter(tester);
+    });
   });
 }

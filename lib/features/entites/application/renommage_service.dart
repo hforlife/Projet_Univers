@@ -178,8 +178,18 @@ class RenommageService {
     }
 
     // Résolution des noms, comme Obsidian : nom de fichier, puis titre,
-    // puis alias.
+    // puis alias, puis chemin (`[[Lieux/Niani]]`).
     final Map<String, String> noms = <String, String>{};
+    final List<String> parProfondeur = <String>[...fiches.keys]
+      ..sort(
+        (String a, String b) =>
+            '/'.allMatches(b).length.compareTo('/'.allMatches(a).length),
+      );
+    for (final String c in parProfondeur) {
+      for (final String cle in Wikilien.clesChemin(c)) {
+        noms[cle] = c;
+      }
+    }
     fiches.forEach((String c, Entite? e) {
       for (final String a in e?.alias ?? const <String>[]) {
         noms[Wikilien.normaliser(a)] = c;
@@ -200,9 +210,22 @@ class RenommageService {
       Wikilien.normaliser(fiche.titre),
       Wikilien.normaliser(p.posix.basenameWithoutExtension(chemin)),
     };
+    final Set<String> anciensChemins = Wikilien.clesChemin(chemin).toSet();
+    final List<String> nouveauxSegments =
+        (nouveauChemin.endsWith('.md')
+                ? nouveauChemin.substring(0, nouveauChemin.length - 3)
+                : nouveauChemin)
+            .split('/');
     String? cibleDe(LienTrouve l) {
-      final String n = Wikilien.normaliser(l.cible);
-      return anciensNoms.contains(n) && noms[n] == chemin ? nouveauNom : null;
+      final String n = Wikilien.cleCible(l.cible);
+      if (noms[n] != chemin) return null;
+      if (anciensNoms.contains(n)) return nouveauNom;
+      if (anciensChemins.contains(n)) {
+        // Lien par chemin : même nombre de dossiers, nouveau nom.
+        final int k = n.split('/').length;
+        return nouveauxSegments.sublist(nouveauxSegments.length - k).join('/');
+      }
+      return null;
     }
 
     final List<_Ecriture> ecritures = <_Ecriture>[];

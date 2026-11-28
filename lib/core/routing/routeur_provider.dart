@@ -9,6 +9,7 @@ import 'package:projet_univers/features/entites/presentation/manuscrit_screen.da
 import 'package:projet_univers/features/espace/presentation/espace_screen.dart';
 import 'package:projet_univers/features/graphe/presentation/graphe_screen.dart';
 import 'package:projet_univers/features/parametres/presentation/parametres_screen.dart';
+import 'package:projet_univers/features/sauvegardes/presentation/sauvegardes_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'routeur_provider.g.dart';
@@ -56,6 +57,12 @@ GoRouter routeur(Ref ref) {
         builder: (BuildContext context, GoRouterState state) => GrapheScreen(
           centre: state.uri.queryParameters[RouteApp.parametreCentre],
         ),
+      ),
+      GoRoute(
+        path: RouteApp.sauvegardes.chemin,
+        name: RouteApp.sauvegardes.name,
+        builder: (BuildContext context, GoRouterState state) =>
+            const SauvegardesScreen(),
       ),
       GoRoute(
         path: RouteApp.parametres.chemin,

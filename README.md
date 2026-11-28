@@ -82,8 +82,15 @@ lib/
     theme/                tokens de design, thèmes M3, couleurs par type
     widgets/              widgets génériques
   features/<feature>/{data,domain,application,presentation}
-    coffres/              création, ouverture, index Drift, récents, ZIP
+    coffres/              création, ouverture, index Drift, récents, ZIP,
+                          surveillance des fichiers
+    entites/              fiches, types, éditeur, liens, renommage
+    espace/ recherche/ tags/ graphe/
+    import/               import et adoption des notes Obsidian
+    export/               export PDF d'une fiche
+    sauvegardes/          sauvegardes horodatées et restauration
 prototypes/               démos d'éditeur (voir DECISION_EDITEUR.md)
+test/fixtures/coffre_obsidian/   coffre Obsidian de démonstration (lot 6)
 ```
 
 Le code généré (`*.g.dart`, `lib/core/l10n/generated/`) n'est pas versionné.
@@ -109,3 +116,33 @@ MonUnivers/
   dans `Android/data/<appli>/files/Exports/`).
 - Un index illisible ou créé par une version plus récente est supprimé et
   recréé : les fichiers `.md` restent la source de vérité.
+
+## Obsidian, export et sauvegardes
+
+- **Importer un coffre Obsidian** (accueil, ordinateur) : le dossier est
+  COPIÉ dans le dossier des coffres, l'original n'est jamais modifié
+  (`.trash/` et `.git/` exceptés, `.obsidian/` gardé). Chaque note reçoit un
+  `id:` (ULID) et, s'il manque, un `type:` déduit du dossier (même en anglais
+  ou en profondeur : `Characters/`, `Monde/Lieux/`), des tags, sinon
+  « note ». Rien d'autre ne change : corps, liens, commentaires YAML, BOM,
+  fins de ligne. Les liens se résolvent comme dans Obsidian : nom de
+  fichier, chemin (`[[Lieux/Niani]]`), `.md` facultatif, casse ignorée ;
+  les pièces jointes (`![[carte.png]]`) ne sont pas des liens entre fiches.
+  Sur Android, un coffre Obsidian zippé est adopté de la même façon.
+- **Ouvrir un vault Obsidian tel quel** : ses notes sans `id:` sont
+  signalées dans l'explorateur, avec un bouton « Intégrer ».
+- **Modifications hors de l'appli** (Obsidian, éditeur, synchronisation) :
+  surveillées tant que le coffre est ouvert ; les notes touchées sont
+  réindexées (empreinte `hash_contenu`). Une fiche ouverte se recharge, ou
+  un bandeau propose de choisir si elle avait des frappes en attente.
+  Palette : « Reconstruire l'index » pour une réindexation complète.
+- **Export** : ZIP du coffre (sans index ni sauvegardes) ; PDF d'une fiche
+  (menu de la fiche) avec champs, relations, tags, images et Markdown, en
+  Noto Sans (lettres ouest-africaines comprises, licence OFL dans
+  `assets/polices/`).
+- **Sauvegardes** : ZIP horodatés dans `.univers/sauvegardes/`, faits
+  automatiquement toutes les 10 minutes si le coffre a changé ; les 10
+  dernières sont gardées. L'écran « Sauvegardes » (icône horloge) permet
+  d'en faire une tout de suite ou de restaurer : l'état actuel est d'abord
+  sauvegardé, la restauration se défait donc en restaurant cette
+  sauvegarde.

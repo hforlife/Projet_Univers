@@ -5,6 +5,7 @@ import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/features/accueil/presentation/widgets/apercu_types_fiches.dart';
+import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/presentation/actions_coffres.dart';
 import 'package:projet_univers/features/coffres/presentation/widgets/section_coffres_recents.dart';
 
@@ -80,6 +81,18 @@ class AccueilScreen extends ConsumerWidget {
                         icon: const Icon(Icons.unarchive_outlined),
                         label: Text(l10n.accueilImporterZip),
                       ),
+                      // Android : pas de sélecteur de dossier libre ; un
+                      // coffre Obsidian s'importe en ZIP.
+                      if (!ref
+                          .watch(plateformeCoffresProvider)
+                          .coffresDansDossierAppli)
+                        TextButton.icon(
+                          key: const Key('accueil.importerObsidian'),
+                          onPressed: () =>
+                              ActionsCoffres.importerObsidian(context, ref),
+                          icon: const Icon(Icons.drive_folder_upload_outlined),
+                          label: Text(l10n.accueilImporterObsidian),
+                        ),
                     ],
                   ),
                   const SizedBox(height: Espacements.xl),

@@ -85,6 +85,47 @@ abstract final class Wikilien {
   /// Clé de comparaison des noms de fiches : Obsidian ignore la casse.
   static String normaliser(String nom) => nom.trim().toLowerCase();
 
+  /// Clé de recherche de la fiche visée par [cible], comme Obsidian :
+  /// casse ignorée, `.md` final et `/` initial facultatifs, `\` lu comme
+  /// `/` (`[[Lieux/Niani.md]]` → `lieux/niani`).
+  static String cleCible(String cible) {
+    String n = normaliser(cible).replaceAll(r'\', '/');
+    while (n.startsWith('/')) {
+      n = n.substring(1);
+    }
+    if (n.endsWith('.md')) n = n.substring(0, n.length - 3);
+    return n;
+  }
+
+  /// Extensions des pièces jointes qu'Obsidian sait lier ou intégrer.
+  static const Set<String> extensionsJointes = <String>{
+    'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'avif', //
+    'pdf', 'mp3', 'wav', 'ogg', 'm4a', 'flac', 'webm', 'mp4', 'mov', 'mkv',
+    'ogv', 'canvas', 'excalidraw', 'base',
+  };
+
+  /// Vrai si [cible] vise une pièce jointe (`carte.png`, `plan.pdf`)
+  /// et non une fiche.
+  static bool visePieceJointe(String cible) {
+    final String nom = cible.split('/').last;
+    final int point = nom.lastIndexOf('.');
+    if (point <= 0) return false;
+    return extensionsJointes.contains(nom.substring(point + 1).toLowerCase());
+  }
+
+  /// Clés sous lesquelles la fiche [cheminRelatif] peut être visée par
+  /// un chemin : le chemin complet sans `.md` puis chaque suffixe qui
+  /// contient un dossier (`a/b/c.md` → `a/b/c`, `b/c`).
+  static List<String> clesChemin(String cheminRelatif) {
+    final String sansExt = cheminRelatif.toLowerCase().endsWith('.md')
+        ? cheminRelatif.substring(0, cheminRelatif.length - 3)
+        : cheminRelatif;
+    final List<String> parties = normaliser(sansExt).split('/');
+    return <String>[
+      for (int i = 0; i < parties.length - 1; i++) parties.sublist(i).join('/'),
+    ];
+  }
+
   /// Tous les liens de [texte], dans l'ordre, hors blocs de code.
   static List<LienTrouve> extraire(String texte) {
     final List<(int, int)> zonesCode = <(int, int)>[
@@ -136,6 +177,27 @@ abstract final class Wikilien {
     if (nombre == 0) return (texte, 0);
     b.write(texte.substring(curseur));
     return (b.toString(), nombre);
+  }
+
+  /// Remplace chaque lien ENTIER de [texte] (crochets compris) par ce
+  /// que renvoie [remplacement] (export : `[[Niani|la cité]]` →
+  /// `la cité`). Renvoie le texte et le nombre de liens remplacés.
+  static (String, int) reecrireEnTexte(
+    String texte,
+    String Function(LienTrouve lien) remplacement,
+  ) {
+    final List<LienTrouve> liens = extraire(texte);
+    if (liens.isEmpty) return (texte, 0);
+    final StringBuffer b = StringBuffer();
+    int curseur = 0;
+    for (final LienTrouve l in liens) {
+      b
+        ..write(texte.substring(curseur, l.debut))
+        ..write(remplacement(l));
+      curseur = l.fin;
+    }
+    b.write(texte.substring(curseur));
+    return (b.toString(), liens.length);
   }
 
   static String _ecrire(LienTrouve l, String cible) {

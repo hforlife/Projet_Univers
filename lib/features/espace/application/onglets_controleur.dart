@@ -72,6 +72,9 @@ class Onglets extends _$Onglets {
     state = EtatOnglets(chemins: chemins, actif: actif);
   }
 
+  /// Ferme tous les onglets (restauration d'une sauvegarde).
+  void toutFermer() => state = const EtatOnglets();
+
   /// Revient à la section (les fiches restent ouvertes).
   void afficherSection() => state = EtatOnglets(chemins: state.chemins);
 

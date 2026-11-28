@@ -16,7 +16,9 @@ import 'package:projet_univers/features/coffres/application/coffres_providers.da
 import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
 import 'package:projet_univers/features/coffres/domain/coffre.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
+import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
 import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
 import 'package:projet_univers/features/entites/presentation/fiche_screen.dart';
@@ -27,6 +29,7 @@ import 'package:projet_univers/features/espace/presentation/explorateur_vue.dart
 import 'package:projet_univers/features/espace/presentation/palette_commandes.dart';
 import 'package:projet_univers/features/graphe/presentation/graphe_vue.dart';
 import 'package:projet_univers/features/recherche/presentation/recherche_vue.dart';
+import 'package:projet_univers/features/sauvegardes/application/sauvegardes_providers.dart';
 import 'package:projet_univers/features/tags/presentation/arbre_tags_vue.dart';
 
 /// Clés des widgets, pour les tests.
@@ -94,6 +97,16 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
           lancer: () => unawaited(_exporter(coffre)),
         ),
         ActionPalette(
+          libelle: l10n.sauvegardesTitre,
+          icone: Icons.history_outlined,
+          lancer: () => unawaited(context.push(RouteApp.sauvegardes.chemin)),
+        ),
+        ActionPalette(
+          libelle: l10n.espaceReconstruireIndex,
+          icone: Icons.manage_search_outlined,
+          lancer: () => unawaited(_reconstruireIndex()),
+        ),
+        ActionPalette(
           libelle: l10n.actionParametres,
           icone: Icons.settings_outlined,
           lancer: () => unawaited(context.push(RouteApp.parametres.chemin)),
@@ -124,6 +137,26 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
   Future<void> _fermerCoffre() async {
     await ref.read(coffreOuvertControleurProvider.notifier).fermer();
     if (mounted) context.go(RouteApp.accueil.chemin);
+  }
+
+  /// Vide l'index et le reconstruit à partir des fichiers.
+  Future<void> _reconstruireIndex() async {
+    final EntiteService? service = ref.read(entiteServiceProvider);
+    if (service == null) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messager = ScaffoldMessenger.of(context)
+      ..showSnackBar(SnackBar(content: Text(l10n.espaceIndexEnCours)));
+    final Result<BilanSynchronisation> r = await service.reconstruireIndex();
+    if (!mounted) return;
+    messager.hideCurrentSnackBar();
+    switch (r) {
+      case Succes<BilanSynchronisation>(:final BilanSynchronisation valeur):
+        messager.showSnackBar(
+          SnackBar(content: Text(l10n.espaceIndexReconstruit(valeur.indexees))),
+        );
+      case Echec<BilanSynchronisation>(:final failure):
+        afficherEchec(context, failure);
+    }
   }
 
   Future<void> _exporter(Coffre coffre) async {
@@ -198,6 +231,10 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
 
     final Coffre coffre = ouvert.coffre;
     final EtatOnglets onglets = ref.watch(ongletsProvider);
+    // Tant que l'espace est affiché : réindexation des fichiers modifiés
+    // hors de l'appli, et sauvegardes automatiques.
+    ref.listen(changementsExternesProvider, (_, _) {});
+    ref.watch(sauvegardeAutomatiqueProvider);
     final bool grand =
         MediaQuery.sizeOf(context).width >= ActionsFiches.largeurOnglets;
     final bool sectionVisible = !grand || onglets.actif == null;
@@ -215,6 +252,11 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
           tooltip: l10n.espaceExporter,
           icon: const Icon(Icons.archive_outlined),
           onPressed: () => _exporter(coffre),
+        ),
+        IconButton(
+          tooltip: l10n.sauvegardesTitre,
+          icon: const Icon(Icons.history_outlined),
+          onPressed: () => context.push(RouteApp.sauvegardes.chemin),
         ),
         IconButton(
           tooltip: l10n.espaceFermer,

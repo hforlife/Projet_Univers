@@ -52,7 +52,7 @@ abstract final class ActionsFiches {
   /// Chemin de la fiche qui répond au nom [nom] (titre ou alias, sans
   /// tenir compte de la casse), ou `null`.
   static String? cheminPourNom(List<NomFiche> noms, String nom) {
-    final String n = Wikilien.normaliser(nom);
+    final String n = Wikilien.cleCible(nom);
     String? parAlias;
     for (final NomFiche f in noms) {
       if (Wikilien.normaliser(f.nom) != n) continue;
@@ -65,7 +65,17 @@ abstract final class ActionsFiches {
       );
       if (fichier == n) return f.chemin;
     }
-    return parAlias;
+    if (parAlias != null || !n.contains('/')) return parAlias;
+    // Lien par chemin (`[[Lieux/Niani]]`) : la fiche la moins profonde.
+    String? parChemin;
+    for (final NomFiche f in noms) {
+      if (f.estAlias || !Wikilien.clesChemin(f.chemin).contains(n)) continue;
+      if (parChemin == null ||
+          '/'.allMatches(f.chemin).length < '/'.allMatches(parChemin).length) {
+        parChemin = f.chemin;
+      }
+    }
+    return parChemin;
   }
 
   /// Clic sur un lien `[[nom]]` : ouvre la fiche, ou propose de la créer

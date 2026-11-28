@@ -9,6 +9,7 @@ class PlateformeFactice implements PlateformeCoffres {
     this.imageChoisie,
     this.zipChoisi,
     this.destinationZip,
+    this.destinationPdf,
   });
 
   final String dossierParDefaut;
@@ -17,6 +18,7 @@ class PlateformeFactice implements PlateformeCoffres {
   String? imageChoisie;
   String? zipChoisi;
   String? destinationZip;
+  String? destinationPdf;
 
   @override
   bool get coffresDansDossierAppli => android;
@@ -40,4 +42,8 @@ class PlateformeFactice implements PlateformeCoffres {
   @override
   Future<String?> choisirDestinationZip({required String nomSuggere}) async =>
       destinationZip;
+
+  @override
+  Future<String?> choisirDestinationPdf({required String nomSuggere}) async =>
+      destinationPdf;
 }

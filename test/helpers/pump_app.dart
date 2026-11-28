@@ -6,7 +6,10 @@ import 'package:projet_univers/app/projet_univers_app.dart';
 import 'package:projet_univers/core/preferences/shared_preferences_provider.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
+import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/sauvegardes/application/sauvegardes_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:watcher/watcher.dart';
 
 import 'plateforme_factice.dart';
 
@@ -28,6 +31,12 @@ Future<ProviderContainer> monterApp(
       plateformeCoffresProvider.overrideWithValue(
         plateforme ?? PlateformeFactice(dossierParDefaut: '/coffres-test'),
       ),
+      // Pas de vraie surveillance de fichiers sous la fausse horloge.
+      fabriqueSurveillanceProvider.overrideWithValue(
+        (String _) => const Stream<WatchEvent>.empty(),
+      ),
+      // Ni sauvegarde automatique (minuteurs) ni compression en isolate.
+      reglageSauvegardeAutoProvider.overrideWithValue(null),
       ...overrides,
     ],
   );
