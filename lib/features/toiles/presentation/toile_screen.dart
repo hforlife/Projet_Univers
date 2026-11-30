@@ -32,6 +32,7 @@ import 'package:projet_univers/features/toiles/domain/connexion_toile.dart';
 import 'package:projet_univers/features/toiles/domain/donnees_carte_fiche.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
 import 'package:projet_univers/features/toiles/domain/generation_toile.dart';
+import 'package:projet_univers/features/toiles/domain/geometrie_toile.dart';
 import 'package:projet_univers/features/toiles/domain/toile.dart';
 import 'package:projet_univers/features/toiles/presentation/editeur_toile_vue.dart';
 import 'package:projet_univers/features/toiles/presentation/ressources_toile.dart';
@@ -321,8 +322,21 @@ class _ToileScreenState extends ConsumerState<ToileScreen> {
 
   // --- Ajouts -------------------------------------------------------------
 
-  void _poserFiche(ResumeFiche f, Offset monde) =>
-      _editeur?.ajouterFichier(f.chemin, monde, entiteId: f.id);
+  void _poserFiche(ResumeFiche f, Offset monde) {
+    final ApercuCarteFiche? apercu = _ressources?.fiche(f.chemin);
+    _editeur?.ajouterFichier(
+      f.chemin,
+      monde,
+      entiteId: f.id,
+      // Hauteur selon le contenu : pas de grand vide sous 2 champs.
+      hauteur: apercu == null
+          ? 220
+          : GeometrieToile.hauteurCarteFiche(
+              champs: apercu.champs.length,
+              image: apercu.image != null,
+            ),
+    );
+  }
 
   Future<void> _choisirFiche() async {
     final ResumeFiche? f = await showModalBottomSheet<ResumeFiche>(

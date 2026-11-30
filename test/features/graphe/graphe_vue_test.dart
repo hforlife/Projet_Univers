@@ -45,8 +45,11 @@ final GrapheDonnees grapheTest = GrapheDonnees.construire(
 void main() {
   late MoteurLocal moteur;
 
-  Future<void> monter(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1200, 800);
+  Future<void> monter(
+    WidgetTester tester, {
+    Size taille = const Size(900, 800),
+  }) async {
+    tester.view.physicalSize = taille;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -157,6 +160,54 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(_Rappel.journal, <String>['Personnages/Soundiata.md']);
     await demonter(tester);
+  });
+
+  testWidgets('grand écran : filtres, dispositions, fiche et chemin', (
+    WidgetTester tester,
+  ) async {
+    await monter(tester, taille: const Size(1500, 900));
+    // Panneau de gauche : types et relations, cochés.
+    expect(find.byKey(ClesGraphe.type('personnage')), findsOneWidget);
+    expect(find.byKey(ClesGraphe.relation('membre_de')), findsOneWidget);
+    expect(find.byKey(ClesGraphe.disposition), findsOneWidget);
+
+    // Décocher les personnages les retire du graphe.
+    final String avant = tester
+        .widget<Text>(find.textContaining('nœuds'))
+        .data!;
+    await tester.tap(find.byKey(ClesGraphe.type('personnage')));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(
+      tester.widget<Text>(find.textContaining('nœuds')).data,
+      isNot(avant),
+    );
+    await tester.tap(find.byKey(ClesGraphe.type('personnage')));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    // Disposition calculée : radiale.
+    await tester.tap(find.text('Radial'));
+    await tester.pump();
+
+    // Sélection par la recherche : le panneau de droite s'ouvre.
+    await tester.enterText(find.byKey(ClesGraphe.recherche), 'Sound');
+    await tester.pump();
+    await tester.tap(find.text('Soundiata').last);
+    await tester.pump();
+    expect(find.byKey(ClesGraphe.carte), findsOneWidget);
+    expect(find.text('Ouvrir la fiche'), findsOneWidget);
+
+    // Chemin le plus court vers Kirina.
+    await tester.enterText(find.byKey(ClesGraphe.chemin), 'Kir');
+    await tester.pump();
+    await tester.tap(find.text('Kirina').last);
+    await tester.pump();
+    expect(find.byKey(ClesGraphe.cheminTrouve), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 }
 

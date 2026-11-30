@@ -26,6 +26,7 @@ import 'package:projet_univers/features/espace/domain/section_espace.dart';
 import 'package:projet_univers/features/espace/presentation/coque_espace.dart';
 import 'package:projet_univers/features/espace/presentation/espace_screen.dart';
 import 'package:projet_univers/features/espace/presentation/explorateur_vue.dart';
+import 'package:projet_univers/features/espace/presentation/vue_fiches.dart';
 import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
 import 'package:projet_univers/features/recherche/presentation/recherche_vue.dart';
 import 'package:projet_univers/features/tags/presentation/arbre_tags_vue.dart';
@@ -133,6 +134,28 @@ void main() {
       WidgetTester tester,
     ) async {
       await monter(tester);
+      // Par défaut : les cartes, et la barre de répartition par type.
+      expect(find.byType(GrilleFiches), findsOneWidget);
+      expect(find.byKey(ClesVueFiches.segment('personnage')), findsOneWidget);
+      expect(find.byKey(ClesVueFiches.carte('Lieux/Niani.md')), findsOneWidget);
+
+      // Un clic sur un type filtre ; un second retire le filtre.
+      await tester.tap(find.byKey(ClesVueFiches.segment('lieu')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ClesVueFiches.carte('Lieux/Niani.md')), findsOneWidget);
+      expect(
+        find.byKey(ClesVueFiches.carte('Personnages/Soundiata.md')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(ClesVueFiches.segment('lieu')));
+      await tester.pumpAndSettle();
+
+      // Tableau, puis accordéons par type.
+      await tester.tap(find.text('Tableau'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DataTable), findsOneWidget);
+      await tester.tap(find.text('Par type').first);
+      await tester.pumpAndSettle();
       expect(find.text('Personnage (1)'), findsOneWidget);
       expect(find.text('Lieu (1)'), findsOneWidget);
 

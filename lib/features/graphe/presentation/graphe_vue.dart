@@ -7,17 +7,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
+import 'package:projet_univers/features/calendriers/application/calendriers_providers.dart';
+import 'package:projet_univers/features/calendriers/data/requetes_dates.dart';
+import 'package:projet_univers/features/calendriers/domain/calendrier.dart';
+import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
+import 'package:projet_univers/features/calendriers/domain/date_univers.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/entites/domain/definition_champ.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/relation.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/panneaux_liens.dart';
+import 'package:projet_univers/features/espace/domain/vue_ensemble.dart';
+import 'package:projet_univers/features/espace/presentation/vue_fiches.dart';
 import 'package:projet_univers/features/graphe/application/graphe_providers.dart';
 import 'package:projet_univers/features/graphe/application/moteur_graphe.dart';
 import 'package:projet_univers/features/graphe/domain/camera_graphe.dart';
+import 'package:projet_univers/features/graphe/domain/dispositions_graphe.dart';
 import 'package:projet_univers/features/graphe/domain/graphe_donnees.dart';
 import 'package:projet_univers/features/graphe/presentation/peintre_graphe.dart';
 import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
@@ -25,6 +35,15 @@ import 'package:projet_univers/features/tags/domain/arbre_tags.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesGraphe {
+  static const Key disposition = Key('graphe.disposition');
+  static Key relation(String code) => Key('graphe.relation.$code');
+  static const Key liens = Key('graphe.liens');
+  static const Key halos = Key('graphe.halos');
+  static const Key taille = Key('graphe.taille');
+  static const Key orphelines = Key('graphe.orphelines');
+  static const Key chemin = Key('graphe.chemin');
+  static const Key cheminTrouve = Key('graphe.cheminTrouve');
+  static const Key epoque = Key('graphe.epoque');
   static const Key tout = Key('graphe.tout');
   static Key type(String code) => Key('graphe.type.$code');
   static const Key canevas = Key('graphe.canevas');
@@ -83,6 +102,28 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
   int? _selection;
   int? _survol;
 
+  DispositionGraphe _disposition = DispositionGraphe.forces;
+  bool _halos = true;
+  bool _tailleLiens = true;
+  bool _orphelines = true;
+
+  /// Chemin le plus court affiché (indices dans [_affiche]).
+  List<int>? _chemin;
+  bool _cheminIntrouvable = false;
+
+  /// Période retenue (jours absolus), `null` : tout.
+  RangeValues? _epoque;
+  List<(int, List<int>)> _groupes = const <(int, List<int>)>[];
+
+  /// Largeur à partir de laquelle filtres et fiche sont en panneaux.
+  static const double largeurPanneaux = 1000;
+
+  /// Relations tracées en pointillés (oppositions).
+  static bool estOpposition(String code) =>
+      code.contains('ennemi') ||
+      code.contains('rival') ||
+      code.contains('adversaire');
+
   @override
   void initState() {
     super.initState();
@@ -91,6 +132,8 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
         widget.centreInitial != null ||
         ref.read(reglagesGrapheControleurProvider).localParDefaut;
     _abonnement = _moteur.positions.listen((Float32List p) {
+      // Disposition calculée : la simulation ne déplace plus rien.
+      if (_disposition != DispositionGraphe.forces) return;
       _positions.value = p;
       // Tant que l'utilisateur n'a pas bougé la vue, elle suit le graphe.
       if (!_cameraManuelle && mounted) setState(_cadrer);
@@ -113,6 +156,21 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
       final String? c = _centre;
       g = c == null ? GrapheDonnees.vide() : g.local(c, _profondeur);
     }
+    if (!_orphelines) g = g.sansOrphelins();
+    final RangeValues? epoque = _epoque;
+    if (epoque != null) {
+      // Une fiche datée hors de la période disparaît ; une fiche sans
+      // date reste.
+      final Map<String, (int, int)> dates = _datesParFiche();
+      g = g.garder(<String>{
+        for (final NoeudGraphe x in g.noeuds)
+          if (dates[x.id] case final (int, int) d
+              when d.$2 < epoque.start || d.$1 > epoque.end)
+            ''
+          else
+            x.id,
+      });
+    }
     final bool plafonne = g.noeuds.length > plafond;
     return (g.plafonner(plafond, centre: _local ? _centre : null), plafonne);
   }
@@ -130,8 +188,60 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
     _affiche = g;
     _selection = idSelection == null ? null : g.indiceDe(idSelection);
     _survol = null;
-    _positions.value = null;
-    _moteur.demarrer(g, precedentes: connues);
+    _chemin = null;
+    _groupes = g.groupes(DispositionsGraphe.typesGroupes);
+    if (_disposition == DispositionGraphe.forces) {
+      _positions.value = null;
+      _moteur.demarrer(g, precedentes: connues);
+    } else {
+      _positions.value = DispositionsGraphe.calculer(
+        g,
+        _disposition,
+        racine: _selection,
+      );
+      _cadrer();
+    }
+  }
+
+  /// Dates des fiches (début le plus tôt, fin la plus tardive).
+  Map<String, (int, int)> _datesParFiche() {
+    final Map<String, (int, int)> m = <String, (int, int)>{};
+    for (final DateChronologie d
+        in ref.read(chronologieProvider).value ?? const <DateChronologie>[]) {
+      final (int, int)? e = m[d.entiteId];
+      m[d.entiteId] = e == null
+          ? (d.debut, d.fin)
+          : (math.min(e.$1, d.debut), math.max(e.$2, d.fin));
+    }
+    return m;
+  }
+
+  void _changerDisposition(DispositionGraphe d) => setState(() {
+    _disposition = d;
+    _cameraManuelle = false;
+    if (d == DispositionGraphe.forces) {
+      _afficher(_affiche);
+    } else {
+      // La simulation s'arrête : un graphe vide ne calcule rien.
+      _moteur.demarrer(GrapheDonnees.vide());
+      _positions.value = DispositionsGraphe.calculer(
+        _affiche,
+        d,
+        racine: _selection,
+      );
+      _cadrer();
+    }
+  });
+
+  void _cheminVers(NoeudGraphe cible) {
+    final int? de = _selection;
+    final int? vers = _affiche.indiceDe(cible.id);
+    if (de == null || vers == null) return;
+    final List<int>? c = _affiche.cheminLePlusCourt(de, vers);
+    setState(() {
+      _chemin = c;
+      _cheminIntrouvable = c == null;
+    });
   }
 
   void _cadrer() {
@@ -209,6 +319,8 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
         _centre,
         _profondeur,
         reglages.plafond,
+        _orphelines,
+        _epoque,
       );
       if (cle != _cleAffiche) {
         _cleAffiche = cle;
@@ -228,121 +340,163 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
         : JetonsDesign.couleursRelationsClair;
     final int? selection = _selection;
 
-    return Stack(
-      children: <Widget>[
-        Positioned.fill(
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints c) {
-              _taille = c.biggest;
-              // Couche à part : redessiner le graphe à chaque image ne
-              // redessine pas la barre d'outils, la légende et leurs ombres.
-              return RepaintBoundary(child: _canevas(theme, registre, palette));
-            },
-          ),
-        ),
-        Positioned(
-          top: Espacements.s,
-          left: Espacements.s,
-          right: Espacements.s,
-          child: _barreOutils(l10n, theme, base, registre),
-        ),
-        if (_affiche.noeuds.isEmpty)
-          Center(
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(Espacements.l),
-                child: Text(
-                  _local && _centre == null
-                      ? l10n.grapheChoisirCentre
-                      : l10n.grapheVide,
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints cc) {
+        final bool large = cc.maxWidth >= largeurPanneaux;
+        final Widget zone = Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints c) {
+                  _taille = c.biggest;
+                  // Couche à part : redessiner le graphe à chaque image
+                  // ne redessine ni la barre d'outils, ni la légende.
+                  return RepaintBoundary(
+                    child: _canevas(theme, registre, palette),
+                  );
+                },
+              ),
+            ),
+            Positioned(
+              top: Espacements.s,
+              left: Espacements.s,
+              right: Espacements.s,
+              child: _barreOutils(l10n, theme, base, registre, large: large),
+            ),
+            if (_affiche.noeuds.isEmpty)
+              Center(
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(Espacements.l),
+                    child: Text(
+                      _local && _centre == null
+                          ? l10n.grapheChoisirCentre
+                          : l10n.grapheVide,
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-        if (selection == null || _taille.width >= 700)
-          Positioned(
-            left: Espacements.s,
-            bottom: Espacements.s,
-            child: _Legende(
-              key: ClesGraphe.legende,
-              graphe: _affiche,
-              registre: registre,
-              palette: palette,
-            ),
-          ),
-        Positioned(
-          right: Espacements.s,
-          top: 0,
-          bottom: 0,
-          child: Center(
-            child: Material(
-              color: theme.colorScheme.surfaceContainerLow,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Rayons.moyen),
-                side: BorderSide(color: theme.colorScheme.outlineVariant),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  IconButton(
-                    tooltip: l10n.grapheZoomPlus,
-                    icon: const Icon(Icons.add),
-                    onPressed: () => setState(() {
-                      _cameraManuelle = true;
-                      _camera = _camera.zoomer(
-                        1.4,
-                        _taille.center(Offset.zero),
-                      );
-                    }),
-                  ),
-                  IconButton(
-                    tooltip: l10n.grapheZoomMoins,
-                    icon: const Icon(Icons.remove),
-                    onPressed: () => setState(() {
-                      _cameraManuelle = true;
-                      _camera = _camera.zoomer(
-                        1 / 1.4,
-                        _taille.center(Offset.zero),
-                      );
-                    }),
-                  ),
-                  IconButton(
-                    tooltip: l10n.grapheRecentrer,
-                    icon: const Icon(Icons.center_focus_weak),
-                    onPressed: () => setState(() {
-                      _cameraManuelle = false;
-                      _cadrer();
-                    }),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (selection != null && selection < _affiche.noeuds.length)
-          Positioned(
-            bottom: Espacements.s,
-            left: Espacements.s,
-            right: Espacements.s,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: _CarteNoeud(
-                  key: ClesGraphe.carte,
-                  noeud: _affiche.noeuds[selection],
-                  degre: _affiche.degres[selection],
+            if (!large && (selection == null || _taille.width >= 700))
+              Positioned(
+                left: Espacements.s,
+                bottom: Espacements.s,
+                child: _Legende(
+                  key: ClesGraphe.legende,
+                  graphe: _affiche,
                   registre: registre,
-                  surOuvrir: () => _ouvrir(selection),
-                  surCentrer: () => setState(() {
-                    _local = true;
-                    _centre = _affiche.noeuds[selection].id;
-                    _cameraManuelle = false;
-                  }),
+                  palette: palette,
+                ),
+              ),
+            Positioned(
+              right: Espacements.s,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Material(
+                  color: theme.colorScheme.surfaceContainerLow,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Rayons.moyen),
+                    side: BorderSide(color: theme.colorScheme.outlineVariant),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      IconButton(
+                        tooltip: l10n.grapheZoomPlus,
+                        icon: const Icon(Icons.add),
+                        onPressed: () => setState(() {
+                          _cameraManuelle = true;
+                          _camera = _camera.zoomer(
+                            1.4,
+                            _taille.center(Offset.zero),
+                          );
+                        }),
+                      ),
+                      IconButton(
+                        tooltip: l10n.grapheZoomMoins,
+                        icon: const Icon(Icons.remove),
+                        onPressed: () => setState(() {
+                          _cameraManuelle = true;
+                          _camera = _camera.zoomer(
+                            1 / 1.4,
+                            _taille.center(Offset.zero),
+                          );
+                        }),
+                      ),
+                      IconButton(
+                        tooltip: l10n.grapheRecentrer,
+                        icon: const Icon(Icons.center_focus_weak),
+                        onPressed: () => setState(() {
+                          _cameraManuelle = false;
+                          _cadrer();
+                        }),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-      ],
+            if (_curseurEpoque(l10n, theme) case final Widget c)
+              Positioned(
+                left: large ? Espacements.m : Espacements.s,
+                right: large ? Espacements.m + 56 : Espacements.s + 56,
+                bottom: large ? Espacements.m : 76,
+                child: c,
+              ),
+            if (!large &&
+                selection != null &&
+                selection < _affiche.noeuds.length)
+              Positioned(
+                bottom: Espacements.s,
+                left: Espacements.s,
+                right: Espacements.s,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: _CarteNoeud(
+                      key: ClesGraphe.carte,
+                      noeud: _affiche.noeuds[selection],
+                      degre: _affiche.degres[selection],
+                      registre: registre,
+                      surOuvrir: () => _ouvrir(selection),
+                      surCentrer: () => setState(() {
+                        _local = true;
+                        _centre = _affiche.noeuds[selection].id;
+                        _cameraManuelle = false;
+                      }),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+        final NoeudGraphe? choisi =
+            selection != null && selection < _affiche.noeuds.length
+            ? _affiche.noeuds[selection]
+            : null;
+        if (!large) return zone;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            SizedBox(
+              width: 250,
+              child: _panneauFiltres(l10n, theme, base, registre, palette),
+            ),
+            Expanded(child: zone),
+            if (choisi != null)
+              SizedBox(
+                width: 300,
+                child: _panneauSelection(
+                  l10n,
+                  theme,
+                  choisi,
+                  registre,
+                  palette,
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -407,6 +561,14 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
         },
         child: CustomPaint(
           painter: PeintreGraphe(
+            groupes: _halos ? _groupes : const <(int, List<int>)>[],
+            couleursHalos: palette,
+            tailleSelonLiens: _tailleLiens,
+            stylesPointilles: <String>{
+              for (final String t in _affiche.typesRelation)
+                if (estOpposition(t)) t,
+            },
+            chemin: _chemin,
             graphe: _affiche,
             positions: _positions,
             camera: _camera,
@@ -481,8 +643,9 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
     AppLocalizations l10n,
     ThemeData theme,
     GrapheDonnees? base,
-    RegistreTypes registre,
-  ) => Card(
+    RegistreTypes registre, {
+    bool large = false,
+  }) => Card(
     child: Padding(
       padding: const EdgeInsets.all(Espacements.s),
       child: Wrap(
@@ -529,49 +692,19 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
                 if (p != null) setState(() => _profondeur = p);
               },
             ),
-          SizedBox(
-            width: 220,
-            child: Autocomplete<NoeudGraphe>(
-              displayStringForOption: (NoeudGraphe n) => n.titre,
-              optionsBuilder: (TextEditingValue v) {
-                final String s = v.text.trim().toLowerCase();
-                if (s.isEmpty || base == null) {
-                  return const Iterable<NoeudGraphe>.empty();
-                }
-                return base.noeuds
-                    .where((NoeudGraphe n) => n.titre.toLowerCase().contains(s))
-                    .take(10);
-              },
-              onSelected: _choisirNoeud,
-              fieldViewBuilder:
-                  (
-                    BuildContext context,
-                    TextEditingController controleur,
-                    FocusNode focus,
-                    VoidCallback valider,
-                  ) => TextField(
-                    key: ClesGraphe.recherche,
-                    controller: controleur,
-                    focusNode: focus,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: l10n.grapheChercher,
-                    ),
-                    onSubmitted: (_) => valider(),
-                  ),
+          if (!large) SizedBox(width: 220, child: _recherche(l10n, base)),
+          _choixDisposition(l10n, large: large),
+          if (!large)
+            Badge(
+              isLabelVisible: !_filtre.estVide,
+              child: IconButton(
+                tooltip: l10n.grapheFiltres,
+                icon: const Icon(Icons.filter_alt_outlined),
+                onPressed: base == null
+                    ? null
+                    : () => _ouvrirFiltres(l10n, base, registre),
+              ),
             ),
-          ),
-          Badge(
-            isLabelVisible: !_filtre.estVide,
-            child: IconButton(
-              tooltip: l10n.grapheFiltres,
-              icon: const Icon(Icons.filter_alt_outlined),
-              onPressed: base == null
-                  ? null
-                  : () => _ouvrirFiltres(l10n, base, registre),
-            ),
-          ),
           IconButton(
             tooltip: l10n.grapheReglages,
             icon: const Icon(Icons.tune),
@@ -581,7 +714,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
             l10n.grapheResume(_affiche.noeuds.length, _affiche.aretes.length),
             style: theme.textTheme.bodySmall,
           ),
-          if (base != null) _pastillesTypes(l10n, base, registre),
+          if (base != null && !large) _pastillesTypes(l10n, base, registre),
           if (_plafonne)
             Text(
               l10n.graphePlafonne(
@@ -595,6 +728,564 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
       ),
     ),
   );
+
+  Widget _recherche(
+    AppLocalizations l10n,
+    GrapheDonnees? base, {
+    void Function(NoeudGraphe n)? surChoix,
+    String? indice,
+    Key? cle,
+  }) => Autocomplete<NoeudGraphe>(
+    displayStringForOption: (NoeudGraphe n) => n.titre,
+    optionsBuilder: (TextEditingValue v) {
+      final String s = v.text.trim().toLowerCase();
+      if (s.isEmpty || base == null) {
+        return const Iterable<NoeudGraphe>.empty();
+      }
+      return base.noeuds
+          .where((NoeudGraphe n) => n.titre.toLowerCase().contains(s))
+          .take(10);
+    },
+    onSelected: surChoix ?? _choisirNoeud,
+    fieldViewBuilder:
+        (
+          BuildContext context,
+          TextEditingController controleur,
+          FocusNode focus,
+          VoidCallback valider,
+        ) => TextField(
+          key: cle ?? ClesGraphe.recherche,
+          controller: controleur,
+          focusNode: focus,
+          decoration: InputDecoration(
+            isDense: true,
+            prefixIcon: const Icon(Icons.search, size: 18),
+            hintText: indice ?? l10n.grapheChercher,
+          ),
+          onSubmitted: (_) => valider(),
+        ),
+  );
+
+  static IconData _iconeDisposition(DispositionGraphe d) => switch (d) {
+    DispositionGraphe.forces => Icons.bubble_chart_outlined,
+    DispositionGraphe.radial => Icons.radar,
+    DispositionGraphe.hierarchie => Icons.account_tree_outlined,
+    DispositionGraphe.factions => Icons.workspaces_outline,
+  };
+
+  static String _libelleDisposition(
+    AppLocalizations l10n,
+    DispositionGraphe d,
+  ) => switch (d) {
+    DispositionGraphe.forces => l10n.grapheDispoForces,
+    DispositionGraphe.radial => l10n.grapheDispoRadial,
+    DispositionGraphe.hierarchie => l10n.grapheDispoHierarchie,
+    DispositionGraphe.factions => l10n.grapheDispoFactions,
+  };
+
+  /// Forces, Radial, Hiérarchie, Par faction : boutons sur grand écran,
+  /// menu sinon.
+  Widget _choixDisposition(AppLocalizations l10n, {required bool large}) {
+    if (!large) {
+      return PopupMenuButton<DispositionGraphe>(
+        key: ClesGraphe.disposition,
+        tooltip: l10n.grapheDisposition,
+        icon: Icon(_iconeDisposition(_disposition)),
+        initialValue: _disposition,
+        onSelected: _changerDisposition,
+        itemBuilder: (BuildContext _) => <PopupMenuEntry<DispositionGraphe>>[
+          for (final DispositionGraphe d in DispositionGraphe.values)
+            PopupMenuItem<DispositionGraphe>(
+              value: d,
+              child: Text(_libelleDisposition(l10n, d)),
+            ),
+        ],
+      );
+    }
+    return SegmentedButton<DispositionGraphe>(
+      key: ClesGraphe.disposition,
+      showSelectedIcon: false,
+      segments: <ButtonSegment<DispositionGraphe>>[
+        for (final DispositionGraphe d in DispositionGraphe.values)
+          ButtonSegment<DispositionGraphe>(
+            value: d,
+            icon: Icon(_iconeDisposition(d), size: 16),
+            label: Text(_libelleDisposition(l10n, d)),
+          ),
+      ],
+      selected: <DispositionGraphe>{_disposition},
+      onSelectionChanged: (Set<DispositionGraphe> s) =>
+          _changerDisposition(s.single),
+    );
+  }
+
+  /// Panneau de gauche (grand écran) : recherche, types, relations,
+  /// options d'affichage.
+  Widget _panneauFiltres(
+    AppLocalizations l10n,
+    ThemeData theme,
+    GrapheDonnees? base,
+    RegistreTypes registre,
+    List<Color> palette,
+  ) {
+    final CatalogueRelations catalogue = ref.watch(catalogueRelationsProvider);
+    final StyleUnivers style = StyleUnivers.de(context);
+    final Map<String, int> nombres = <String, int>{};
+    for (final NoeudGraphe n in base?.noeuds ?? const <NoeudGraphe>[]) {
+      nombres[n.type] = (nombres[n.type] ?? 0) + 1;
+    }
+    final List<TypeFiche> types = <TypeFiche>[
+      for (final TypeFiche t in registre.types)
+        if (nombres.containsKey(t.code)) t,
+    ];
+    final List<String> relations = (base?.typesRelation.toList() ?? <String>[])
+      ..sort();
+
+    bool typeVisible(String t) =>
+        _filtre.types.isEmpty || _filtre.types.contains(t);
+    void basculerType(String t) => setState(() {
+      final Set<String> tous = <String>{
+        for (final TypeFiche x in types) x.code,
+      };
+      final Set<String> actuels = _filtre.types.isEmpty
+          ? <String>{...tous}
+          : <String>{..._filtre.types};
+      actuels.contains(t) ? actuels.remove(t) : actuels.add(t);
+      _filtre = _filtre.copyWith(
+        types: actuels.length == tous.length ? const <String>{} : actuels,
+      );
+      _cameraManuelle = false;
+    });
+    bool relationVisible(String r) =>
+        _filtre.relations.isEmpty || _filtre.relations.contains(r);
+    void basculerRelation(String r) => setState(() {
+      final Set<String> actuels = _filtre.relations.isEmpty
+          ? <String>{...relations}
+          : <String>{..._filtre.relations};
+      actuels.contains(r) ? actuels.remove(r) : actuels.add(r);
+      _filtre = _filtre.copyWith(
+        relations: actuels.length == relations.length
+            ? const <String>{}
+            : actuels,
+      );
+    });
+
+    Widget titre(String t) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Espacements.xs,
+        Espacements.m,
+        0,
+        Espacements.xs,
+      ),
+      child: Text(t.toUpperCase(), style: style.titreSection),
+    );
+    Widget ligne({
+      required Key key,
+      required bool coche,
+      required VoidCallback surTap,
+      required Widget pastille,
+      required String libelle,
+      String? nombre,
+    }) => InkWell(
+      key: key,
+      onTap: surTap,
+      borderRadius: BorderRadius.circular(Rayons.petit),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          children: <Widget>[
+            SizedBox(
+              width: 28,
+              height: 24,
+              child: Checkbox(
+                value: coche,
+                visualDensity: VisualDensity.compact,
+                onChanged: (_) => surTap(),
+              ),
+            ),
+            const SizedBox(width: 4),
+            pastille,
+            const SizedBox(width: Espacements.s),
+            Expanded(
+              child: Text(
+                libelle,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium,
+              ),
+            ),
+            if (nombre != null)
+              Text(
+                nombre,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    Widget trait(Color c, {bool pointille = false}) => SizedBox(
+      width: 18,
+      height: 10,
+      child: CustomPaint(painter: _PeintreTrait(c, pointille: pointille)),
+    );
+
+    return Material(
+      color: theme.colorScheme.surface,
+      shape: Border(right: BorderSide(color: theme.colorScheme.outlineVariant)),
+      child: ListView(
+        padding: const EdgeInsets.all(Espacements.m),
+        children: <Widget>[
+          _recherche(l10n, base),
+          titre(l10n.grapheTypes),
+          for (final TypeFiche t in types)
+            ligne(
+              key: ClesGraphe.type(t.code),
+              coche: typeVisible(t.code),
+              surTap: () => basculerType(t.code),
+              pastille: Container(
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  color: ApparenceFiche.couleur(context, t),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              libelle: ApparenceFiche.libelleTypePluriel(l10n, t),
+              nombre: '${nombres[t.code]}',
+            ),
+          titre(l10n.grapheRelations),
+          for (final String r in relations)
+            ligne(
+              key: ClesGraphe.relation(r),
+              coche: relationVisible(r),
+              surTap: () => basculerRelation(r),
+              pastille: trait(
+                couleurRelation(r, palette),
+                pointille: estOpposition(r),
+              ),
+              libelle: libelleRelation(l10n, catalogue, r),
+            ),
+          ligne(
+            key: ClesGraphe.liens,
+            coche: _filtre.liens,
+            surTap: () => setState(
+              () => _filtre = _filtre.copyWith(liens: !_filtre.liens),
+            ),
+            pastille: trait(theme.colorScheme.outline),
+            libelle: l10n.grapheLienSimple,
+          ),
+          titre(l10n.grapheAffichage),
+          for (final (Key k, bool v, String t, ValueChanged<bool> f)
+              in <(Key, bool, String, ValueChanged<bool>)>[
+                (
+                  ClesGraphe.halos,
+                  _halos,
+                  l10n.grapheRegrouper,
+                  (bool v) => setState(() => _halos = v),
+                ),
+                (
+                  ClesGraphe.taille,
+                  _tailleLiens,
+                  l10n.grapheTailleLiens,
+                  (bool v) => setState(() => _tailleLiens = v),
+                ),
+                (
+                  ClesGraphe.orphelines,
+                  _orphelines,
+                  l10n.grapheOrphelines,
+                  (bool v) => setState(() {
+                    _orphelines = v;
+                    _cameraManuelle = false;
+                  }),
+                ),
+              ])
+            ligne(
+              key: k,
+              coche: v,
+              surTap: () => f(!v),
+              pastille: const SizedBox.shrink(),
+              libelle: t,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Panneau de droite (grand écran) : la fiche sélectionnée, ses liens,
+  /// et le chemin le plus court vers une autre fiche.
+  Widget _panneauSelection(
+    AppLocalizations l10n,
+    ThemeData theme,
+    NoeudGraphe n,
+    RegistreTypes registre,
+    List<Color> palette,
+  ) {
+    final CatalogueRelations catalogue = ref.watch(catalogueRelationsProvider);
+    final CatalogueCalendriers calendriers = ref.watch(
+      catalogueCalendriersProvider,
+    );
+    final TypeFiche t = registre.typePourFiche(
+      code: n.type,
+      cheminRelatif: n.chemin,
+    );
+    final FicheDetaillee? detail = <FicheDetaillee>[
+      for (final FicheDetaillee f
+          in ref.watch(fichesDetailleesProvider).value ??
+              const <FicheDetaillee>[])
+        if (f.id == n.id) f,
+    ].firstOrNull;
+    final int i = _affiche.indiceDe(n.id)!;
+    final List<(int, String?)> voisins =
+        <(int, String?)>[
+          for (final AreteGraphe a in _affiche.aretes)
+            if (a.source == i)
+              (a.cible, a.typeRelation)
+            else if (a.cible == i)
+              (
+                a.source,
+                a.typeRelation == null
+                    ? null
+                    : catalogue.inverseDe(a.typeRelation!),
+              ),
+        ]..sort(
+          ((int, String?) a, (int, String?) b) =>
+              (a.$2 == null ? 1 : 0).compareTo(b.$2 == null ? 1 : 0),
+        );
+    final List<int>? chemin = _chemin;
+    return Material(
+      key: ClesGraphe.carte,
+      color: theme.colorScheme.surface,
+      shape: Border(left: BorderSide(color: theme.colorScheme.outlineVariant)),
+      child: ListView(
+        padding: const EdgeInsets.all(Espacements.m),
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Medaillon(
+                couleur: ApparenceFiche.couleur(context, t),
+                texte: n.titre,
+                taille: 44,
+              ),
+              const SizedBox(width: Espacements.s + 2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(n.titre, style: theme.textTheme.titleMedium),
+                    Text(
+                      '${ApparenceFiche.libelleType(l10n, t)} · '
+                      '${l10n.grapheLiensNombre(_affiche.degres[i])}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: ApparenceFiche.couleur(context, t),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.close, size: 18),
+                onPressed: () => setState(() {
+                  _selection = null;
+                  _chemin = null;
+                }),
+              ),
+            ],
+          ),
+          if (detail != null) ...<Widget>[
+            const SizedBox(height: Espacements.s),
+            for (final DefinitionChamp c in VueEnsemble.champsAffiches(
+              detail,
+              t,
+              n: 3,
+            ))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      TextSpan(
+                        text: '${ApparenceFiche.libelleChamp(l10n, c)}  ',
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      TextSpan(
+                        text: texteChamp(
+                          l10n,
+                          calendriers,
+                          c,
+                          detail.champs[c.cle],
+                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+          ],
+          const SizedBox(height: Espacements.m),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => _ouvrir(i),
+                  child: Text(l10n.grapheOuvrirFiche),
+                ),
+              ),
+              const SizedBox(width: Espacements.s),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => setState(() {
+                    _local = true;
+                    _centre = n.id;
+                    _cameraManuelle = false;
+                  }),
+                  child: Text(l10n.grapheLocal),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Espacements.m),
+          Text(
+            l10n.grapheCheminVers,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: Espacements.xs),
+          _recherche(
+            l10n,
+            _affiche,
+            surChoix: _cheminVers,
+            indice: l10n.grapheCheminIndice,
+            cle: ClesGraphe.chemin,
+          ),
+          if (_cheminIntrouvable)
+            Padding(
+              padding: const EdgeInsets.only(top: Espacements.xs),
+              child: Text(
+                l10n.grapheCheminAucun,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ),
+          if (chemin != null && chemin.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: Espacements.s),
+              child: Wrap(
+                key: ClesGraphe.cheminTrouve,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
+                runSpacing: 4,
+                children: <Widget>[
+                  for (final (int k, int x) in chemin.indexed) ...<Widget>[
+                    if (k > 0)
+                      Icon(
+                        Icons.arrow_forward,
+                        size: 14,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ActionChip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(_affiche.noeuds[x].titre),
+                      onPressed: () => setState(() => _selection = x),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          const SizedBox(height: Espacements.m),
+          Text(
+            l10n.relationsTitre,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          for (final (int v, String? r) in voisins.take(30))
+            LigneRelation(
+              code: r,
+              libelle: r == null ? null : libelleRelation(l10n, catalogue, r),
+              cible: _affiche.noeuds[v].titre,
+              surTap: () => setState(() {
+                _selection = v;
+                _chemin = null;
+              }),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Curseur d'époque : seulement si au moins deux fiches sont datées.
+  Widget? _curseurEpoque(AppLocalizations l10n, ThemeData theme) {
+    final List<DateChronologie> dates =
+        ref.watch(chronologieProvider).value ?? const <DateChronologie>[];
+    if (dates.length < 2) return null;
+    final double min = dates
+        .map((DateChronologie d) => d.debut)
+        .reduce(math.min)
+        .toDouble();
+    final double max = dates
+        .map((DateChronologie d) => d.fin)
+        .reduce(math.max)
+        .toDouble();
+    if (max <= min) return null;
+    final RangeValues v = _epoque ?? RangeValues(min, max);
+    final CatalogueCalendriers catalogue = ref.watch(
+      catalogueCalendriersProvider,
+    );
+    final Calendrier cal =
+        catalogue.calendrier(dates.first.calendrier) ??
+        catalogue.calendriers.first;
+    String annee(double abs) {
+      final JourCalendrier j = cal.depuisJours(abs.round());
+      return catalogue.formater(
+        DateUnivers(calendrier: cal.code, ere: j.ere.code, annee: j.annee),
+      );
+    }
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: Card(
+          key: ClesGraphe.epoque,
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Espacements.m),
+            child: Row(
+              children: <Widget>[
+                Text(l10n.grapheEpoque, style: theme.textTheme.labelMedium),
+                Expanded(
+                  child: RangeSlider(
+                    values: v,
+                    min: min,
+                    max: max,
+                    onChanged: (RangeValues r) => setState(() => _epoque = r),
+                  ),
+                ),
+                Text(
+                  '${annee(v.start)} – ${annee(v.end)}',
+                  style: theme.textTheme.labelSmall,
+                ),
+                if (_epoque != null)
+                  IconButton(
+                    tooltip: l10n.filtreRetirer,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close, size: 16),
+                    onPressed: () => setState(() => _epoque = null),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _ouvrirFiltres(
     AppLocalizations l10n,
@@ -932,4 +1623,35 @@ class _CarteNoeud extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Échantillon de trait de la légende (plein ou pointillé).
+class _PeintreTrait extends CustomPainter {
+  new(this.couleur, {this.pointille = false});
+
+  final Color couleur;
+  final bool pointille;
+
+  @override
+  void paint(Canvas canvas, Size taille) {
+    final Paint p = Paint()
+      ..color = couleur
+      ..strokeWidth = 2;
+    final double y = taille.height / 2;
+    if (!pointille) {
+      canvas.drawLine(Offset(0, y), Offset(taille.width, y), p);
+      return;
+    }
+    for (double x = 0; x < taille.width; x += 6) {
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(math.min(x + 3, taille.width), y),
+        p,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PeintreTrait old) =>
+      old.couleur != couleur || old.pointille != pointille;
 }

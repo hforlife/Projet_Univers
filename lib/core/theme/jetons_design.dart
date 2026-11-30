@@ -49,8 +49,11 @@ abstract final class JetonsDesign {
     final List<Color> l = b == Brightness.dark
         ? couleursRelationsSombre
         : couleursRelationsClair;
-    return l[code.codeUnits.fold(0, (int s, int c) => (s * 31 + c) & 0xFFFF) %
-        l.length];
+    int h = 0;
+    for (final int c in code.codeUnits) {
+      h = (h * 31 + c) & 0x7fffffff;
+    }
+    return l[h % l.length];
   }
 
   /// Couleur des types de fiches personnalisés (thème sombre / clair).

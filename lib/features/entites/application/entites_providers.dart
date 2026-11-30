@@ -22,6 +22,7 @@ import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/relation.dart';
 import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/entites/domain/retroliens.dart';
+import 'package:projet_univers/features/espace/domain/vue_ensemble.dart';
 import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
 import 'package:projet_univers/features/toiles/application/toiles_service.dart';
 import 'package:projet_univers/features/toiles/domain/toile.dart';
@@ -164,6 +165,17 @@ Stream<LotChangements> changementsExternes(Ref ref) {
 Stream<List<ResumeFiche>> fichesIndexees(Ref ref) =>
     ref.watch(requetesLiensProvider)?.fiches() ??
     Stream<List<ResumeFiche>>.value(const <ResumeFiche>[]);
+
+/// Fiches avec champs, liens et taille du texte (vue d'ensemble).
+@riverpod
+Stream<List<FicheDetaillee>> fichesDetaillees(Ref ref) =>
+    ref.watch(requetesLiensProvider)?.fichesDetaillees() ??
+    Stream<List<FicheDetaillee>>.value(const <FicheDetaillee>[]);
+
+/// Liens et relations cassés du coffre.
+@riverpod
+Stream<int> liensCasses(Ref ref) =>
+    ref.watch(requetesLiensProvider)?.liensCasses() ?? Stream<int>.value(0);
 
 /// Questions guides masquées (préférence locale, pour tous les coffres).
 @Riverpod(keepAlive: true)

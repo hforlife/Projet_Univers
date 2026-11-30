@@ -238,6 +238,26 @@ void main() {
     );
   });
 
+  testWidgets('graphe par faction', (WidgetTester tester) async {
+    await capturer(
+      tester,
+      nom: 'graphe_factions',
+      theme: ModeTheme.sombre,
+      taille: const Size(1440, 1000),
+      scenario: (ProviderContainer c) async {
+        await ouvrirDemo(tester, c);
+        await aller(tester, c, RouteApp.graphe.chemin);
+        for (int i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        await tester.tap(find.text('Par faction'));
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      },
+    );
+  });
+
   testWidgets('graphe mobile', (WidgetTester tester) async {
     await capturer(
       tester,

@@ -55,6 +55,8 @@ abstract final class ClesFicheEcran {
   static const Key conflitExterne = Key('fiche.conflitExterne');
   static const Key exporterPdf = Key('fiche.exporterPdf');
   static const Key toiles = Key('fiche.toiles');
+  static const Key apercu = Key('fiche.apercu');
+  static const Key completer = Key('fiche.completer');
   static Key champ(String cle) => Key('fiche.champ.$cle');
 }
 
@@ -451,13 +453,23 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     });
     setState(() {
       _cleEditeur = GlobalKey(debugLabel: 'editeur');
+      _ongletDemande = 0;
       _generationOnglets++;
     });
   }
 
-  /// Change à chaque « Répondre » : les onglets reviennent sur
-  /// « Histoire ».
+  /// Change à chaque demande d'onglet (« Répondre », « Compléter ») :
+  /// les onglets vont sur [_ongletDemande].
   int _generationOnglets = 0;
+  int _ongletDemande = 0;
+
+  /// Aperçu du texte à côté de l'éditeur (grand écran), masquable.
+  bool _apercu = true;
+
+  void _allerOnglet(int i) => setState(() {
+    _ongletDemande = i;
+    _generationOnglets++;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -598,12 +610,14 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
               final double largeurCentre = large
                   ? c.maxWidth - largeurColonneDroite
                   : c.maxWidth;
+              final bool coteACotePossible =
+                  largeurCentre - 2 * Espacements.l >=
+                  EditeurMarkdown.largeurCoteACote;
               final List<(String, Widget)> onglets = <(String, Widget)>[
                 (
                   l10n.ficheHistoire,
                   editeur(
-                    largeurCentre - 2 * Espacements.l >=
-                            EditeurMarkdown.largeurCoteACote
+                    coteACotePossible && _apercu
                         ? DispositionEditeur.coteACote
                         : DispositionEditeur.onglets,
                   ),
@@ -648,15 +662,40 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
                           actions: widget.enOnglet ? actions : null,
                         ),
                         const SizedBox(height: Espacements.m),
-                        _CartesChamps(fiche: fiche, type: type),
+                        _CartesChamps(
+                          fiche: fiche,
+                          type: type,
+                          // « Fiche » : après Histoire et les champs longs.
+                          surCompleter: () => _allerOnglet(1 + longs.length),
+                        ),
                         PanneauQuestions(type: type, surRepondre: _repondre),
                         const SizedBox(height: Espacements.m),
                         SizedBox(
                           height: hauteurOnglets,
                           child: _CarteOnglets(
-                            key: ValueKey<int>(_generationOnglets),
                             onglets: onglets,
-                            etat: _etatSauvegarde(l10n, fiche),
+                            demande: (_ongletDemande, _generationOnglets),
+                            etat: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                if (coteACotePossible)
+                                  IconButton(
+                                    key: ClesFicheEcran.apercu,
+                                    tooltip: _apercu
+                                        ? l10n.ficheMasquerApercu
+                                        : l10n.ficheAfficherApercu,
+                                    visualDensity: VisualDensity.compact,
+                                    isSelected: _apercu,
+                                    icon: const Icon(
+                                      Icons.vertical_split_outlined,
+                                      size: 18,
+                                    ),
+                                    onPressed: () =>
+                                        setState(() => _apercu = !_apercu),
+                                  ),
+                                _etatSauvegarde(l10n, fiche),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -762,26 +801,23 @@ class CarteSection extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Flexible(
-                  child: Text(
-                    titre,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                // Le titre passe en premier ; la suite cède la place.
+                Text(
+                  titre,
+                  maxLines: 1,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                if (suite case final String t) ...<Widget>[
-                  const SizedBox(width: Espacements.s),
-                  Flexible(
-                    child: Text(
-                      t,
-                      overflow: TextOverflow.ellipsis,
-                      style: style.titreSection.copyWith(letterSpacing: 0),
-                    ),
+                const SizedBox(width: Espacements.s),
+                Expanded(
+                  child: Text(
+                    suite ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style.titreSection.copyWith(letterSpacing: 0),
                   ),
-                ],
-                const Spacer(),
+                ),
                 ?action,
               ],
             ),
@@ -895,59 +931,129 @@ class _Liens extends StatelessWidget {
 
 /// Carte à onglets : « Histoire » (le texte), un onglet par champ long,
 /// « Fiche » (les autres champs) ; l'état de la sauvegarde à droite.
-class _CarteOnglets extends StatelessWidget {
-  const new({required this.onglets, required this.etat, super.key});
+///
+/// Un seul contrôleur pour toute la vie de la carte : une demande
+/// d'onglet ([demande]) le déplace, sans rien recréer ; chaque onglet
+/// reste monté (l'éditeur garde son curseur et son historique).
+class _CarteOnglets extends StatefulWidget {
+  const new({
+    required this.onglets,
+    required this.etat,
+    this.demande = (0, 0),
+  });
 
   final List<(String, Widget)> onglets;
   final Widget etat;
 
+  /// (onglet voulu, numéro de la demande).
+  final (int, int) demande;
+
+  @override
+  State<_CarteOnglets> createState() => _CarteOngletsState();
+}
+
+class _CarteOngletsState extends State<_CarteOnglets>
+    with TickerProviderStateMixin {
+  late TabController _controleur = _nouveau(widget.demande.$1);
+
+  TabController _nouveau(int initial) => TabController(
+    length: widget.onglets.length,
+    initialIndex: initial.clamp(0, widget.onglets.length - 1),
+    vsync: this,
+  );
+
+  @override
+  void didUpdateWidget(_CarteOnglets ancien) {
+    super.didUpdateWidget(ancien);
+    if (widget.onglets.length != _controleur.length) {
+      final int i = _controleur.index;
+      _controleur.dispose();
+      _controleur = _nouveau(i);
+    }
+    if (widget.demande.$2 != ancien.demande.$2) {
+      _controleur.animateTo(
+        widget.demande.$1.clamp(0, widget.onglets.length - 1),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controleur.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return DefaultTabController(
-      length: onglets.length,
-      child: Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(
-                left: Espacements.s,
-                right: Espacements.s,
-              ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: TabBar(
-                      isScrollable: true,
-                      dividerColor: Colors.transparent,
-                      labelPadding: const EdgeInsets.symmetric(
-                        horizontal: Espacements.s + 2,
-                      ),
-                      tabs: <Widget>[
-                        for (final (String t, _) in onglets) Tab(text: t),
-                      ],
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(
+              left: Espacements.s,
+              right: Espacements.s,
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: TabBar(
+                    controller: _controleur,
+                    isScrollable: true,
+                    dividerColor: Colors.transparent,
+                    labelPadding: const EdgeInsets.symmetric(
+                      horizontal: Espacements.s + 2,
                     ),
+                    tabs: <Widget>[
+                      for (final (String t, _) in widget.onglets) Tab(text: t),
+                    ],
                   ),
-                  etat,
-                ],
-              ),
+                ),
+                widget.etat,
+              ],
             ),
-            Divider(height: 1, color: theme.colorScheme.outlineVariant),
-            Expanded(
-              child: TabBarView(
-                // Glisser sert à sélectionner du texte, pas à changer
-                // d'onglet.
-                physics: const NeverScrollableScrollPhysics(),
-                children: <Widget>[for (final (_, Widget w) in onglets) w],
-              ),
+          ),
+          Divider(height: 1, color: theme.colorScheme.outlineVariant),
+          Expanded(
+            child: TabBarView(
+              controller: _controleur,
+              // Glisser sert à sélectionner du texte, pas à changer
+              // d'onglet.
+              physics: const NeverScrollableScrollPhysics(),
+              children: <Widget>[
+                for (final (_, Widget w) in widget.onglets)
+                  _GarderMonte(child: w),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
+  }
+}
+
+/// Garde une page d'onglet montée quand on en change.
+class _GarderMonte extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_GarderMonte> createState() => _GarderMonteState();
+}
+
+class _GarderMonteState extends State<_GarderMonte>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 
@@ -981,10 +1087,15 @@ class _ChampLong extends StatelessWidget {
 /// Les champs courts de la fiche en cartes (« Âge 24 ans »), au-dessus
 /// des onglets.
 class _CartesChamps extends ConsumerWidget {
-  const new({required this.fiche, required this.type});
+  const new({
+    required this.fiche,
+    required this.type,
+    required this.surCompleter,
+  });
 
   final Entite fiche;
   final TypeFiche type;
+  final VoidCallback surCompleter;
 
   /// Nombre de cartes au plus.
   static const int maxCartes = 4;
@@ -1012,20 +1123,30 @@ class _CartesChamps extends ConsumerWidget {
       for (final DefinitionChamp c in courts)
         if (texte(c) case final String t when t.isNotEmpty) (c, t),
     ];
-    final List<(DefinitionChamp, String)> cartes =
-        (remplis.isEmpty
-                ? <(DefinitionChamp, String)>[
-                    for (final DefinitionChamp c in courts) (c, '—'),
-                  ]
-                : remplis)
-            .take(maxCartes)
-            .toList();
-    if (cartes.isEmpty) return const SizedBox.shrink();
+    // Seulement les champs remplis ; sinon, une invitation à compléter.
+    final List<(DefinitionChamp, String)> cartes = remplis
+        .take(maxCartes)
+        .toList();
+    final bool aCompleter = remplis.length < courts.length;
+    if (cartes.isEmpty && !aCompleter) return const SizedBox.shrink();
+    final Widget completer = OutlinedButton.icon(
+      key: ClesFicheEcran.completer,
+      onPressed: surCompleter,
+      icon: const Icon(Icons.add, size: 18),
+      label: Text(l10n.ficheCompleter),
+    );
+    if (cartes.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Espacements.m),
+        child: Align(alignment: Alignment.centerLeft, child: completer),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: Espacements.m),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints c) {
-          final int parLigne = c.maxWidth >= 640 ? cartes.length : 2;
+          final int n = cartes.length + (aCompleter ? 1 : 0);
+          final int parLigne = c.maxWidth >= 640 ? math.max(n, 3) : 2;
           final double largeur =
               (c.maxWidth - Espacements.s * (parLigne - 1)) / parLigne;
           return Wrap(
@@ -1070,6 +1191,8 @@ class _CartesChamps extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (aCompleter)
+                SizedBox(width: largeur, height: 62, child: completer),
             ],
           );
         },
@@ -1364,7 +1487,8 @@ class _EnTeteFiche extends StatelessWidget {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                         decoration: sansCadre.copyWith(
-                          hintText: l10n.ficheAliasAide,
+                          // Indice gris, seulement quand le champ est vide.
+                          hintText: l10n.ficheAliasIndice,
                           prefixIcon: Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: Icon(

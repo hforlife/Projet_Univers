@@ -130,6 +130,33 @@ void main() {
       expect(find.widgetWithText(Tab, o), findsOneWidget);
     }
     expect(find.widgetWithText(Tab, 'Relations'), findsNothing);
+
+    // L'aperçu se masque et revient. (Sans focus : re_editor laisse
+    // tourner le clignotement du curseur d'un éditeur détruit.)
+    await tester.pump(const Duration(milliseconds: 200));
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(ClesFicheEcran.apercu));
+    await tester.pump();
+    expect(
+      tester.widget<EditeurMarkdown>(find.byType(EditeurMarkdown)).disposition,
+      DispositionEditeur.onglets,
+    );
+    await tester.tap(find.byKey(ClesFicheEcran.apercu));
+    await tester.pump();
+    expect(
+      tester.widget<EditeurMarkdown>(find.byType(EditeurMarkdown)).disposition,
+      DispositionEditeur.coteACote,
+    );
+
+    // Des champs vides : « Compléter » mène à l'onglet « Fiche ».
+    await tester.tap(find.byKey(ClesFicheEcran.completer));
+    for (int i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final TabBar barre = tester.widget<TabBar>(find.byType(TabBar));
+    expect(barre.controller!.index, barre.tabs.length - 1);
+    expect(find.byKey(ClesFicheEcran.champ('statut')), findsOneWidget);
     await demonter(tester);
   });
 

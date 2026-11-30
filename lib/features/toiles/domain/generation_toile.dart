@@ -85,7 +85,8 @@ abstract final class GenerationToile {
 
   /// Taille des cartes de fiches générées.
   static const double largeurCarte = 300;
-  static const double hauteurCarte = 200;
+  // Titre, type et 2 champs : voir GeometrieToile.hauteurCarteFiche.
+  static const double hauteurCarte = 130;
   static const double ecart = 60;
 
   static bool estManuel(Map<String, Object?> brut) => brut[cleManuel] == true;

@@ -12,6 +12,7 @@ typedef DateChronologie = ({
   String type,
   String chemin,
   String champ,
+  String calendrier,
   int debut,
   int fin,
   Map<String, Object?> champs,
@@ -28,7 +29,7 @@ class RequetesDates {
   /// `periode` de l'événement.
   Stream<List<DateChronologie>> chronologie() => index
       .customSelect(
-        'SELECT d.entite_id, d.champ, d.debut_abs, d.fin_abs, '
+        'SELECT d.entite_id, d.champ, d.calendrier, d.debut_abs, d.fin_abs, '
         'e.titre, e.type, e.chemin, e.champs '
         'FROM evenements_dates d JOIN entites e ON e.id = d.entite_id '
         'WHERE d.champ NOT IN (?, ?) '
@@ -52,6 +53,7 @@ class RequetesDates {
               type: r.read<String>('type'),
               chemin: r.read<String>('chemin'),
               champ: r.read<String>('champ'),
+              calendrier: r.read<String>('calendrier'),
               debut: r.read<int>('debut_abs'),
               fin: r.read<int>('fin_abs'),
               champs: switch (jsonDecode(r.read<String>('champs'))) {

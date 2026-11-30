@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
@@ -53,6 +54,21 @@ class GrapheLocalMini extends ConsumerWidget {
       }
     }
     final List<int> n2r = n2.take(maxNiveau2).toList();
+    if (n1.isEmpty) {
+      final ThemeData theme = Theme.of(context);
+      return SizedBox(
+        height: hauteur * 0.6,
+        child: Center(
+          child: Text(
+            AppLocalizations.of(context).ficheGrapheVide,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      );
+    }
 
     Color couleur(int i) {
       final NoeudGraphe n = g.noeuds[i];

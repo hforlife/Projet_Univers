@@ -557,14 +557,13 @@ class _EnteteCoffre extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final String? couverture = coffre.cheminCouverture;
     final bool afficherCouverture =
         couverture != null && File(couverture).existsSync();
     final StyleUnivers style = StyleUnivers.de(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: Espacements.l),
+      padding: const EdgeInsets.only(bottom: Espacements.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -580,28 +579,17 @@ class _EnteteCoffre extends StatelessWidget {
             ),
             const SizedBox(height: Espacements.m),
           ],
-          Text(coffre.nom, style: style.titreFiche.copyWith(fontSize: 34)),
+          Text(coffre.nom, style: style.titreFiche.copyWith(fontSize: 26)),
           if (coffre.config.description.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: Espacements.xs),
               child: Text(
                 coffre.config.description,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontFamily: Polices.titres,
-                  fontStyle: FontStyle.italic,
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
-          const SizedBox(height: Espacements.s),
-          SelectableText(
-            l10n.espaceDossier(coffre.racine),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: Espacements.m),
-          const Ornement(largeur: 260),
         ],
       ),
     );

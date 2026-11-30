@@ -16,6 +16,11 @@ abstract final class GeometrieToile {
   static const double largeurMin = 60;
   static const double hauteurMin = 40;
 
+  /// Hauteur d'une carte de fiche ajustée à son contenu : en-tête, titre
+  /// et [champs] lignes, plus l'image s'il y en a une.
+  static int hauteurCarteFiche({required int champs, bool image = false}) =>
+      14 + 22 + 32 + champs * 21 + 18 + (image ? 150 : 0);
+
   static Rect rect(ElementToile e) => Rect.fromLTWH(
     e.x.toDouble(),
     e.y.toDouble(),

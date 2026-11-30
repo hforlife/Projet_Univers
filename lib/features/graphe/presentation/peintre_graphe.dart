@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/features/graphe/domain/camera_graphe.dart';
+import 'package:projet_univers/features/graphe/domain/dispositions_graphe.dart';
 import 'package:projet_univers/features/graphe/domain/graphe_donnees.dart';
 
 /// Taille d'un nœud (unités du monde) selon son nombre d'arêtes. Trois
@@ -178,7 +179,28 @@ class PeintreGraphe extends CustomPainter {
     this.selection,
     this.survol,
     this.statistiques,
+    this.groupes = const <(int, List<int>)>[],
+    this.couleursHalos = const <Color>[],
+    this.tailleSelonLiens = true,
+    this.stylesPointilles = const <String>{},
+    this.chemin,
   }) : super(repaint: positions);
+
+  /// Groupes (factions) entourés d'un halo, sous le graphe ; les halos
+  /// suivent les nœuds pendant la simulation.
+  final List<(int, List<int>)> groupes;
+  final List<Color> couleursHalos;
+
+  /// Faux : tous les nœuds ont la même taille.
+  final bool tailleSelonLiens;
+
+  /// Styles d'arête (codes de relation) tracés en pointillés.
+  final Set<String> stylesPointilles;
+
+  /// Chemin mis en évidence (indices des nœuds, dans l'ordre).
+  final List<int>? chemin;
+
+  double _rayon(int i) => tailleSelonLiens ? rayonNoeud(graphe.degres[i]) : 6;
 
   final GrapheDonnees graphe;
   final ValueNotifier<Float32List?> positions;
@@ -200,6 +222,8 @@ class PeintreGraphe extends CustomPainter {
 
   /// Nœuds mis en évidence (survol ou sélection, et leurs voisins).
   Set<int>? _focus() {
+    final List<int>? c = chemin;
+    if (c != null && c.length > 1) return c.toSet();
     final int? f = survol ?? selection;
     if (f == null) return null;
     final Set<int> s = <int>{f};
@@ -235,6 +259,45 @@ class PeintreGraphe extends CustomPainter {
     // l'écran, avec sa couleur. Tracer des milliers de traits un par un
     // coûtait ~50 ms par image à un GPU intégré ; un lot de triangles,
     // presque rien.
+    List<HaloGraphe> halos = groupes.isEmpty || couleursHalos.isEmpty
+        ? const <HaloGraphe>[]
+        : HaloGraphe.calculer(graphe, p, groupes, couleursHalos);
+    if (halos.isNotEmpty) {
+      // Un groupe dispersé sur tout le graphe (simulation) n'est pas un
+      // groupe lisible : seuls les halos compacts sont dessinés.
+      double minX = double.infinity;
+      double maxX = -double.infinity;
+      double minY = double.infinity;
+      double maxY = -double.infinity;
+      for (int i = 0; i < n; i++) {
+        minX = math.min(minX, p[2 * i]);
+        maxX = math.max(maxX, p[2 * i]);
+        minY = math.min(minY, p[2 * i + 1]);
+        maxY = math.max(maxY, p[2 * i + 1]);
+      }
+      final double limite = 0.3 * math.max(maxX - minX, maxY - minY);
+      halos = <HaloGraphe>[
+        for (final HaloGraphe h in halos)
+          if (h.rayon <= limite) h,
+      ];
+    }
+    for (final HaloGraphe h in halos) {
+      canvas
+        ..drawCircle(
+          h.centre,
+          h.rayon,
+          Paint()..color = h.couleur.withValues(alpha: 0.07),
+        )
+        ..drawCircle(
+          h.centre,
+          h.rayon,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2 / e
+            ..color = h.couleur.withValues(alpha: 0.35),
+        );
+    }
+
     final TamponPoints sommets = cache.tampon('sommets');
     final TamponEntiers couleurs = cache.couleursSommets..longueur = 0;
     for (final AreteGraphe a in graphe.aretes) {
@@ -265,17 +328,33 @@ class PeintreGraphe extends CustomPainter {
       final double demi = (lien ? 0.6 : 1.0) / e;
       final double nx = -dy / longueur * demi;
       final double ny = dx / longueur * demi;
-      sommets
-        ..ajouter4(x1 + nx, y1 + ny, x2 + nx, y2 + ny)
-        ..ajouter4(x2 - nx, y2 - ny, x1 + nx, y1 + ny)
-        ..ajouter4(x2 - nx, y2 - ny, x1 - nx, y1 - ny);
       final Color base = lien
           ? couleurLien
           : (couleursAretes[a.style] ?? couleurLien);
       final bool estompee =
           foyer != null && a.source != foyer && a.cible != foyer;
       final int c = (estompee ? base.withValues(alpha: 0.12) : base).toARGB32();
-      couleurs.ajouterRepete(c, 6);
+      void segment(double ax, double ay, double bx, double by) {
+        sommets
+          ..ajouter4(ax + nx, ay + ny, bx + nx, by + ny)
+          ..ajouter4(bx - nx, by - ny, ax + nx, ay + ny)
+          ..ajouter4(bx - nx, by - ny, ax - nx, ay - ny);
+        couleurs.ajouterRepete(c, 6);
+      }
+
+      if (!lien && stylesPointilles.contains(a.style)) {
+        // Pointillés : traits de 6 px, espaces de 4 px, à l'écran.
+        final double trait = 6 / e;
+        final double pas = 10 / e;
+        final double ux = dx / longueur;
+        final double uy = dy / longueur;
+        for (double t = 0; t < longueur; t += pas) {
+          final double f = math.min(t + trait, longueur);
+          segment(x1 + ux * t, y1 + uy * t, x1 + ux * f, y1 + uy * f);
+        }
+      } else {
+        segment(x1, y1, x2, y2);
+      }
       stats?.aretes++;
     }
     if (couleurs.longueur > 0) {
@@ -287,6 +366,21 @@ class PeintreGraphe extends CustomPainter {
       // BlendMode.dst : la couleur des sommets, sans teinte du pinceau.
       canvas.drawVertices(triangles, BlendMode.dst, Paint());
       triangles.dispose();
+    }
+    final List<int>? c = chemin;
+    if (c != null && c.length > 1) {
+      final Path trace = Path()..moveTo(p[2 * c.first], p[2 * c.first + 1]);
+      for (final int i in c.skip(1)) {
+        trace.lineTo(p[2 * i], p[2 * i + 1]);
+      }
+      canvas.drawPath(
+        trace,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3 / e
+          ..strokeJoin = StrokeJoin.round
+          ..color = couleurSelection,
+      );
     }
 
     // Nœuds : points ronds, UN appel par (couleur, taille, estompé).
@@ -303,12 +397,7 @@ class PeintreGraphe extends CustomPainter {
       visibles.add(i);
       final bool estompe = focus != null && !focus.contains(i);
       cache
-          .tampon2((
-            'n',
-            graphe.noeuds[i].type,
-            rayonNoeud(graphe.degres[i]),
-            estompe,
-          ))
+          .tampon2(('n', graphe.noeuds[i].type, _rayon(i), estompe))
           .ajouter2(x, y);
     }
     stats?.noeuds = visibles.length;
@@ -333,7 +422,7 @@ class PeintreGraphe extends CustomPainter {
     if (sel != null && sel < n) {
       canvas.drawCircle(
         Offset(p[2 * sel], p[2 * sel + 1]),
-        rayonNoeud(graphe.degres[sel]) + 3,
+        _rayon(sel) + 3,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5 / e
@@ -362,8 +451,7 @@ class PeintreGraphe extends CustomPainter {
         styleEtiquette,
       );
       final Offset ecran = camera.versEcran(Offset(p[2 * i], p[2 * i + 1]));
-      final Offset coin =
-          ecran + Offset(-tp.width / 2, rayonNoeud(graphe.degres[i]) * e + 2);
+      final Offset coin = ecran + Offset(-tp.width / 2, _rayon(i) * e + 2);
       final Rect r = (coin & tp.size).inflate(2);
       final bool prioritaire = focus != null && focus.contains(i);
       if (!prioritaire && posees.any(r.overlaps)) continue;
@@ -371,6 +459,19 @@ class PeintreGraphe extends CustomPainter {
       tp.paint(canvas, coin);
     }
     stats?.etiquettes = posees.length;
+    for (final HaloGraphe h in halos) {
+      final TextPainter tp = cache.obtenir(
+        'halo:${h.libelle}',
+        h.libelle.toUpperCase(),
+        styleEtiquette.copyWith(
+          color: h.couleur,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
+        ),
+      );
+      final Offset haut = camera.versEcran(h.centre - Offset(0, h.rayon));
+      tp.paint(canvas, haut + Offset(-tp.width / 2, -tp.height - 2));
+    }
   }
 
   @override
@@ -380,5 +481,8 @@ class PeintreGraphe extends CustomPainter {
       ancien.selection != selection ||
       ancien.survol != survol ||
       ancien.couleursTypes != couleursTypes ||
-      ancien.styleEtiquette != styleEtiquette;
+      ancien.styleEtiquette != styleEtiquette ||
+      ancien.groupes != groupes ||
+      ancien.tailleSelonLiens != tailleSelonLiens ||
+      ancien.chemin != chemin;
 }

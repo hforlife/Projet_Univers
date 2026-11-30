@@ -492,21 +492,27 @@ class EditeurToile extends ChangeNotifier {
   }
 
   /// Carte d'une fiche (ou de toute note) centrée sur [centre].
-  String ajouterFichier(String chemin, Offset centre, {String? entiteId}) =>
-      _ajouter(
-        (String id, int x, int y) => ElementFichier(
-          id: id,
-          x: x,
-          y: y,
-          largeur: 320,
-          hauteur: 220,
-          fichier: chemin,
-          entiteId: entiteId,
-        ),
-        320,
-        220,
-        centre,
-      );
+  ///
+  /// [hauteur] : ajustée au contenu de la carte (220 par défaut).
+  String ajouterFichier(
+    String chemin,
+    Offset centre, {
+    String? entiteId,
+    int hauteur = 220,
+  }) => _ajouter(
+    (String id, int x, int y) => ElementFichier(
+      id: id,
+      x: x,
+      y: y,
+      largeur: 320,
+      hauteur: hauteur,
+      fichier: chemin,
+      entiteId: entiteId,
+    ),
+    320,
+    hauteur,
+    centre,
+  );
 
   /// Carte image centrée sur [centre].
   String ajouterImage(String chemin, Offset centre) => _ajouter(

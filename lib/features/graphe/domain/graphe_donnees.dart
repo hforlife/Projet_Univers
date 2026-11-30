@@ -289,4 +289,84 @@ class GrapheDonnees {
     };
     return _sous(gardes.contains);
   }
+
+  /// Sans les fiches qui n'ont aucun lien.
+  GrapheDonnees sansOrphelins() => _sous((int i) => degres[i] > 0);
+
+  /// Seulement les fiches dont l'id est dans [ids].
+  GrapheDonnees garder(Set<String> ids) =>
+      _sous((int i) => ids.contains(noeuds[i].id));
+
+  List<List<int>> _voisins() {
+    final List<List<int>> v = <List<int>>[
+      for (int i = 0; i < noeuds.length; i++) <int>[],
+    ];
+    for (final AreteGraphe a in aretes) {
+      v[a.source].add(a.cible);
+      v[a.cible].add(a.source);
+    }
+    return v;
+  }
+
+  /// Plus court chemin (en nombre de liens, sans tenir compte du sens)
+  /// de [de] à [vers] : la suite des indices, ou `null` s'ils ne sont
+  /// pas reliés.
+  List<int>? cheminLePlusCourt(int de, int vers) {
+    if (de == vers) return <int>[de];
+    final List<List<int>> voisins = _voisins();
+    final List<int> precedent = List<int>.filled(noeuds.length, -1);
+    precedent[de] = de;
+    final Queue<int> file = Queue<int>()..add(de);
+    while (file.isNotEmpty) {
+      final int i = file.removeFirst();
+      for (final int v in voisins[i]) {
+        if (precedent[v] >= 0) continue;
+        precedent[v] = i;
+        if (v == vers) {
+          final List<int> chemin = <int>[v];
+          int x = v;
+          while (x != de) {
+            x = precedent[x];
+            chemin.add(x);
+          }
+          return chemin.reversed.toList();
+        }
+        file.add(v);
+      }
+    }
+    return null;
+  }
+
+  /// Groupes « faction » : chaque nœud d'un type de [typesGroupes] avec
+  /// ses voisins d'autres types (ses membres), du plus grand au plus
+  /// petit. Une fiche liée à plusieurs groupes va au plus grand.
+  List<(int, List<int>)> groupes(Set<String> typesGroupes) {
+    final List<List<int>> voisins = _voisins();
+    final List<(int, List<int>)> brut =
+        <(int, List<int>)>[
+          for (int i = 0; i < noeuds.length; i++)
+            if (typesGroupes.contains(noeuds[i].type))
+              (
+                i,
+                <int>[
+                  for (final int v in voisins[i].toSet())
+                    if (!typesGroupes.contains(noeuds[v].type)) v,
+                ],
+              ),
+        ]..sort(
+          ((int, List<int>) a, (int, List<int>) b) =>
+              b.$2.length.compareTo(a.$2.length),
+        );
+    final Set<int> pris = <int>{};
+    return <(int, List<int>)>[
+      for (final (int f, List<int> membres) in brut)
+        (
+          f,
+          <int>[
+            for (final int m in membres)
+              if (pris.add(m)) m,
+          ],
+        ),
+    ];
+  }
 }

@@ -1957,5 +1957,216 @@
         "type": "int"
       }
     }
+  },
+  "ficheAliasIndice": "Alias (séparés par des virgules)",
+  "@ficheAliasIndice": {
+    "description": "Fiche."
+  },
+  "ficheCompleter": "Compléter",
+  "@ficheCompleter": {
+    "description": "Fiche."
+  },
+  "ficheAfficherApercu": "Afficher l’aperçu",
+  "@ficheAfficherApercu": {
+    "description": "Fiche."
+  },
+  "ficheMasquerApercu": "Masquer l’aperçu",
+  "@ficheMasquerApercu": {
+    "description": "Fiche."
+  },
+  "ficheGrapheVide": "Aucune relation pour l’instant : ajoute-en une pour voir le graphe.",
+  "@ficheGrapheVide": {
+    "description": "Fiche."
+  },
+  "parametresCoffre": "Coffre « {nom} »",
+  "@parametresCoffre": {
+    "description": "Paramètres.",
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "fichesACommencer": "Presque vide. Commence par la question guide : « {question} »",
+  "@fichesACommencer": {
+    "description": "Liste des fiches.",
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "tableauTitre": "Titre",
+  "@tableauTitre": {
+    "description": "Liste des fiches."
+  },
+  "tableauType": "Type",
+  "@tableauType": {
+    "description": "Liste des fiches."
+  },
+  "tableauStatut": "Statut",
+  "@tableauStatut": {
+    "description": "Liste des fiches."
+  },
+  "tableauLiens": "Liens",
+  "@tableauLiens": {
+    "description": "Liste des fiches."
+  },
+  "tableauCompletude": "Complétude",
+  "@tableauCompletude": {
+    "description": "Liste des fiches."
+  },
+  "tableauModifiee": "Modifiée",
+  "@tableauModifiee": {
+    "description": "Liste des fiches."
+  },
+  "fichesRecentes": "Récemment modifiées",
+  "@fichesRecentes": {
+    "description": "Liste des fiches."
+  },
+  "santeTitre": "Santé de l’univers",
+  "@santeTitre": {
+    "description": "Liste des fiches."
+  },
+  "santeOrphelines": "{n, plural, =0{Aucune fiche orpheline} =1{1 fiche orpheline (sans aucun lien)} other{{n} fiches orphelines (sans aucun lien)}}",
+  "@santeOrphelines": {
+    "description": "Liste des fiches.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "santeLiensCasses": "{n, plural, =0{Aucun lien cassé} =1{1 lien vers une fiche absente} other{{n} liens vers des fiches absentes}}",
+  "@santeLiensCasses": {
+    "description": "Liste des fiches.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "santeSansObjectif": "{n, plural, =0{Tous les personnages ont un objectif} =1{1 personnage sans objectif} other{{n} personnages sans objectif}}",
+  "@santeSansObjectif": {
+    "description": "Liste des fiches.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "santeACompleter": "{n, plural, =0{Aucune fiche presque vide} =1{1 fiche presque vide} other{{n} fiches presque vides}}",
+  "@santeACompleter": {
+    "description": "Liste des fiches.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "santeAide": "Clique sur une ligne pour voir les fiches concernées.",
+  "@santeAide": {
+    "description": "Liste des fiches."
+  },
+  "vueCartes": "Cartes",
+  "@vueCartes": {
+    "description": "Liste des fiches."
+  },
+  "vueTableau": "Tableau",
+  "@vueTableau": {
+    "description": "Liste des fiches."
+  },
+  "statFiches": "Fiches",
+  "@statFiches": {
+    "description": "Liste des fiches."
+  },
+  "statACompleter": "À compléter",
+  "@statACompleter": {
+    "description": "Liste des fiches."
+  },
+  "explorateurTriCompletude": "Les moins complètes",
+  "@explorateurTriCompletude": {
+    "description": "Liste des fiches."
+  },
+  "filtreSanteActif": "Filtre : {quoi}",
+  "@filtreSanteActif": {
+    "description": "Liste des fiches.",
+    "placeholders": {
+      "quoi": {
+        "type": "String"
+      }
+    }
+  },
+  "filtreRetirer": "Retirer le filtre",
+  "@filtreRetirer": {
+    "description": "Liste des fiches."
+  },
+  "grapheDispoForces": "Forces",
+  "@grapheDispoForces": {
+    "description": "Graphe."
+  },
+  "grapheDispoRadial": "Radial",
+  "@grapheDispoRadial": {
+    "description": "Graphe."
+  },
+  "grapheDispoHierarchie": "Hiérarchie",
+  "@grapheDispoHierarchie": {
+    "description": "Graphe."
+  },
+  "grapheDispoFactions": "Par faction",
+  "@grapheDispoFactions": {
+    "description": "Graphe."
+  },
+  "grapheDisposition": "Disposition",
+  "@grapheDisposition": {
+    "description": "Graphe."
+  },
+  "grapheTypes": "Types",
+  "@grapheTypes": {
+    "description": "Graphe."
+  },
+  "grapheRelations": "Relations",
+  "@grapheRelations": {
+    "description": "Graphe."
+  },
+  "grapheLienSimple": "Simple lien [[…]]",
+  "@grapheLienSimple": {
+    "description": "Graphe."
+  },
+  "grapheAffichage": "Affichage",
+  "@grapheAffichage": {
+    "description": "Graphe."
+  },
+  "grapheRegrouper": "Regrouper par faction",
+  "@grapheRegrouper": {
+    "description": "Graphe."
+  },
+  "grapheTailleLiens": "Taille selon le nombre de liens",
+  "@grapheTailleLiens": {
+    "description": "Graphe."
+  },
+  "grapheOrphelines": "Afficher les fiches orphelines",
+  "@grapheOrphelines": {
+    "description": "Graphe."
+  },
+  "grapheOuvrirFiche": "Ouvrir la fiche",
+  "@grapheOuvrirFiche": {
+    "description": "Graphe."
+  },
+  "grapheCheminVers": "Chemin le plus court vers…",
+  "@grapheCheminVers": {
+    "description": "Graphe."
+  },
+  "grapheCheminIndice": "Une autre fiche",
+  "@grapheCheminIndice": {
+    "description": "Graphe."
+  },
+  "grapheCheminAucun": "Ces deux fiches ne sont pas reliées.",
+  "@grapheCheminAucun": {
+    "description": "Graphe."
+  },
+  "grapheEpoque": "Époque",
+  "@grapheEpoque": {
+    "description": "Graphe."
   }
 }

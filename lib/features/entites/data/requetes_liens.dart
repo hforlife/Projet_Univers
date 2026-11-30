@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/entites/domain/retroliens.dart';
+import 'package:projet_univers/features/espace/domain/vue_ensemble.dart';
 
 /// Lectures de l'index pour les panneaux de liens et l'autocomplétion.
 class RequetesLiens {
@@ -109,6 +112,74 @@ class RequetesLiens {
             ),
         ],
       );
+
+  /// Toutes les fiches avec leurs champs, leur nombre de liens (dans
+  /// les deux sens) et la taille de leur texte : la vue d'ensemble.
+  Stream<List<FicheDetaillee>> fichesDetaillees() => index
+      .customSelect(
+        'SELECT e.id AS id, e.type AS type, e.titre AS titre, '
+        'e.chemin AS chemin, e.modifie_le AS modifie_le, e.champs AS champs, '
+        "(SELECT group_concat(t.chemin, '$_sep') FROM entite_tags et "
+        'JOIN tags t ON t.id = et.tag_id WHERE et.entite_id = e.id) AS tags, '
+        '(SELECT COUNT(*) FROM liens l WHERE l.source_id = e.id '
+        'AND l.cible_id IS NOT NULL AND l.cible_id <> e.id) + '
+        '(SELECT COUNT(*) FROM liens l WHERE l.cible_id = e.id '
+        'AND l.source_id <> e.id) + '
+        '(SELECT COUNT(*) FROM relations r WHERE r.source_id = e.id '
+        'AND r.cible_id IS NOT NULL) + '
+        '(SELECT COUNT(*) FROM relations r WHERE r.cible_id = e.id) '
+        'AS liens, '
+        '(SELECT length(contenu) FROM recherche WHERE entite_id = e.id) '
+        'AS taille '
+        'FROM entites e ORDER BY e.titre COLLATE NOCASE',
+        readsFrom: <ResultSetImplementation<Object, Object?>>{
+          index.entites,
+          index.entiteTags,
+          index.tags,
+          index.liens,
+          index.relations,
+        },
+      )
+      .watch()
+      .map(
+        (List<QueryRow> lignes) => <FicheDetaillee>[
+          for (final QueryRow r in lignes)
+            FicheDetaillee(
+              resume: ResumeFiche(
+                id: r.read<String>('id'),
+                type: r.read<String>('type'),
+                titre: r.read<String>('titre'),
+                chemin: r.read<String>('chemin'),
+                modifieLe: r.read<DateTime>('modifie_le'),
+                tags:
+                    (r.readNullable<String>('tags') ?? '')
+                        .split(_sep)
+                        .where((String t) => t.isNotEmpty)
+                        .toList()
+                      ..sort(),
+              ),
+              champs: switch (jsonDecode(r.read<String>('champs'))) {
+                final Map<String, Object?> m => m,
+                _ => const <String, Object?>{},
+              },
+              liens: r.read<int>('liens'),
+              taille: r.readNullable<int>('taille') ?? 0,
+            ),
+        ],
+      );
+
+  /// Nombre de liens et de relations qui ne mènent à aucune fiche.
+  Stream<int> liensCasses() => index
+      .customSelect(
+        'SELECT (SELECT COUNT(*) FROM liens WHERE cible_id IS NULL) + '
+        '(SELECT COUNT(*) FROM relations WHERE cible_id IS NULL) AS n',
+        readsFrom: <ResultSetImplementation<Object, Object?>>{
+          index.liens,
+          index.relations,
+        },
+      )
+      .watchSingle()
+      .map((QueryRow r) => r.read<int>('n'));
 
   /// Titres et alias de toutes les fiches (autocomplétion, liens cassés).
   Stream<List<NomFiche>> noms() => index
