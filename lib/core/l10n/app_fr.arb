@@ -1848,5 +1848,114 @@
         "type": "String"
       }
     }
+  },
+  "sectionChronologie": "Chronologie",
+  "@sectionChronologie": {
+    "description": "Espace."
+  },
+  "sectionReglages": "Réglages",
+  "@sectionReglages": {
+    "description": "Espace."
+  },
+  "chronologieVide": "Aucune date pour l’instant",
+  "@chronologieVide": {
+    "description": "Espace."
+  },
+  "chronologieVideDetail": "Donne une date de début aux événements, une naissance ou une mort aux personnages : elles apparaissent ici, dans l’ordre, quel que soit leur calendrier.",
+  "@chronologieVideDetail": {
+    "description": "Espace."
+  },
+  "chronologieAide": "Toutes les dates des fiches, dans l’ordre du temps, tous calendriers confondus.",
+  "@chronologieAide": {
+    "description": "Espace."
+  },
+  "explorateurTitre": "Explorateur",
+  "@explorateurTitre": {
+    "description": "Espace."
+  },
+  "rechercheIndice": "Rechercher une fiche, un lieu, un pouvoir…",
+  "@rechercheIndice": {
+    "description": "Espace."
+  },
+  "raccourciPalette": "Ctrl K",
+  "@raccourciPalette": {
+    "description": "Espace."
+  },
+  "manuscritMots": "{mots} mots",
+  "@manuscritMots": {
+    "description": "Espace.",
+    "placeholders": {
+      "mots": {
+        "type": "String"
+      }
+    }
+  },
+  "manuscritChapitres": "{n, plural, =0{Aucun chapitre} =1{1 chapitre} other{{n} chapitres}}",
+  "@manuscritChapitres": {
+    "description": "Espace.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "coffreChanger": "Changer de coffre",
+  "@coffreChanger": {
+    "description": "Espace."
+  },
+  "espaceMenu": "Plus d’actions",
+  "@espaceMenu": {
+    "description": "Espace."
+  },
+  "typePluriel": "{code, select, personnage{Personnages} lieu{Lieux} faction{Factions} evenement{Événements} pouvoir{Pouvoirs} objet{Objets} espece{Espèces} note{Notes} other{Fiches}}",
+  "@typePluriel": {
+    "description": "Nom pluriel d’un type natif (explorateur).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "ficheHistoire": "Histoire",
+  "@ficheHistoire": {
+    "description": "Fiche."
+  },
+  "ficheGrapheLocal": "Graphe local",
+  "@ficheGrapheLocal": {
+    "description": "Fiche."
+  },
+  "ficheProfondeur": "Profondeur {n}",
+  "@ficheProfondeur": {
+    "description": "Fiche.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ficheQuestionGuide": "Question guide",
+  "@ficheQuestionGuide": {
+    "description": "Fiche."
+  },
+  "ficheRepondre": "Répondre",
+  "@ficheRepondre": {
+    "description": "Fiche."
+  },
+  "ficheAutreQuestion": "Autre question",
+  "@ficheAutreQuestion": {
+    "description": "Fiche."
+  },
+  "grapheTout": "Tout",
+  "@grapheTout": {
+    "description": "Graphe : tous les types."
+  },
+  "grapheLiensNombre": "{n, plural, =0{aucun lien} =1{1 lien} other{{n} liens}}",
+  "@grapheLiensNombre": {
+    "description": "Graphe : liens d’un nœud.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

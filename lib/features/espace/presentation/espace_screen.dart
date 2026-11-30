@@ -13,6 +13,7 @@ import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/core/widgets/etat_vide.dart';
+import 'package:projet_univers/features/calendriers/presentation/chronologie_vue.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
@@ -27,6 +28,7 @@ import 'package:projet_univers/features/entites/presentation/fiche_screen.dart';
 import 'package:projet_univers/features/entites/presentation/manuscrit_screen.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 import 'package:projet_univers/features/espace/domain/section_espace.dart';
+import 'package:projet_univers/features/espace/presentation/coque_espace.dart';
 import 'package:projet_univers/features/espace/presentation/explorateur_vue.dart';
 import 'package:projet_univers/features/espace/presentation/palette_commandes.dart';
 import 'package:projet_univers/features/graphe/presentation/graphe_vue.dart';
@@ -45,8 +47,9 @@ abstract final class ClesEspace {
 
 /// Espace de travail du coffre ouvert.
 ///
-/// - Grand écran : rail des sections à gauche, ONGLETS de fiches ouvertes
-///   au-dessus du contenu.
+/// - Grand écran : barre du haut (coffre, recherche, « Nouvelle fiche »),
+///   rail des sections, panneau « Explorateur » (fiches par type), puis
+///   le contenu avec les ONGLETS des fiches ouvertes.
 /// - Petit écran (mobile) : barre de navigation en bas ; une fiche s'ouvre
 ///   dans un écran à part.
 ///
@@ -60,6 +63,9 @@ class EspaceScreen extends ConsumerStatefulWidget {
 }
 
 class _EspaceScreenState extends ConsumerState<EspaceScreen> {
+  /// Largeur à partir de laquelle le panneau « Explorateur » s'affiche.
+  static const double largeurExplorateur = 1100;
+
   SectionEspace _section = SectionEspace.fiches;
 
   void _choisirSection(SectionEspace s) {
@@ -88,6 +94,16 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
           libelle: l10n.sectionGraphe,
           icone: Icons.hub_outlined,
           lancer: () => _choisirSection(SectionEspace.graphe),
+        ),
+        ActionPalette(
+          libelle: l10n.sectionToiles,
+          icone: Icons.gesture,
+          lancer: () => _choisirSection(SectionEspace.toiles),
+        ),
+        ActionPalette(
+          libelle: l10n.sectionChronologie,
+          icone: Icons.timeline,
+          lancer: () => _choisirSection(SectionEspace.chronologie),
         ),
         ActionPalette(
           libelle: l10n.sectionManuscrit,
@@ -194,26 +210,64 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     SectionEspace.tags => const ArbreTagsVue(),
     SectionEspace.graphe => const GrapheVue(),
     SectionEspace.toiles => const ToilesVue(),
+    SectionEspace.chronologie => const ChronologieVue(),
     SectionEspace.manuscrit => const ManuscritScreen(avecBarre: false),
   };
 
-  static IconData _icone(SectionEspace s) => switch (s) {
-    SectionEspace.fiches => Icons.folder_copy_outlined,
-    SectionEspace.recherche => Icons.search,
-    SectionEspace.tags => Icons.sell_outlined,
-    SectionEspace.graphe => Icons.hub_outlined,
-    SectionEspace.toiles => Icons.dashboard_outlined,
-    SectionEspace.manuscrit => Icons.menu_book_outlined,
-  };
-
-  static String _libelle(AppLocalizations l10n, SectionEspace s) => switch (s) {
-    SectionEspace.fiches => l10n.sectionFiches,
-    SectionEspace.recherche => l10n.sectionRecherche,
-    SectionEspace.tags => l10n.sectionTags,
-    SectionEspace.graphe => l10n.sectionGraphe,
-    SectionEspace.toiles => l10n.sectionToiles,
-    SectionEspace.manuscrit => l10n.sectionManuscrit,
-  };
+  /// Entrées du menu « ⋮ » (ordinateur et mobile).
+  List<PopupMenuEntry<VoidCallback>> _menu(
+    AppLocalizations l10n,
+    Coffre coffre,
+  ) {
+    PopupMenuItem<VoidCallback> item(
+      IconData icone,
+      String texte,
+      VoidCallback action,
+    ) => PopupMenuItem<VoidCallback>(
+      value: action,
+      child: ListTile(
+        dense: true,
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icone, size: 20),
+        title: Text(texte),
+      ),
+    );
+    return <PopupMenuEntry<VoidCallback>>[
+      item(
+        Icons.manage_search,
+        l10n.sectionRecherche,
+        () => _choisirSection(SectionEspace.recherche),
+      ),
+      item(
+        Icons.sell_outlined,
+        l10n.sectionTags,
+        () => _choisirSection(SectionEspace.tags),
+      ),
+      const PopupMenuDivider(),
+      item(
+        Icons.archive_outlined,
+        l10n.espaceExporter,
+        () => unawaited(_exporter(coffre)),
+      ),
+      item(
+        Icons.history_outlined,
+        l10n.sauvegardesTitre,
+        () => unawaited(context.push(RouteApp.sauvegardes.chemin)),
+      ),
+      item(
+        Icons.refresh,
+        l10n.espaceReconstruireIndex,
+        () => unawaited(_reconstruireIndex()),
+      ),
+      item(
+        Icons.settings_outlined,
+        l10n.actionParametres,
+        () => unawaited(context.push(RouteApp.parametres.chemin)),
+      ),
+      const PopupMenuDivider(),
+      item(Icons.logout, l10n.espaceFermer, () => unawaited(_fermerCoffre())),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -241,123 +295,151 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     // hors de l'appli, et sauvegardes automatiques.
     ref.listen(changementsExternesProvider, (_, _) {});
     ref.watch(sauvegardeAutomatiqueProvider);
-    final bool grand =
-        MediaQuery.sizeOf(context).width >= ActionsFiches.largeurOnglets;
-    final bool sectionVisible = !grand || onglets.actif == null;
-
-    final AppBar barre = AppBar(
-      title: Text(coffre.nom),
-      actions: <Widget>[
-        IconButton(
-          key: ClesEspace.palette,
-          tooltip: l10n.paletteRaccourci,
-          icon: const Icon(Icons.keyboard_command_key),
-          onPressed: () => _palette(l10n, coffre),
-        ),
-        IconButton(
-          tooltip: l10n.espaceExporter,
-          icon: const Icon(Icons.archive_outlined),
-          onPressed: () => _exporter(coffre),
-        ),
-        IconButton(
-          tooltip: l10n.sauvegardesTitre,
-          icon: const Icon(Icons.history_outlined),
-          onPressed: () => context.push(RouteApp.sauvegardes.chemin),
-        ),
-        IconButton(
-          tooltip: l10n.espaceFermer,
-          icon: const Icon(Icons.logout),
-          onPressed: _fermerCoffre,
-        ),
-        IconButton(
-          tooltip: l10n.actionParametres,
-          icon: const Icon(Icons.settings_outlined),
-          onPressed: () => context.push(RouteApp.parametres.chemin),
-        ),
-      ],
-    );
-
-    final Widget? bouton = sectionVisible && _section == SectionEspace.fiches
-        ? FloatingActionButton.extended(
-            onPressed: () => ActionsFiches.creer(context, ref),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.ficheNouvelle),
-          )
+    final double largeur = MediaQuery.sizeOf(context).width;
+    final bool grand = largeur >= ActionsFiches.largeurOnglets;
+    final SectionEspace? sectionRail = RailEspace.principales.contains(_section)
+        ? _section
         : null;
 
-    final Widget contenu = grand
-        ? Scaffold(
-            appBar: barre,
-            floatingActionButton: bouton,
-            body: FondUnivers(
-              intensite: 0.6,
+    final Widget contenu;
+    if (grand) {
+      contenu = Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            BarreHaute(
+              nomCoffre: coffre.nom,
+              surRecherche: () => unawaited(_palette(l10n, coffre)),
+              surNouvelleFiche: () =>
+                  unawaited(ActionsFiches.creer(context, ref)),
+              menuCoffre: <PopupMenuEntry<VoidCallback>>[
+                PopupMenuItem<VoidCallback>(
+                  value: () => unawaited(_fermerCoffre()),
+                  child: Text(l10n.coffreChanger),
+                ),
+                PopupMenuItem<VoidCallback>(
+                  value: () => unawaited(_exporter(coffre)),
+                  child: Text(l10n.espaceExporter),
+                ),
+              ],
+              menu: _menu(l10n, coffre),
+            ),
+            Expanded(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  NavigationRail(
-                    selectedIndex: _section.index,
-                    labelType: NavigationRailLabelType.all,
-                    onDestinationSelected: (int i) =>
-                        _choisirSection(SectionEspace.values[i]),
-                    destinations: <NavigationRailDestination>[
-                      for (final SectionEspace s in SectionEspace.values)
-                        NavigationRailDestination(
-                          icon: Icon(_icone(s)),
-                          label: Text(_libelle(l10n, s)),
-                        ),
-                    ],
+                  RailEspace(
+                    section: sectionRail,
+                    surSection: _choisirSection,
+                    surReglages: () =>
+                        unawaited(context.push(RouteApp.parametres.chemin)),
                   ),
-                  const VerticalDivider(width: 1),
+                  if (largeur >= largeurExplorateur &&
+                      _section == SectionEspace.fiches)
+                    PanneauExplorateur(
+                      surManuscrit: () =>
+                          _choisirSection(SectionEspace.manuscrit),
+                    ),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        if (onglets.chemins.isNotEmpty)
-                          _BarreOnglets(
-                            etat: onglets,
-                            section: _libelle(l10n, _section),
-                            iconeSection: _icone(_section),
+                    child: FondUnivers(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          if (onglets.chemins.isNotEmpty)
+                            _BarreOnglets(
+                              etat: onglets,
+                              section: PresentationSection.libelle(
+                                l10n,
+                                _section,
+                              ),
+                              iconeSection: PresentationSection.icone(_section),
+                            ),
+                          Expanded(
+                            child: IndexedStack(
+                              index: onglets.actif == null
+                                  ? 0
+                                  : 1 + onglets.chemins.indexOf(onglets.actif!),
+                              children: <Widget>[
+                                _vueSection(coffre),
+                                for (final String c in onglets.chemins)
+                                  FicheScreen(
+                                    key: ValueKey<String>('onglet-$c'),
+                                    chemin: c,
+                                    enOnglet: true,
+                                  ),
+                              ],
+                            ),
                           ),
-                        Expanded(
-                          child: IndexedStack(
-                            index: onglets.actif == null
-                                ? 0
-                                : 1 + onglets.chemins.indexOf(onglets.actif!),
-                            children: <Widget>[
-                              _vueSection(coffre),
-                              for (final String c in onglets.chemins)
-                                FicheScreen(
-                                  key: ValueKey<String>('onglet-$c'),
-                                  chemin: c,
-                                  enOnglet: true,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-          )
-        : Scaffold(
-            appBar: barre,
-            floatingActionButton: bouton,
-            body: FondUnivers(intensite: 0.6, child: _vueSection(coffre)),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _section.index,
-              onDestinationSelected: (int i) =>
-                  _choisirSection(SectionEspace.values[i]),
-              destinations: <NavigationDestination>[
-                for (final SectionEspace s in SectionEspace.values)
-                  NavigationDestination(
-                    icon: Icon(_icone(s)),
-                    label: _libelle(l10n, s),
-                  ),
-              ],
+          ],
+        ),
+      );
+    } else {
+      final ThemeData theme = Theme.of(context);
+      final int index = RailEspace.principales.indexOf(_section);
+      contenu = Scaffold(
+        appBar: AppBar(
+          leading: sectionRail == null
+              ? BackButton(
+                  onPressed: () => _choisirSection(SectionEspace.fiches),
+                )
+              : null,
+          titleSpacing: sectionRail == null ? 0 : Espacements.m,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                coffre.nom,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Text(PresentationSection.libelle(l10n, _section)),
+            ],
+          ),
+          actions: <Widget>[
+            IconButton(
+              key: ClesEspace.palette,
+              tooltip: l10n.rechercheIndice,
+              icon: const Icon(Icons.search),
+              onPressed: () => _palette(l10n, coffre),
             ),
-          );
+            PopupMenuButton<VoidCallback>(
+              tooltip: l10n.espaceMenu,
+              onSelected: (VoidCallback a) => a(),
+              itemBuilder: (BuildContext _) => _menu(l10n, coffre),
+            ),
+          ],
+        ),
+        floatingActionButton: _section == SectionEspace.fiches
+            ? FloatingActionButton.extended(
+                onPressed: () => ActionsFiches.creer(context, ref),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.ficheNouvelle),
+              )
+            : null,
+        body: FondUnivers(child: _vueSection(coffre)),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: index < 0 ? 0 : index,
+          onDestinationSelected: (int i) =>
+              _choisirSection(RailEspace.principales[i]),
+          destinations: <NavigationDestination>[
+            for (final SectionEspace s in RailEspace.principales)
+              NavigationDestination(
+                key: ClesCoque.section(s),
+                icon: Icon(PresentationSection.icone(s)),
+                label: PresentationSection.libelle(l10n, s),
+              ),
+          ],
+        ),
+      );
+    }
 
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
@@ -424,9 +506,12 @@ class _BarreOnglets extends ConsumerWidget {
 
     return Material(
       key: ClesEspace.barreOnglets,
-      color: theme.colorScheme.surfaceContainerLow,
+      color: theme.colorScheme.surface,
+      shape: Border(
+        bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
       child: SizedBox(
-        height: 52,
+        height: 48,
         child: ListView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(

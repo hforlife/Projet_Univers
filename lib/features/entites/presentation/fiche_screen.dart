@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,8 @@ import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
+import 'package:projet_univers/features/calendriers/application/calendriers_providers.dart';
+import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/application/surveillance_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
@@ -31,10 +34,12 @@ import 'package:projet_univers/features/entites/presentation/apparence_fiche.dar
 import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/editeur/editeur_markdown.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/champ_formulaire.dart';
+import 'package:projet_univers/features/entites/presentation/widgets/graphe_local_mini.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/images_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/panneau_questions.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/panneaux_liens.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
+import 'package:projet_univers/features/export/application/preparation_pdf.dart';
 import 'package:projet_univers/features/export/presentation/actions_export.dart';
 import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
 import 'package:projet_univers/features/toiles/domain/resume_toile.dart';
@@ -72,8 +77,10 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
   /// Délai de la sauvegarde automatique après la dernière frappe.
   static const Duration delaiSauvegarde = Duration(seconds: 2);
 
-  /// Largeur à partir de laquelle formulaire et éditeur sont côte à côte.
-  static const double largeurDeuxColonnes = 1100;
+  /// Largeur à partir de laquelle la colonne de droite (graphe local,
+  /// relations, rétroliens) s'affiche.
+  static const double largeurDeuxColonnes = 1000;
+  static const double largeurColonneDroite = 320;
 
   Entite? _fiche;
   Failure? _erreur;
@@ -408,14 +415,49 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
         : fiche.estModifiee
         ? (Icons.edit_note, l10n.editeurModifie)
         : (Icons.cloud_done_outlined, l10n.editeurSauvegardeAuto);
+    final ThemeData theme = Theme.of(context);
     return Tooltip(
       message: texte,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Espacements.s),
-        child: Icon(icone, key: const Key('fiche.etat')),
+        child: Row(
+          key: const Key('fiche.etat'),
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(icone, size: 16, color: theme.colorScheme.onSurfaceVariant),
+            if (MediaQuery.sizeOf(context).width >= 600) ...<Widget>[
+              const SizedBox(width: Espacements.xs),
+              Text(
+                texte,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
+
+  /// « Répondre » à une question guide : elle devient un intertitre à la
+  /// fin du texte, et l'onglet « Histoire » s'affiche.
+  void _repondre(String question) {
+    _modifier((Entite f) {
+      final String corps = f.corps.trimRight();
+      return f.avecCorps(
+        '${corps.isEmpty ? '' : '$corps\n\n'}## $question\n\n',
+      );
+    });
+    setState(() {
+      _cleEditeur = GlobalKey(debugLabel: 'editeur');
+      _generationOnglets++;
+    });
+  }
+
+  /// Change à chaque « Répondre » : les onglets reviennent sur
+  /// « Histoire ».
+  int _generationOnglets = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -436,7 +478,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
 
     if (fiche == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: widget.enOnglet ? null : AppBar(),
         body: Center(
           child: erreur == null
               ? const CircularProgressIndicator()
@@ -454,6 +496,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     );
     final bool modifiee = fiche.estModifiee;
     bool existe(String nom) => ActionsFiches.cheminPourNom(noms, nom) != null;
+    String absolu(String relatif) => _service?.depot.absolu(relatif) ?? relatif;
 
     Widget editeur(DispositionEditeur disposition) => EditeurMarkdown(
       key: _cleEditeur,
@@ -465,20 +508,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       surChangement: (String v) => _modifier((Entite f) => f.avecCorps(v)),
     );
 
-    Widget formulaire({required bool avecLiens}) => _Formulaire(
-      key: ValueKey<int>(_generation),
-      fiche: fiche,
-      type: type,
-      avecLiens: avecLiens,
-      surModification: _modifier,
-      surImporterImage: _importerImage,
-      surAjouterChamp: () => _ajouterChamp(type),
-      cheminAbsolu: (String relatif) =>
-          _service?.depot.absolu(relatif) ?? relatif,
-    );
-
     final List<Widget> actions = <Widget>[
-      _etatSauvegarde(l10n, fiche),
       IconButton(
         key: ClesFicheEcran.enregistrer,
         tooltip: l10n.ficheEnregistrer,
@@ -538,6 +568,22 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
         ),
     ];
 
+    // Les champs longs (apparence, personnalité…) ont chacun leur onglet.
+    final List<DefinitionChamp> longs = <DefinitionChamp>[
+      for (final DefinitionChamp c in type.champs)
+        if (c.type == TypeChamp.texteLong) c,
+    ];
+
+    Widget formulaire() => _Formulaire(
+      key: ValueKey<int>(_generation),
+      fiche: fiche,
+      type: type,
+      surModification: _modifier,
+      surImporterImage: _importerImage,
+      surAjouterChamp: () => _ajouterChamp(type),
+      cheminAbsolu: absolu,
+    );
+
     final Widget corps = _concentration
         ? CallbackShortcuts(
             bindings: <ShortcutActivator, VoidCallback>{
@@ -548,50 +594,116 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
           )
         : LayoutBuilder(
             builder: (BuildContext context, BoxConstraints c) {
-              if (c.maxWidth >= largeurDeuxColonnes) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    SizedBox(width: 440, child: formulaire(avecLiens: true)),
-                    const VerticalDivider(width: 1),
-                    Expanded(
-                      child: editeur(
-                        c.maxWidth - 440 >= EditeurMarkdown.largeurCoteACote
-                            ? DispositionEditeur.coteACote
-                            : DispositionEditeur.onglets,
-                      ),
+              final bool large = c.maxWidth >= largeurDeuxColonnes;
+              final double largeurCentre = large
+                  ? c.maxWidth - largeurColonneDroite
+                  : c.maxWidth;
+              final List<(String, Widget)> onglets = <(String, Widget)>[
+                (
+                  l10n.ficheHistoire,
+                  editeur(
+                    largeurCentre - 2 * Espacements.l >=
+                            EditeurMarkdown.largeurCoteACote
+                        ? DispositionEditeur.coteACote
+                        : DispositionEditeur.onglets,
+                  ),
+                ),
+                for (final DefinitionChamp d in longs)
+                  (
+                    ApparenceFiche.libelleChamp(l10n, d),
+                    _ChampLong(
+                      key: ValueKey<String>('long-${d.cle}-$_generation'),
+                      definition: d,
+                      valeur: fiche.valeur(d.cle),
+                      surChangement: (Object? v) =>
+                          _modifier((Entite f) => f.avecValeur(d.cle, v)),
                     ),
-                  ],
-                );
-              }
-              return DefaultTabController(
-                length: 3,
-                child: Column(
-                  children: <Widget>[
-                    TabBar(
-                      tabs: <Widget>[
-                        Tab(text: l10n.ficheTexte),
-                        Tab(text: l10n.ficheChamps),
-                        Tab(text: l10n.relationsTitre),
+                  ),
+                (l10n.ficheChamps, formulaire()),
+                if (!large)
+                  (
+                    l10n.relationsTitre,
+                    _Liens(fiche: fiche, surModification: _modifier),
+                  ),
+              ];
+              final double hauteurOnglets = math.max(
+                480,
+                c.maxHeight - Espacements.l * 2,
+              );
+              final Widget centre = CustomScrollView(
+                slivers: <Widget>[
+                  SliverPadding(
+                    padding: EdgeInsets.all(
+                      large ? Espacements.l : Espacements.m,
+                    ),
+                    sliver: SliverList.list(
+                      children: <Widget>[
+                        _EnTeteFiche(
+                          fiche: fiche,
+                          type: type,
+                          imageAbsolue: fiche.image == null
+                              ? null
+                              : absolu(fiche.image!),
+                          surModification: _modifier,
+                          actions: widget.enOnglet ? actions : null,
+                        ),
+                        const SizedBox(height: Espacements.m),
+                        _CartesChamps(fiche: fiche, type: type),
+                        PanneauQuestions(type: type, surRepondre: _repondre),
+                        const SizedBox(height: Espacements.m),
+                        SizedBox(
+                          height: hauteurOnglets,
+                          child: _CarteOnglets(
+                            key: ValueKey<int>(_generationOnglets),
+                            onglets: onglets,
+                            etat: _etatSauvegarde(l10n, fiche),
+                          ),
+                        ),
                       ],
                     ),
-                    Expanded(
-                      child: TabBarView(
-                        // Glisser sert à sélectionner du texte, pas à
-                        // changer d'onglet.
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: <Widget>[
-                          editeur(DispositionEditeur.onglets),
-                          formulaire(avecLiens: false),
-                          _Liens(fiche: fiche, surModification: _modifier),
-                        ],
-                      ),
+                  ),
+                ],
+              );
+              if (!large) return centre;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(child: centre),
+                  SizedBox(
+                    width: largeurColonneDroite,
+                    child: _ColonneDroite(
+                      fiche: fiche,
+                      surModification: _modifier,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               );
             },
           );
+
+    final Widget contenu = _conflitExterne
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              MaterialBanner(
+                key: ClesFicheEcran.conflitExterne,
+                leading: const Icon(Icons.sync_problem_outlined),
+                content: Text(l10n.ficheConflitExterne),
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () => setState(() => _conflitExterne = false),
+                    child: Text(l10n.ficheGarderMaVersion),
+                  ),
+                  TextButton(
+                    onPressed: _rechargerVersionExterne,
+                    child: Text(l10n.ficheRechargerVersionExterne),
+                  ),
+                ],
+              ),
+              Expanded(child: corps),
+            ],
+          )
+        : corps;
 
     return PopScope(
       // En onglet, il n'y a pas d'écran à quitter.
@@ -600,44 +712,158 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
         if (!fait && !widget.enOnglet) unawaited(_quitter());
       },
       child: Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: !widget.enOnglet,
-          title: Text(_concentration ? '' : fiche.titre),
-          actions: actions,
+        // En onglet (ordinateur) : les actions sont dans l'en-tête ; en
+        // concentration, une barre minimale permet d'en sortir.
+        appBar: widget.enOnglet && !_concentration
+            ? null
+            : AppBar(
+                automaticallyImplyLeading: !widget.enOnglet,
+                title: Text(_concentration ? '' : fiche.titre),
+                actions: <Widget>[_etatSauvegarde(l10n, fiche), ...actions],
+              ),
+        body: FondUnivers(child: contenu),
+      ),
+    );
+  }
+}
+
+/// Carte à titre en petites capitales (colonne de droite, panneaux).
+class CarteSection extends StatelessWidget {
+  const new({
+    required this.titre,
+    required this.child,
+    this.suite,
+    this.action,
+    super.key,
+  });
+
+  final String titre;
+  final Widget child;
+
+  /// Texte discret après le titre (« Profondeur 2 », « 12 »).
+  final String? suite;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final StyleUnivers style = StyleUnivers.de(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: Espacements.m),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Espacements.m,
+          Espacements.s + 4,
+          Espacements.m,
+          Espacements.m,
         ),
-        body: FondUnivers(
-          intensite: 0.5,
-          child: _conflitExterne
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    MaterialBanner(
-                      key: ClesFicheEcran.conflitExterne,
-                      leading: const Icon(Icons.sync_problem_outlined),
-                      content: Text(l10n.ficheConflitExterne),
-                      actions: <Widget>[
-                        TextButton(
-                          onPressed: () =>
-                              setState(() => _conflitExterne = false),
-                          child: Text(l10n.ficheGarderMaVersion),
-                        ),
-                        TextButton(
-                          onPressed: _rechargerVersionExterne,
-                          child: Text(l10n.ficheRechargerVersionExterne),
-                        ),
-                      ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Flexible(
+                  child: Text(
+                    titre,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
-                    Expanded(child: corps),
-                  ],
-                )
-              : corps,
+                  ),
+                ),
+                if (suite case final String t) ...<Widget>[
+                  const SizedBox(width: Espacements.s),
+                  Flexible(
+                    child: Text(
+                      t,
+                      overflow: TextOverflow.ellipsis,
+                      style: style.titreSection.copyWith(letterSpacing: 0),
+                    ),
+                  ),
+                ],
+                const Spacer(),
+                ?action,
+              ],
+            ),
+            const SizedBox(height: Espacements.s),
+            child,
+          ],
         ),
       ),
     );
   }
 }
 
-/// Relations et rétroliens d'une fiche.
+/// Colonne de droite (grand écran) : graphe local, relations,
+/// rétroliens et toiles.
+class _ColonneDroite extends ConsumerWidget {
+  const new({required this.fiche, required this.surModification});
+
+  final Entite fiche;
+  final void Function(Entite Function(Entite f) modification) surModification;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? id = fiche.id;
+    final int retroliens =
+        (ref.watch(retroliensProvider(id ?? '')).value?.length ?? 0) +
+        (ref.watch(relationsEntrantesProvider(id ?? '')).value?.length ?? 0);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        0,
+        Espacements.l,
+        Espacements.l,
+        Espacements.l,
+      ),
+      children: <Widget>[
+        if (id != null)
+          CarteSection(
+            titre: l10n.ficheGrapheLocal,
+            suite: l10n.ficheProfondeur(2),
+            action: IconButton(
+              tooltip: l10n.grapheVoirDans,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.open_in_full, size: 16),
+              onPressed: () => unawaited(
+                context.push(
+                  Uri(
+                    path: RouteApp.graphe.chemin,
+                    queryParameters: <String, String>{
+                      RouteApp.parametreCentre: id,
+                    },
+                  ).toString(),
+                ),
+              ),
+            ),
+            child: GrapheLocalMini(id: id),
+          ),
+        CarteSection(
+          titre: l10n.relationsTitre,
+          child: PanneauRelations(
+            relations: fiche.relations,
+            surChangement: (List<RelationFiche> r) =>
+                surModification((Entite f) => f.avecRelations(r)),
+          ),
+        ),
+        if (id != null)
+          CarteSection(
+            titre: l10n.retroliensTitre,
+            suite: '$retroliens',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                PanneauRetroliens(id: id),
+                _PresenteDansToiles(id: id),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Relations et rétroliens d'une fiche (onglet, petit écran).
 class _Liens extends StatelessWidget {
   const new({required this.fiche, required this.surModification});
 
@@ -647,43 +873,9 @@ class _Liens extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
     final String? id = fiche.id;
     return ListView(
-      padding: const EdgeInsets.all(Espacements.l),
-      children: <Widget>[
-        _SectionLiens(
-          fiche: fiche,
-          surModification: surModification,
-          titre: theme.textTheme.titleMedium,
-          l10n: l10n,
-          id: id,
-        ),
-      ],
-    );
-  }
-}
-
-class _SectionLiens extends StatelessWidget {
-  const new({
-    required this.fiche,
-    required this.surModification,
-    required this.titre,
-    required this.l10n,
-    required this.id,
-  });
-
-  final Entite fiche;
-  final void Function(Entite Function(Entite f) modification) surModification;
-  final TextStyle? titre;
-  final AppLocalizations l10n;
-  final String? id;
-
-  @override
-  Widget build(BuildContext context) {
-    final String? identifiant = id;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.all(Espacements.m),
       children: <Widget>[
         TitreSection(l10n.relationsTitre),
         PanneauRelations(
@@ -691,12 +883,197 @@ class _SectionLiens extends StatelessWidget {
           surChangement: (List<RelationFiche> r) =>
               surModification((Entite f) => f.avecRelations(r)),
         ),
-        if (identifiant != null) ...<Widget>[
+        if (id != null) ...<Widget>[
           TitreSection(l10n.retroliensTitre),
-          PanneauRetroliens(id: identifiant),
-          _PresenteDansToiles(id: identifiant),
+          PanneauRetroliens(id: id),
+          _PresenteDansToiles(id: id),
         ],
       ],
+    );
+  }
+}
+
+/// Carte à onglets : « Histoire » (le texte), un onglet par champ long,
+/// « Fiche » (les autres champs) ; l'état de la sauvegarde à droite.
+class _CarteOnglets extends StatelessWidget {
+  const new({required this.onglets, required this.etat, super.key});
+
+  final List<(String, Widget)> onglets;
+  final Widget etat;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return DefaultTabController(
+      length: onglets.length,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(
+                left: Espacements.s,
+                right: Espacements.s,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TabBar(
+                      isScrollable: true,
+                      dividerColor: Colors.transparent,
+                      labelPadding: const EdgeInsets.symmetric(
+                        horizontal: Espacements.s + 2,
+                      ),
+                      tabs: <Widget>[
+                        for (final (String t, _) in onglets) Tab(text: t),
+                      ],
+                    ),
+                  ),
+                  etat,
+                ],
+              ),
+            ),
+            Divider(height: 1, color: theme.colorScheme.outlineVariant),
+            Expanded(
+              child: TabBarView(
+                // Glisser sert à sélectionner du texte, pas à changer
+                // d'onglet.
+                physics: const NeverScrollableScrollPhysics(),
+                children: <Widget>[for (final (_, Widget w) in onglets) w],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Un champ long dans son propre onglet.
+class _ChampLong extends StatelessWidget {
+  const new({
+    required this.definition,
+    required this.valeur,
+    required this.surChangement,
+    super.key,
+  });
+
+  final DefinitionChamp definition;
+  final Object? valeur;
+  final ValueChanged<Object?> surChangement;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(Espacements.m),
+    children: <Widget>[
+      ChampFormulaire(
+        key: ClesFicheEcran.champ(definition.cle),
+        definition: definition,
+        valeur: valeur,
+        surChangement: surChangement,
+      ),
+    ],
+  );
+}
+
+/// Les champs courts de la fiche en cartes (« Âge 24 ans »), au-dessus
+/// des onglets.
+class _CartesChamps extends ConsumerWidget {
+  const new({required this.fiche, required this.type});
+
+  final Entite fiche;
+  final TypeFiche type;
+
+  /// Nombre de cartes au plus.
+  static const int maxCartes = 4;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final CatalogueCalendriers calendriers = ref.watch(
+      catalogueCalendriersProvider,
+    );
+    String texte(DefinitionChamp c) => PreparationPdf.enTexte(
+      fiche.valeur(c.cle),
+      option: c.type == TypeChamp.choix
+          ? (String v) => ApparenceFiche.libelleOption(l10n, v)
+          : null,
+      ouiNon: (l10n.exportOui, l10n.exportNon),
+      date: calendriers.formaterValeur,
+    );
+    final List<DefinitionChamp> courts = <DefinitionChamp>[
+      for (final DefinitionChamp c in type.champs)
+        if (c.type != TypeChamp.texteLong && c.cle != _EnTeteFiche.cleStatut) c,
+    ];
+    final List<(DefinitionChamp, String)> remplis = <(DefinitionChamp, String)>[
+      for (final DefinitionChamp c in courts)
+        if (texte(c) case final String t when t.isNotEmpty) (c, t),
+    ];
+    final List<(DefinitionChamp, String)> cartes =
+        (remplis.isEmpty
+                ? <(DefinitionChamp, String)>[
+                    for (final DefinitionChamp c in courts) (c, '—'),
+                  ]
+                : remplis)
+            .take(maxCartes)
+            .toList();
+    if (cartes.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Espacements.m),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints c) {
+          final int parLigne = c.maxWidth >= 640 ? cartes.length : 2;
+          final double largeur =
+              (c.maxWidth - Espacements.s * (parLigne - 1)) / parLigne;
+          return Wrap(
+            spacing: Espacements.s,
+            runSpacing: Espacements.s,
+            children: <Widget>[
+              for (final (DefinitionChamp d, String v) in cartes)
+                SizedBox(
+                  width: largeur,
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Espacements.m - 2,
+                        vertical: Espacements.s + 4,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            ApparenceFiche.libelleChamp(l10n, d),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            v,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color:
+                                  d.type == TypeChamp.lien ||
+                                      d.type == TypeChamp.listeLiens
+                                  ? theme.colorScheme.primary
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -705,7 +1082,6 @@ class _Formulaire extends StatelessWidget {
   const new({
     required this.fiche,
     required this.type,
-    required this.avecLiens,
     required this.surModification,
     required this.surImporterImage,
     required this.surAjouterChamp,
@@ -715,9 +1091,6 @@ class _Formulaire extends StatelessWidget {
 
   final Entite fiche;
   final TypeFiche type;
-
-  /// Relations et rétroliens affichés sous le formulaire (grand écran).
-  final bool avecLiens;
   final void Function(Entite Function(Entite f) modification) surModification;
   final Future<String?> Function() surImporterImage;
   final VoidCallback surAjouterChamp;
@@ -750,117 +1123,84 @@ class _Formulaire extends StatelessWidget {
         if (!_clesGerees.contains(e.key) && type.champ(e.key) == null) e,
     ];
 
-    Widget titreSection(String texte) => TitreSection(texte);
-
     return ListView(
-      padding: const EdgeInsets.all(Espacements.l),
+      padding: const EdgeInsets.all(Espacements.m),
       children: <Widget>[
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Largeurs.contenuMax),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                _EnTeteFiche(
-                  fiche: fiche,
-                  type: type,
-                  imageAbsolue: image == null ? null : cheminAbsolu(image),
-                  surModification: surModification,
-                  surImporterImage: surImporterImage,
-                ),
-                const SizedBox(height: Espacements.m),
-                PanneauQuestions(type: type),
-                titreSection(l10n.ficheChamps),
-                for (final DefinitionChamp c in type.champs)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Espacements.m),
-                    child: ChampFormulaire(
-                      key: ClesFicheEcran.champ(c.cle),
-                      definition: c,
-                      valeur: fiche.valeur(c.cle),
-                      surChangement: (Object? v) =>
-                          surModification((Entite f) => f.avecValeur(c.cle, v)),
-                    ),
-                  ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: surAjouterChamp,
-                    icon: const Icon(Icons.add),
-                    label: Text(l10n.ficheAjouterChamp),
-                  ),
-                ),
-                if (autres.isNotEmpty) ...<Widget>[
-                  titreSection(l10n.ficheAutresChamps),
-                  CarteBordee(
-                    couleur: theme.colorScheme.outline,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        for (final MapEntry<String, Object?> e in autres)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: Espacements.xs,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  e.key,
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                                SelectableText('${e.value}'),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: Espacements.m),
-                TextFormField(
-                  key: ClesFicheEcran.tags,
-                  initialValue: fiche.tags.join(', '),
-                  decoration: InputDecoration(
-                    labelText: l10n.ficheTags,
-                    helperText: l10n.ficheTagsAide,
-                    prefixIcon: const Icon(Icons.sell_outlined),
-                  ),
-                  onChanged: (String v) =>
-                      surModification((Entite f) => f.avecTags(_decouper(v))),
-                ),
-                titreSection(l10n.ficheGalerie),
-                GalerieFiche(
-                  cheminsAbsolus: <String>[
-                    for (final String g in fiche.galerie) cheminAbsolu(g),
-                  ],
-                  surAjouter: () async {
-                    final String? m = await surImporterImage();
-                    if (m != null) {
-                      surModification(
-                        (Entite f) => f.avecGalerie(<String>[...f.galerie, m]),
-                      );
-                    }
-                  },
-                  surRetirer: (int i) => surModification(
-                    (Entite f) =>
-                        f.avecGalerie(<String>[...f.galerie]..removeAt(i)),
-                  ),
-                ),
-                if (avecLiens) ...<Widget>[
-                  const SizedBox(height: Espacements.l),
-                  _SectionLiens(
-                    fiche: fiche,
-                    surModification: surModification,
-                    titre: theme.textTheme.titleMedium,
-                    l10n: l10n,
-                    id: fiche.id,
-                  ),
-                ],
-              ],
+        for (final DefinitionChamp c in type.champs)
+          if (c.type != TypeChamp.texteLong)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Espacements.m),
+              child: ChampFormulaire(
+                key: ClesFicheEcran.champ(c.cle),
+                definition: c,
+                valeur: fiche.valeur(c.cle),
+                surChangement: (Object? v) =>
+                    surModification((Entite f) => f.avecValeur(c.cle, v)),
+              ),
             ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: surAjouterChamp,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.ficheAjouterChamp),
+          ),
+        ),
+        if (autres.isNotEmpty) ...<Widget>[
+          TitreSection(l10n.ficheAutresChamps),
+          for (final MapEntry<String, Object?> e in autres)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Espacements.xs),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    e.key,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  SelectableText('${e.value}'),
+                ],
+              ),
+            ),
+        ],
+        const SizedBox(height: Espacements.m),
+        TextFormField(
+          key: ClesFicheEcran.tags,
+          initialValue: fiche.tags.join(', '),
+          decoration: InputDecoration(
+            labelText: l10n.ficheTags,
+            helperText: l10n.ficheTagsAide,
+            prefixIcon: const Icon(Icons.sell_outlined),
+          ),
+          onChanged: (String v) =>
+              surModification((Entite f) => f.avecTags(_decouper(v))),
+        ),
+        TitreSection(l10n.ficheImage),
+        SectionImagePrincipale(
+          cheminAbsolu: image == null ? null : cheminAbsolu(image),
+          surChoisir: () async {
+            final String? m = await surImporterImage();
+            if (m != null) surModification((Entite f) => f.avecImage(m));
+          },
+          surRetirer: () => surModification((Entite f) => f.avecImage(null)),
+        ),
+        TitreSection(l10n.ficheGalerie),
+        GalerieFiche(
+          cheminsAbsolus: <String>[
+            for (final String g in fiche.galerie) cheminAbsolu(g),
+          ],
+          surAjouter: () async {
+            final String? m = await surImporterImage();
+            if (m != null) {
+              surModification(
+                (Entite f) => f.avecGalerie(<String>[...f.galerie, m]),
+              );
+            }
+          },
+          surRetirer: (int i) => surModification(
+            (Entite f) => f.avecGalerie(<String>[...f.galerie]..removeAt(i)),
           ),
         ),
       ],
@@ -868,125 +1208,242 @@ class _Formulaire extends StatelessWidget {
   }
 }
 
-/// En-tête d'une fiche, façon codex : médaillon (ou image), type en
-/// capitales gravées, grand titre, alias en italique ; liseré de la
-/// couleur du type.
+/// En-tête d'une fiche : bannière à motif de la couleur du type,
+/// médaillon (image ou initiales), pastilles (type, statut, tags), grand
+/// titre et alias ; les actions à droite (en onglet).
 class _EnTeteFiche extends StatelessWidget {
   const new({
     required this.fiche,
     required this.type,
     required this.imageAbsolue,
     required this.surModification,
-    required this.surImporterImage,
+    this.actions,
   });
+
+  /// Champ montré en pastille dans l'en-tête plutôt qu'en carte.
+  static const String cleStatut = 'statut';
 
   final Entite fiche;
   final TypeFiche type;
   final String? imageAbsolue;
   final void Function(Entite Function(Entite f) modification) surModification;
-  final Future<String?> Function() surImporterImage;
+  final List<Widget>? actions;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final StyleUnivers style = StyleUnivers.de(context);
+    final PaletteUnivers p = style.palette;
     final Color couleur = ApparenceFiche.couleur(context, type);
     final String? image = imageAbsolue;
+    final bool etroit = MediaQuery.sizeOf(context).width < 600;
+    final double taille = etroit ? 64 : 76;
+    final Object? statut = fiche.valeur(cleStatut);
     const InputDecoration sansCadre = InputDecoration(
       filled: false,
       isDense: true,
-      contentPadding: EdgeInsets.symmetric(vertical: Espacements.xs),
+      contentPadding: EdgeInsets.symmetric(vertical: 2),
       border: InputBorder.none,
       enabledBorder: InputBorder.none,
       focusedBorder: InputBorder.none,
     );
 
-    return CarteBordee(
-      couleur: couleur,
-      padding: const EdgeInsets.all(Espacements.l),
+    Widget pastille(String texte, Color c, {bool pleine = true}) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: pleine ? c.withValues(alpha: 0.16) : Colors.transparent,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: c.withValues(alpha: pleine ? 0.35 : 0.5)),
+      ),
+      child: Text(
+        texte,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: pleine ? Color.lerp(c, p.texte, 0.15) : p.texteDiscret,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+
+    final Widget medaillon = image != null
+        ? Container(
+            width: taille,
+            height: taille,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(taille * 0.24),
+              border: Border.all(color: p.surfaceBasse, width: 3),
+              image: DecorationImage(
+                image: FileImage(File(image)),
+                fit: BoxFit.cover,
+              ),
+            ),
+          )
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(taille * 0.24 + 3),
+              border: Border.all(color: p.surfaceBasse, width: 3),
+            ),
+            child: Medaillon(
+              couleur: couleur,
+              texte: fiche.titre,
+              taille: taille,
+            ),
+          );
+
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              if (image != null)
-                Container(
-                  width: 84,
-                  height: 84,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: style.palette.or, width: 3),
-                    image: DecorationImage(
-                      image: FileImage(File(image)),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                )
-              else
-                Medaillon(
-                  couleur: couleur,
-                  icone: ApparenceFiche.icone(type),
-                  taille: 84,
-                ),
-              const SizedBox(width: Espacements.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(
-                      ApparenceFiche.libelleType(l10n, type),
-                      style: style.titreSection.copyWith(color: couleur),
-                    ),
-                    TextFormField(
-                      key: ClesFicheEcran.titre,
-                      initialValue: fiche.titre,
-                      style: style.titreFiche.copyWith(fontSize: 32),
-                      maxLines: null,
-                      decoration: sansCadre.copyWith(hintText: l10n.ficheTitre),
-                      onChanged: (String v) =>
-                          surModification((Entite f) => f.avecTitre(v)),
-                    ),
-                    TextFormField(
-                      key: ClesFicheEcran.alias,
-                      initialValue: fiche.alias.join(', '),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontFamily: Polices.titres,
-                        fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.w400,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      decoration: sansCadre.copyWith(
-                        hintText: l10n.ficheAlias,
-                        helperText: l10n.ficheAliasAide,
-                      ),
-                      onChanged: (String v) => surModification(
-                        (Entite f) => f.avecAlias(_Formulaire._decouper(v)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          SizedBox(
+            height: etroit ? 56 : 72,
+            child: CustomPaint(
+              painter: _PeintreBanniere(couleur: couleur, fond: p.surfaceBasse),
+            ),
           ),
-          const SizedBox(height: Espacements.m),
-          const Center(child: Ornement()),
-          const SizedBox(height: Espacements.s),
-          SectionImagePrincipale(
-            cheminAbsolu: image,
-            surChoisir: () async {
-              final String? m = await surImporterImage();
-              if (m != null) {
-                surModification((Entite f) => f.avecImage(m));
-              }
-            },
-            surRetirer: () => surModification((Entite f) => f.avecImage(null)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Espacements.l,
+              0,
+              Espacements.m,
+              Espacements.m,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Transform.translate(
+                  offset: Offset(0, -taille * 0.42),
+                  child: medaillon,
+                ),
+                const SizedBox(width: Espacements.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      const SizedBox(height: Espacements.s + 2),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: <Widget>[
+                          pastille(
+                            ApparenceFiche.libelleType(l10n, type),
+                            couleur,
+                          ),
+                          if (statut is String && statut.trim().isNotEmpty)
+                            pastille(
+                              ApparenceFiche.libelleOption(l10n, statut.trim()),
+                              switch (statut.trim()) {
+                                'mort' => theme.colorScheme.error,
+                                'inconnu' => p.texteDiscret,
+                                _ => const Color(0xFF4CC38A),
+                              },
+                            ),
+                          for (final String t in fiche.tags.take(3))
+                            pastille('#$t', p.trait, pleine: false),
+                        ],
+                      ),
+                      const SizedBox(height: Espacements.xs),
+                      TextFormField(
+                        key: ClesFicheEcran.titre,
+                        initialValue: fiche.titre,
+                        style: style.titreFiche.copyWith(
+                          fontSize: etroit ? 24 : 30,
+                        ),
+                        maxLines: null,
+                        decoration: sansCadre.copyWith(
+                          hintText: l10n.ficheTitre,
+                        ),
+                        onChanged: (String v) =>
+                            surModification((Entite f) => f.avecTitre(v)),
+                      ),
+                      TextFormField(
+                        key: ClesFicheEcran.alias,
+                        initialValue: fiche.alias.join(', '),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        decoration: sansCadre.copyWith(
+                          hintText: l10n.ficheAliasAide,
+                          prefixIcon: Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: Icon(
+                              Icons.format_quote,
+                              size: 16,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          prefixIconConstraints: const BoxConstraints(),
+                        ),
+                        onChanged: (String v) => surModification(
+                          (Entite f) => f.avecAlias(_Formulaire._decouper(v)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (actions case final List<Widget> a)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Espacements.s),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: a),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Bannière d'en-tête : un tissage en diagonale de la couleur du type,
+/// qui s'efface vers la droite.
+class _PeintreBanniere extends CustomPainter {
+  new({required this.couleur, required this.fond});
+
+  final Color couleur;
+  final Color fond;
+
+  @override
+  void paint(Canvas canvas, Size taille) {
+    final Rect r = Offset.zero & taille;
+    canvas.drawRect(
+      r,
+      Paint()
+        ..shader = LinearGradient(
+          colors: <Color>[
+            Color.alphaBlend(couleur.withValues(alpha: 0.38), fond),
+            Color.alphaBlend(couleur.withValues(alpha: 0.12), fond),
+          ],
+        ).createShader(r),
+    );
+    final Paint trait = Paint()
+      ..color = couleur.withValues(alpha: 0.22)
+      ..strokeWidth = 5;
+    const double pas = 14;
+    canvas
+      ..save()
+      ..clipRect(r);
+    for (double x = -taille.height; x < taille.width; x += pas) {
+      canvas
+        ..drawLine(
+          Offset(x, taille.height),
+          Offset(x + taille.height, 0),
+          trait,
+        )
+        ..drawLine(
+          Offset(x, 0),
+          Offset(x + taille.height, taille.height),
+          trait..color = couleur.withValues(alpha: 0.12),
+        );
+      trait.color = couleur.withValues(alpha: 0.22);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PeintreBanniere old) =>
+      old.couleur != couleur || old.fond != fond;
 }
 
 /// Toiles où figure la fiche (rétroliens des toiles).

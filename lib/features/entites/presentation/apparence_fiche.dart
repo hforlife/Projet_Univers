@@ -17,6 +17,13 @@ abstract final class ApparenceFiche {
   static String libelleType(AppLocalizations l10n, TypeFiche type) =>
       type.natif?.libelle(l10n) ?? type.libelle ?? type.code;
 
+  /// Nom pluriel (« Personnages ») ; un type personnalisé garde son
+  /// libellé.
+  static String libelleTypePluriel(AppLocalizations l10n, TypeFiche type) =>
+      type.natif == null
+      ? libelleType(l10n, type)
+      : l10n.typePluriel(type.natif!.code);
+
   static String libelleChamp(AppLocalizations l10n, DefinitionChamp champ) {
     final String? perso = champ.libelle;
     if (perso != null) return perso;

@@ -36,34 +36,31 @@ class ApercuMarkdown extends StatelessWidget {
     // Fusionnée par le widget avec la feuille par défaut du thème.
     return MarkdownStyleSheet(
       p: texte,
-      h1: style.titreFiche.copyWith(fontSize: 34),
+      h1: style.titreFiche.copyWith(fontSize: 26),
       h1Padding: const EdgeInsets.only(top: Espacements.m),
-      h2: style.titreSection.copyWith(fontSize: 21, color: p.violet),
-      h2Padding: const EdgeInsets.only(top: Espacements.l),
-      h3: theme.textTheme.titleLarge?.copyWith(color: p.or),
-      h4: theme.textTheme.titleMedium?.copyWith(color: p.or),
+      h2: theme.textTheme.titleLarge?.copyWith(
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        color: p.texte,
+      ),
+      h2Padding: const EdgeInsets.only(top: Espacements.m),
+      h3: theme.textTheme.titleMedium?.copyWith(color: p.texte),
+      h4: theme.textTheme.titleSmall?.copyWith(color: p.texteDiscret),
       a: texte.copyWith(color: p.or, decoration: TextDecoration.underline),
       strong: const TextStyle(fontWeight: FontWeight.w700),
       em: const TextStyle(fontStyle: FontStyle.italic),
       listBullet: texte.copyWith(color: p.or),
       blockquote: style.citation,
       blockquotePadding: const EdgeInsets.fromLTRB(
-        Espacements.l,
         Espacements.m,
-        Espacements.l,
+        Espacements.s + 2,
         Espacements.m,
+        Espacements.s + 2,
       ),
       blockquoteDecoration: BoxDecoration(
         color: p.papierCitation,
-        borderRadius: BorderRadius.circular(Rayons.moyen),
-        border: Border(bottom: BorderSide(color: p.encreCitation, width: 3)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x33000000),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(Rayons.petit),
+        border: Border(left: BorderSide(color: p.or, width: 3)),
       ),
       code: theme.textTheme.bodyMedium?.copyWith(
         fontFamily: 'monospace',
@@ -149,13 +146,17 @@ class ConstructeurWikilien extends MarkdownElementBuilder {
     return Text.rich(
       TextSpan(
         text: element.textContent,
+        // Lien vers une fiche : surligné, comme une étiquette ; un lien
+        // cassé reste souligné en pointillés.
         style: base.copyWith(
           color: casse ? couleurs.error : couleurs.primary,
-          decoration: TextDecoration.underline,
-          decorationStyle: casse
-              ? TextDecorationStyle.dashed
-              : TextDecorationStyle.solid,
-          decorationColor: casse ? couleurs.error : couleurs.primary,
+          fontWeight: FontWeight.w600,
+          backgroundColor: casse
+              ? null
+              : couleurs.primary.withValues(alpha: 0.13),
+          decoration: casse ? TextDecoration.underline : TextDecoration.none,
+          decorationStyle: TextDecorationStyle.dashed,
+          decorationColor: couleurs.error,
         ),
         recognizer: TapGestureRecognizer()..onTap = () => surLien(cible),
       ),

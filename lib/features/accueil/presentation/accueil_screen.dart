@@ -69,13 +69,6 @@ class AccueilScreen extends ConsumerWidget {
           children: <Widget>[
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: style.parchemin
-                    ? p.pourpre
-                    : p.conteneurPourpre,
-                foregroundColor: style.parchemin
-                    ? p.surPourpre
-                    : p.surConteneurPourpre,
-                side: BorderSide(color: p.or.withValues(alpha: 0.8)),
                 padding: const EdgeInsets.symmetric(
                   horizontal: Espacements.xl,
                   vertical: Espacements.m + 2,

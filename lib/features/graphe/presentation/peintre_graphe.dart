@@ -352,6 +352,9 @@ class PeintreGraphe extends CustomPainter {
             ))
             .where((int i) => focus == null || !focus.contains(i)),
     ].take(maxEtiquettes).toList();
+    // Une étiquette qui en chevaucherait une plus prioritaire n'est pas
+    // dessinée : lisible même quand le graphe est dense.
+    final List<Rect> posees = <Rect>[];
     for (final int i in etiquettes) {
       final TextPainter tp = cache.obtenir(
         graphe.noeuds[i].id,
@@ -359,12 +362,15 @@ class PeintreGraphe extends CustomPainter {
         styleEtiquette,
       );
       final Offset ecran = camera.versEcran(Offset(p[2 * i], p[2 * i + 1]));
-      tp.paint(
-        canvas,
-        ecran + Offset(-tp.width / 2, rayonNoeud(graphe.degres[i]) * e + 2),
-      );
+      final Offset coin =
+          ecran + Offset(-tp.width / 2, rayonNoeud(graphe.degres[i]) * e + 2);
+      final Rect r = (coin & tp.size).inflate(2);
+      final bool prioritaire = focus != null && focus.contains(i);
+      if (!prioritaire && posees.any(r.overlaps)) continue;
+      posees.add(r);
+      tp.paint(canvas, coin);
     }
-    stats?.etiquettes = etiquettes.length;
+    stats?.etiquettes = posees.length;
   }
 
   @override

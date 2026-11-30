@@ -1,134 +1,27 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/theme/style_univers.dart';
 
-/// Décor de fond des pages : halos colorés sur la nuit (thème sombre) ou
-/// grain de papier (thème clair). Dessiné en code, une fois (aucune image
-/// à télécharger ni à livrer).
+/// Fond des pages : la couleur de fond du thème, sans décor (le style
+/// « atelier » est plat). Gardé comme point unique si un décor revient.
 class FondUnivers extends StatelessWidget {
   const new({required this.child, this.intensite = 1, super.key});
 
   final Widget child;
 
-  /// 1 : décor complet (accueil) ; plus bas pour les pages de travail.
+  /// Sans effet depuis le style « atelier » (gardé pour compatibilité).
   final double intensite;
 
   @override
-  Widget build(BuildContext context) {
-    final StyleUnivers style = StyleUnivers.de(context);
-    return Stack(
-      fit: StackFit.passthrough,
-      children: <Widget>[
-        Positioned.fill(
-          child: RepaintBoundary(
-            child: CustomPaint(
-              painter: _PeintreFond(
-                palette: style.palette,
-                parchemin: style.parchemin,
-                intensite: intensite,
-              ),
-            ),
-          ),
-        ),
-        child,
-      ],
-    );
-  }
+  // Un Material (pas un ColoredBox) : les ListTile dessinent dessus.
+  Widget build(BuildContext context) =>
+      Material(color: StyleUnivers.de(context).palette.fond, child: child);
 }
 
-class _PeintreFond extends CustomPainter {
-  new({
-    required this.palette,
-    required this.parchemin,
-    required this.intensite,
-  });
-
-  final PaletteUnivers palette;
-  final bool parchemin;
-  final double intensite;
-
-  @override
-  void paint(Canvas canvas, Size taille) {
-    if (taille.isEmpty) return;
-    final Rect r = Offset.zero & taille;
-    canvas.drawRect(r, Paint()..color = palette.fond);
-
-    // Halos : en haut à gauche, en bas à droite, au centre en haut.
-    final List<(Alignment, double)> positions = <(Alignment, double)>[
-      (const Alignment(-0.9, -1), 0.9),
-      (const Alignment(1, 0.9), 0.8),
-      (const Alignment(0.3, -0.6), 0.55),
-    ];
-    for (int i = 0; i < positions.length && i < palette.lueurs.length; i++) {
-      final (Alignment a, double rayon) = positions[i];
-      final Color c = palette.lueurs[i];
-      final Offset centre = a.alongSize(taille);
-      final double rPx = taille.longestSide * rayon;
-      canvas.drawCircle(
-        centre,
-        rPx,
-        Paint()
-          ..shader = ui.Gradient.radial(centre, rPx, <Color>[
-            c.withValues(alpha: c.a * intensite),
-            c.withValues(alpha: 0),
-          ]),
-      );
-    }
-
-    // Grain : fibres de papier, ou poussière d'étoiles.
-    final math.Random hasard = math.Random(7);
-    final int n = math.min(
-      2400,
-      (taille.width * taille.height / (parchemin ? 700 : 2600)).round(),
-    );
-    final Float32List points = Float32List(n * 2);
-    for (int i = 0; i < n; i++) {
-      points[2 * i] = hasard.nextDouble() * taille.width;
-      points[2 * i + 1] = hasard.nextDouble() * taille.height;
-    }
-    canvas.drawRawPoints(
-      ui.PointMode.points,
-      points,
-      Paint()
-        ..strokeWidth = parchemin ? 1.4 : 1.1
-        ..strokeCap = StrokeCap.round
-        ..color = (parchemin ? const Color(0xFF7A5C34) : palette.texte)
-            .withValues(alpha: (parchemin ? 0.08 : 0.12) * intensite),
-    );
-
-    _vignette(canvas, r, taille);
-  }
-
-  /// Vignette douce sur les bords.
-  void _vignette(Canvas canvas, Rect r, Size taille) {
-    canvas.drawRect(
-      r,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          r.center,
-          taille.longestSide * 0.75,
-          <Color>[
-            const Color(0x00000000),
-            (parchemin ? const Color(0xFF6B4A22) : const Color(0xFF000000))
-                .withValues(alpha: (parchemin ? 0.10 : 0.35) * intensite),
-          ],
-          <double>[0.55, 1],
-        ),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_PeintreFond old) =>
-      old.palette != palette ||
-      old.parchemin != parchemin ||
-      old.intensite != intensite;
-}
-
-/// Filet décoratif : trait — losange — trait, dégradé or.
+/// Filet discret : un trait fin qui s'efface vers les bords.
 class Ornement extends StatelessWidget {
   const new({this.largeur = 220, this.couleur, super.key});
 
@@ -137,46 +30,21 @@ class Ornement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color c = couleur ?? StyleUnivers.de(context).palette.or;
-    Widget trait(bool versGauche) => Expanded(
-      child: Container(
-        height: 1,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: versGauche
-                ? <Color>[c.withValues(alpha: 0), c]
-                : <Color>[c, c.withValues(alpha: 0)],
-          ),
-        ),
-      ),
-    );
-    return SizedBox(
+    final Color c = couleur ?? StyleUnivers.de(context).palette.trait;
+    return Container(
       width: largeur,
-      child: Row(
-        children: <Widget>[
-          trait(true),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espacements.s),
-            child: Transform.rotate(
-              angle: math.pi / 4,
-              child: Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  border: Border.all(color: c, width: 1.2),
-                ),
-              ),
-            ),
-          ),
-          trait(false),
-        ],
+      height: 1,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: <Color>[c.withValues(alpha: 0), c, c.withValues(alpha: 0)],
+        ),
       ),
     );
   }
 }
 
-/// Intertitre gravé (capitales Cinzel) souligné d'un filet, comme dans
-/// un traité ou un bestiaire.
+/// Intertitre discret (petit, gras, espacé), avec une action facultative
+/// à droite.
 class TitreSection extends StatelessWidget {
   const new(this.texte, {this.couleur, this.action, super.key});
 
@@ -189,36 +57,20 @@ class TitreSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final StyleUnivers style = StyleUnivers.de(context);
-    final Color c = couleur ?? style.palette.or;
     return Padding(
       padding: const EdgeInsets.only(top: Espacements.l, bottom: Espacements.s),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                // Cinzel dessine les minuscules en petites capitales.
-                child: Text(
-                  texte,
-                  style: style.titreSection.copyWith(color: c),
-                ),
-              ),
-              ?action,
-            ],
-          ),
-          const SizedBox(height: Espacements.xs),
-          Container(
-            height: 1,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: <Color>[
-                  c.withValues(alpha: 0.7),
-                  c.withValues(alpha: 0.05),
-                ],
-              ),
+          Expanded(
+            // Casse d'origine : lue telle quelle par les lecteurs d'écran.
+            child: Text(
+              texte,
+              style: couleur == null
+                  ? style.titreSection
+                  : style.titreSection.copyWith(color: couleur),
             ),
           ),
+          ?action,
         ],
       ),
     );
@@ -256,7 +108,7 @@ class CarteBordee extends StatelessWidget {
         onTap: surTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: couleur, width: 4)),
+            border: Border(left: BorderSide(color: couleur, width: 3)),
           ),
           child: Padding(padding: padding, child: child),
         ),
@@ -265,8 +117,8 @@ class CarteBordee extends StatelessWidget {
   }
 }
 
-/// Citation « carnet de voyage » : papier clair, écriture manuscrite,
-/// signature en bas à droite.
+/// Citation : fond légèrement relevé, filet d'accent à gauche, italique,
+/// auteur en bas à droite.
 class CarteCitation extends StatelessWidget {
   const new({required this.child, this.auteur, super.key});
 
@@ -280,25 +132,15 @@ class CarteCitation extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: Espacements.s),
       padding: const EdgeInsets.fromLTRB(
-        Espacements.l,
         Espacements.m,
-        Espacements.l,
+        Espacements.s + 2,
         Espacements.m,
+        Espacements.s + 2,
       ),
       decoration: BoxDecoration(
         color: p.papierCitation,
-        borderRadius: BorderRadius.circular(Rayons.moyen),
-        border: Border(
-          top: BorderSide(color: p.encreCitation.withValues(alpha: 0.6)),
-          bottom: BorderSide(color: p.encreCitation, width: 3),
-        ),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x33000000),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(Rayons.petit),
+        border: Border(left: BorderSide(color: p.or, width: 3)),
       ),
       child: DefaultTextStyle.merge(
         style: style.citation,
@@ -311,10 +153,7 @@ class CarteCitation extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: Text(
                   '– $a',
-                  style: style.citation.copyWith(
-                    fontStyle: FontStyle.italic,
-                    color: p.violet,
-                  ),
+                  style: style.citation.copyWith(color: p.texteDiscret),
                 ),
               ),
           ],
@@ -324,8 +163,8 @@ class CarteCitation extends StatelessWidget {
   }
 }
 
-/// Médaillon : cercle cerclé d'or avec une initiale ou une icône
-/// (blason d'un coffre, d'une fiche sans image).
+/// Médaillon : carré arrondi teinté de la couleur du type, avec les
+/// initiales (« Awa Kanté » → « AK ») ou une icône.
 class Medaillon extends StatelessWidget {
   const new({
     required this.couleur,
@@ -340,35 +179,49 @@ class Medaillon extends StatelessWidget {
   final IconData? icone;
   final double taille;
 
+  /// Initiales d'un nom : premières lettres des deux premiers mots.
+  static String initiales(String nom) {
+    final List<String> mots = <String>[
+      for (final String m in nom.trim().split(RegExp(r'[\s\-_]+')))
+        if (m.isNotEmpty && RegExp(r'\p{L}|\d', unicode: true).hasMatch(m)) m,
+    ];
+    if (mots.isEmpty) return '?';
+    String premiere(String m) => m.characters.firstWhere(
+      (String c) => RegExp(r'\p{L}|\d', unicode: true).hasMatch(c),
+      orElse: () => m.characters.first,
+    );
+    return (mots.length == 1
+            ? mots.first.characters.take(2).toString()
+            : premiere(mots[0]) + premiere(mots[1]))
+        .toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final PaletteUnivers p = StyleUnivers.de(context).palette;
+    final Color fond = Color.alphaBlend(
+      couleur.withValues(alpha: 0.2),
+      p.surfaceBasse,
+    );
     return Container(
       width: taille,
       height: taille,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: <Color>[
-            Color.lerp(couleur, Colors.white, 0.15)!,
-            Color.lerp(couleur, Colors.black, 0.45)!,
-          ],
-        ),
-        border: Border.all(color: p.or, width: taille / 22),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(color: Color(0x55000000), blurRadius: 8),
-        ],
+        color: fond,
+        borderRadius: BorderRadius.circular(taille * 0.24),
+        border: Border.all(color: couleur.withValues(alpha: 0.45)),
       ),
-      child: icone != null
-          ? Icon(icone, color: Colors.white, size: taille * 0.48)
+      child: icone != null && texte == null
+          ? Icon(icone, color: couleur, size: taille * 0.46)
           : Text(
-              (texte ?? '?').characters.take(2).toString().toUpperCase(),
+              initiales(texte ?? '?'),
               style: TextStyle(
-                fontFamily: Polices.capitales,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
+                fontFamily: Polices.titres,
+                fontWeight: FontWeight.w800,
+                color: Color.lerp(couleur, p.texte, 0.25),
                 fontSize: taille * 0.36,
+                letterSpacing: -0.5,
               ),
             ),
     );

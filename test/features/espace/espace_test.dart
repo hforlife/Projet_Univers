@@ -7,6 +7,7 @@ import 'package:projet_univers/core/preferences/shared_preferences_provider.dart
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/routing/routeur_provider.dart';
+import 'package:projet_univers/features/calendriers/presentation/chronologie_vue.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
@@ -21,6 +22,8 @@ import 'package:projet_univers/features/entites/domain/entite.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
+import 'package:projet_univers/features/espace/domain/section_espace.dart';
+import 'package:projet_univers/features/espace/presentation/coque_espace.dart';
 import 'package:projet_univers/features/espace/presentation/espace_screen.dart';
 import 'package:projet_univers/features/espace/presentation/explorateur_vue.dart';
 import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
@@ -208,11 +211,24 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterEspace(tester, const Size(1400, 900));
-      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(BarreHaute), findsOneWidget);
+      expect(find.byType(RailEspace), findsOneWidget);
+      expect(find.byType(PanneauExplorateur), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
       expect(find.byType(ExplorateurVue), findsOneWidget);
 
-      await tester.tap(find.text('Recherche').first);
+      // Le rail : Fiches, Graphe, Toiles, Chronologie, Manuscrit.
+      await tester.tap(
+        find.byKey(ClesCoque.section(SectionEspace.chronologie)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ChronologieVue), findsOneWidget);
+      expect(find.byType(PanneauExplorateur), findsNothing);
+
+      // Recherche plein texte et tags : dans le menu « ⋮ ».
+      await tester.tap(find.byTooltip('Plus d’actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Recherche').last);
       await tester.pumpAndSettle();
       expect(find.byType(RechercheVue), findsOneWidget);
 
@@ -231,6 +247,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ArbreTagsVue), findsOneWidget);
       expect(find.text('arc'), findsOneWidget);
+      // Les flux Drift fermés (chronologie) laissent un minuteur nul.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 10));
     });
 
     testWidgets('grand écran : une fiche s’ouvre dans un onglet', (
@@ -274,10 +293,19 @@ void main() {
     ) async {
       await monterEspace(tester, const Size(400, 800));
       expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
-      await tester.tap(find.text('Tags'));
+      expect(find.byType(RailEspace), findsNothing);
+      await tester.tap(find.text('Chronologie'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChronologieVue), findsOneWidget);
+      await tester.tap(find.byTooltip('Plus d’actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tags').last);
       await tester.pumpAndSettle();
       expect(find.byType(ArbreTagsVue), findsOneWidget);
+      // Retour aux fiches par la flèche.
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExplorateurVue), findsOneWidget);
     });
   });
 }

@@ -106,7 +106,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(ClesGraphe.carte), findsOneWidget);
 
-    await tester.tap(find.text('Vue locale ici'));
+    await tester.tap(find.byTooltip('Vue locale ici'));
     for (int i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }

@@ -1,9 +1,6 @@
 Polices livrées avec Projet Univers, toutes sous SIL Open Font License 1.1 :
 - Noto Sans — Copyright 2010-2020 Google Inc., 2015-2020 Google LLC.
-- Alegreya — Copyright 2011 The Alegreya Project Authors (Juan Pablo del Peral, Huerta Tipográfica).
-- Cinzel — Copyright 2012 The Cinzel Project Authors (Natanael Gama).
-- Source Sans 3 — Copyright 2010-2020 Adobe (Paul D. Hunt), avec le nom réservé « Source ».
-- Caveat — Copyright 2014 The Caveat Project Authors (Pablo Impallari).
+- Manrope — Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope). Graisses statiques extraites de la police variable.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 
 PREAMBLE

@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/features/calendriers/data/requetes_dates.dart';
 import 'package:projet_univers/features/calendriers/domain/calendrier.dart';
 import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
+import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
@@ -23,6 +25,17 @@ CatalogueCalendriers catalogueCalendriers(Ref ref) {
   return brut == null
       ? CatalogueCalendriers.defaut
       : CatalogueCalendriers.depuisConfig(brut);
+}
+
+/// Dates de toutes les fiches, triées (vide sans coffre ouvert).
+@riverpod
+Stream<List<DateChronologie>> chronologie(Ref ref) {
+  final IndexCoffre? index = ref.watch(
+    coffreOuvertControleurProvider.select((CoffreOuvert? o) => o?.index),
+  );
+  return index == null
+      ? Stream<List<DateChronologie>>.value(const <DateChronologie>[])
+      : RequetesDates(index).chronologie();
 }
 
 /// Enregistre les calendriers inventés du coffre (`config.json`), puis

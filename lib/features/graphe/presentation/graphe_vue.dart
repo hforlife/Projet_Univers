@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/relation.dart';
@@ -24,6 +25,8 @@ import 'package:projet_univers/features/tags/domain/arbre_tags.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesGraphe {
+  static const Key tout = Key('graphe.tout');
+  static Key type(String code) => Key('graphe.type.$code');
   static const Key canevas = Key('graphe.canevas');
   static const Key recherche = Key('graphe.recherche');
   static const Key carte = Key('graphe.carte');
@@ -256,86 +259,85 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
               ),
             ),
           ),
-        Positioned(
-          left: Espacements.s,
-          bottom: Espacements.s,
-          child: _Legende(
-            key: ClesGraphe.legende,
-            graphe: _affiche,
-            registre: registre,
-            palette: palette,
+        if (selection == null || _taille.width >= 700)
+          Positioned(
+            left: Espacements.s,
+            bottom: Espacements.s,
+            child: _Legende(
+              key: ClesGraphe.legende,
+              graphe: _affiche,
+              registre: registre,
+              palette: palette,
+            ),
           ),
-        ),
         Positioned(
           right: Espacements.s,
-          bottom: Espacements.s,
-          child: Column(
-            children: <Widget>[
-              IconButton.filledTonal(
-                tooltip: l10n.grapheZoomPlus,
-                icon: const Icon(Icons.add),
-                onPressed: () => setState(() {
-                  _cameraManuelle = true;
-                  _camera = _camera.zoomer(1.4, _taille.center(Offset.zero));
-                }),
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: Material(
+              color: theme.colorScheme.surfaceContainerLow,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Rayons.moyen),
+                side: BorderSide(color: theme.colorScheme.outlineVariant),
               ),
-              IconButton.filledTonal(
-                tooltip: l10n.grapheZoomMoins,
-                icon: const Icon(Icons.remove),
-                onPressed: () => setState(() {
-                  _cameraManuelle = true;
-                  _camera = _camera.zoomer(
-                    1 / 1.4,
-                    _taille.center(Offset.zero),
-                  );
-                }),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  IconButton(
+                    tooltip: l10n.grapheZoomPlus,
+                    icon: const Icon(Icons.add),
+                    onPressed: () => setState(() {
+                      _cameraManuelle = true;
+                      _camera = _camera.zoomer(
+                        1.4,
+                        _taille.center(Offset.zero),
+                      );
+                    }),
+                  ),
+                  IconButton(
+                    tooltip: l10n.grapheZoomMoins,
+                    icon: const Icon(Icons.remove),
+                    onPressed: () => setState(() {
+                      _cameraManuelle = true;
+                      _camera = _camera.zoomer(
+                        1 / 1.4,
+                        _taille.center(Offset.zero),
+                      );
+                    }),
+                  ),
+                  IconButton(
+                    tooltip: l10n.grapheRecentrer,
+                    icon: const Icon(Icons.center_focus_weak),
+                    onPressed: () => setState(() {
+                      _cameraManuelle = false;
+                      _cadrer();
+                    }),
+                  ),
+                ],
               ),
-              IconButton.filledTonal(
-                tooltip: l10n.grapheRecentrer,
-                icon: const Icon(Icons.center_focus_weak),
-                onPressed: () => setState(() {
-                  _cameraManuelle = false;
-                  _cadrer();
-                }),
-              ),
-            ],
+            ),
           ),
         ),
         if (selection != null && selection < _affiche.noeuds.length)
           Positioned(
             bottom: Espacements.s,
-            left: 0,
-            right: 0,
+            left: Espacements.s,
+            right: Espacements.s,
             child: Center(
-              child: Card(
-                key: ClesGraphe.carte,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Espacements.m,
-                    vertical: Espacements.s,
-                  ),
-                  child: Wrap(
-                    spacing: Espacements.s,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      Text(
-                        _affiche.noeuds[selection].titre,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      FilledButton.tonal(
-                        onPressed: () => _ouvrir(selection),
-                        child: Text(l10n.grapheOuvrir),
-                      ),
-                      TextButton(
-                        onPressed: () => setState(() {
-                          _local = true;
-                          _centre = _affiche.noeuds[selection].id;
-                          _cameraManuelle = false;
-                        }),
-                        child: Text(l10n.grapheCentrerIci),
-                      ),
-                    ],
-                  ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: _CarteNoeud(
+                  key: ClesGraphe.carte,
+                  noeud: _affiche.noeuds[selection],
+                  degre: _affiche.degres[selection],
+                  registre: registre,
+                  surOuvrir: () => _ouvrir(selection),
+                  surCentrer: () => setState(() {
+                    _local = true;
+                    _centre = _affiche.noeuds[selection].id;
+                    _cameraManuelle = false;
+                  }),
                 ),
               ),
             ),
@@ -430,6 +432,50 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
       ),
     ),
   );
+
+  /// « Tout », puis un type à la fois (raccourci des filtres).
+  Widget _pastillesTypes(
+    AppLocalizations l10n,
+    GrapheDonnees base,
+    RegistreTypes registre,
+  ) {
+    final List<TypeFiche> types = <TypeFiche>[
+      for (final TypeFiche t in registre.types)
+        if (base.noeuds.any((NoeudGraphe n) => n.type == t.code)) t,
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: <Widget>[
+          ChoiceChip(
+            key: ClesGraphe.tout,
+            label: Text(l10n.grapheTout),
+            selected: _filtre.types.isEmpty,
+            showCheckmark: false,
+            onSelected: (_) => setState(() {
+              _filtre = _filtre.copyWith(types: const <String>{});
+              _cameraManuelle = false;
+            }),
+          ),
+          for (final TypeFiche t in types)
+            Padding(
+              padding: const EdgeInsets.only(left: Espacements.xs + 2),
+              child: ChoiceChip(
+                key: ClesGraphe.type(t.code),
+                label: Text(ApparenceFiche.libelleTypePluriel(l10n, t)),
+                selected:
+                    _filtre.types.length == 1 && _filtre.types.contains(t.code),
+                showCheckmark: false,
+                onSelected: (_) => setState(() {
+                  _filtre = _filtre.copyWith(types: <String>{t.code});
+                  _cameraManuelle = false;
+                }),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget _barreOutils(
     AppLocalizations l10n,
@@ -535,6 +581,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
             l10n.grapheResume(_affiche.noeuds.length, _affiche.aretes.length),
             style: theme.textTheme.bodySmall,
           ),
+          if (base != null) _pastillesTypes(l10n, base, registre),
           if (_plafonne)
             Text(
               l10n.graphePlafonne(
@@ -809,6 +856,77 @@ class _Legende extends ConsumerWidget {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Carte de la fiche sélectionnée : médaillon, titre, type et nombre de
+/// liens ; « Centrer ici » et « Ouvrir ».
+class _CarteNoeud extends StatelessWidget {
+  const new({
+    required this.noeud,
+    required this.degre,
+    required this.registre,
+    required this.surOuvrir,
+    required this.surCentrer,
+    super.key,
+  });
+
+  final NoeudGraphe noeud;
+  final int degre;
+  final RegistreTypes registre;
+  final VoidCallback surOuvrir;
+  final VoidCallback surCentrer;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final TypeFiche t = registre.typePourFiche(
+      code: noeud.type,
+      cheminRelatif: noeud.chemin,
+    );
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(Espacements.s + 2),
+        child: Row(
+          children: <Widget>[
+            Medaillon(
+              couleur: ApparenceFiche.couleur(context, t),
+              texte: noeud.titre,
+              taille: 40,
+            ),
+            const SizedBox(width: Espacements.s + 2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    noeud.titre,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    '${ApparenceFiche.libelleType(l10n, t)} · '
+                    '${l10n.grapheLiensNombre(degre)}',
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.grapheCentrerIci,
+              icon: const Icon(Icons.filter_center_focus),
+              onPressed: surCentrer,
+            ),
+            FilledButton(onPressed: surOuvrir, child: Text(l10n.grapheOuvrir)),
           ],
         ),
       ),

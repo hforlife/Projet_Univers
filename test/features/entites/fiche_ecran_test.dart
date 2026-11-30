@@ -110,7 +110,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   }
 
-  testWidgets('grand écran : formulaire, éditeur et aperçu côte à côte', (
+  testWidgets('grand écran : en-tête, onglets, colonne des liens', (
     WidgetTester tester,
   ) async {
     await ouvrirFiche(tester);
@@ -121,16 +121,24 @@ void main() {
       DispositionEditeur.coteACote,
     );
     expect(find.textContaining('Mali', findRichText: true), findsWidgets);
+    // Colonne de droite : graphe local, relations, rétroliens.
     expect(find.text('Rétroliens'), findsOneWidget);
-    expect(find.byType(TabBar), findsNothing);
+    expect(find.text('Graphe local'), findsOneWidget);
+    // Onglets : le texte (« Histoire »), un par champ long, la fiche.
+    expect(find.byType(TabBar), findsOneWidget);
+    for (final String o in <String>['Histoire', 'Apparence', 'Fiche']) {
+      expect(find.widgetWithText(Tab, o), findsOneWidget);
+    }
+    expect(find.widgetWithText(Tab, 'Relations'), findsNothing);
     await demonter(tester);
   });
 
-  testWidgets('mobile : onglets Texte / Fiche / Relations', (
+  testWidgets('mobile : onglets Histoire / … / Fiche / Relations', (
     WidgetTester tester,
   ) async {
     await ouvrirFiche(tester, taille: const Size(400, 800));
     expect(find.byType(TabBar), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'Relations'), findsOneWidget);
     expect(find.text('Édition'), findsOneWidget);
     expect(find.text('Aperçu'), findsOneWidget);
     expect(

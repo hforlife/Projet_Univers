@@ -23,6 +23,9 @@ import 'package:projet_univers/features/coffres/data/archive_coffre.dart';
 import 'package:projet_univers/features/coffres/data/coffre_repository.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
+import 'package:projet_univers/features/espace/domain/section_espace.dart';
+import 'package:projet_univers/features/espace/presentation/coque_espace.dart';
 import 'package:projet_univers/features/graphe/application/graphe_providers.dart';
 import 'package:projet_univers/features/graphe/application/moteur_graphe.dart';
 import 'package:projet_univers/features/parametres/domain/mode_theme.dart';
@@ -43,19 +46,16 @@ Future<void> chargerPolices() async {
   }
 
   const String a = 'assets/polices';
-  await famille('Alegreya', <String>[
-    '$a/Alegreya-Regular.ttf',
-    '$a/Alegreya-Italic.ttf',
-    '$a/Alegreya-Bold.ttf',
+  await famille('Manrope', <String>[
+    for (final String g in <String>[
+      'Regular',
+      'Medium',
+      'SemiBold',
+      'Bold',
+      'ExtraBold',
+    ])
+      '$a/Manrope-$g.ttf',
   ]);
-  await famille('Cinzel', <String>['$a/Cinzel-SemiBold.ttf']);
-  await famille('SourceSans3', <String>[
-    '$a/SourceSans3-Regular.ttf',
-    '$a/SourceSans3-Italic.ttf',
-    '$a/SourceSans3-SemiBold.ttf',
-    '$a/SourceSans3-Bold.ttf',
-  ]);
-  await famille('Caveat', <String>['$a/Caveat-Medium.ttf']);
   // flutter_tester est dans …/bin/cache/artifacts/engine/<plateforme>/.
   String dossier = p.dirname(Platform.resolvedExecutable);
   String? icones;
@@ -171,7 +171,17 @@ void main() {
         taille: const Size(1440, 1000),
         scenario: (ProviderContainer c) async {
           await ouvrirDemo(tester, c);
-          await aller(tester, c, fiche);
+          await aller(tester, c, RouteApp.espace.chemin);
+          // Sur ordinateur, une fiche s'ouvre dans un onglet de l'espace.
+          c
+              .read(ongletsProvider.notifier)
+              .ouvrir('Personnages/Monkey D. Luffy.md');
+          for (int i = 0; i < 8; i++) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 80)),
+            );
+            await tester.pump(const Duration(milliseconds: 100));
+          }
         },
       );
     });
@@ -221,6 +231,23 @@ void main() {
       scenario: (ProviderContainer c) async {
         await ouvrirDemo(tester, c);
         await aller(tester, c, RouteApp.graphe.chemin);
+        for (int i = 0; i < 60; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      },
+    );
+  });
+
+  testWidgets('graphe mobile', (WidgetTester tester) async {
+    await capturer(
+      tester,
+      nom: 'graphe_mobile',
+      theme: ModeTheme.sombre,
+      taille: const Size(412, 900),
+      scenario: (ProviderContainer c) async {
+        await ouvrirDemo(tester, c);
+        await aller(tester, c, RouteApp.espace.chemin);
+        await tester.tap(find.byKey(ClesCoque.section(SectionEspace.graphe)));
         for (int i = 0; i < 60; i++) {
           await tester.pump(const Duration(milliseconds: 50));
         }

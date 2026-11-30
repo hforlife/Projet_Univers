@@ -38,13 +38,27 @@ void main() {
   testWidgets('questions guides en français, masquables', (
     WidgetTester tester,
   ) async {
-    await monter(tester, PanneauQuestions(type: personnage));
-    expect(find.text('Questions guides'), findsOneWidget);
+    String? reponse;
+    await monter(
+      tester,
+      PanneauQuestions(
+        type: personnage,
+        surRepondre: (String q) => reponse = q,
+      ),
+    );
+    expect(find.text('Question guide'), findsOneWidget);
     expect(find.text('Que veut ce personnage plus que tout ?'), findsOneWidget);
+
+    // Une question à la fois ; « Autre question » passe à la suivante.
+    await tester.tap(find.byKey(ClesQuestions.autre));
+    await tester.pump();
+    expect(find.text('Que veut ce personnage plus que tout ?'), findsNothing);
+    await tester.tap(find.byKey(ClesQuestions.repondre));
+    expect(reponse, isNotNull);
 
     await tester.tap(find.byTooltip('Masquer les questions'));
     await tester.pumpAndSettle();
-    expect(find.text('Questions guides'), findsNothing);
+    expect(find.text('Question guide'), findsNothing);
     expect(find.text('Afficher les questions guides'), findsOneWidget);
   });
 
@@ -106,7 +120,10 @@ void main() {
 
     final TextSpan ok = span('le sabreur');
     final TextSpan casse = span('Inconnu');
-    expect(ok.style?.decorationStyle, TextDecorationStyle.solid);
+    // Lien existant : surligné ; lien cassé : souligné en pointillés.
+    expect(ok.style?.decoration, TextDecoration.none);
+    expect(ok.style?.backgroundColor, isNotNull);
+    expect(casse.style?.decoration, TextDecoration.underline);
     expect(casse.style?.decorationStyle, TextDecorationStyle.dashed);
     expect(casse.style?.color, isNot(ok.style?.color));
     // Le lien dans du code reste du texte.

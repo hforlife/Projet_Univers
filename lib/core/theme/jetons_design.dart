@@ -4,21 +4,21 @@ import 'package:projet_univers/core/domain/type_entite.dart';
 /// Tokens de design : la seule source des couleurs, espacements, rayons
 /// et durées. Les widgets ne codent jamais une valeur en dur.
 abstract final class JetonsDesign {
-  /// Couleur d'origine du schéma Material 3 (or ancien) ; les rôles
+  /// Couleur d'origine du schéma Material 3 (orange) ; les rôles
   /// principaux sont ensuite fixés à la main ([PaletteUnivers]).
-  static const Color couleurGraine = Color(0xFFC8963E);
+  static const Color couleurGraine = Color(0xFFF28A4B);
 
   /// Couleur d'un type de fiche en thème sombre (tons clairs, lisibles
   /// sur fond foncé).
   static Color couleurTypeSombre(TypeEntite type) => switch (type) {
-    TypeEntite.personnage => const Color(0xFFF2A541),
-    TypeEntite.lieu => const Color(0xFF5BC489),
-    TypeEntite.faction => const Color(0xFFEF6F6C),
-    TypeEntite.evenement => const Color(0xFF5FA8F5),
-    TypeEntite.pouvoir => const Color(0xFFB18CFF),
-    TypeEntite.objet => const Color(0xFFD4B06A),
-    TypeEntite.espece => const Color(0xFF4FC7C7),
-    TypeEntite.note => const Color(0xFFA7ADB7),
+    TypeEntite.personnage => const Color(0xFFF28A4B),
+    TypeEntite.lieu => const Color(0xFF3CC4A4),
+    TypeEntite.faction => const Color(0xFFAB8DFA),
+    TypeEntite.evenement => const Color(0xFFF2667A),
+    TypeEntite.pouvoir => const Color(0xFFF2C14E),
+    TypeEntite.objet => const Color(0xFF5B9BF2),
+    TypeEntite.espece => const Color(0xFF7CCB5C),
+    TypeEntite.note => const Color(0xFFA2A5B0),
   };
 
   /// Couleurs des arêtes de relation dans le graphe (une par type de
@@ -44,6 +44,15 @@ abstract final class JetonsDesign {
     Color(0xFF2A3BB5),
   ];
 
+  /// Couleur stable d'un type de relation (la même à chaque lancement).
+  static Color couleurRelation(Brightness b, String code) {
+    final List<Color> l = b == Brightness.dark
+        ? couleursRelationsSombre
+        : couleursRelationsClair;
+    return l[code.codeUnits.fold(0, (int s, int c) => (s * 31 + c) & 0xFFFF) %
+        l.length];
+  }
+
   /// Couleur des types de fiches personnalisés (thème sombre / clair).
   static const Color couleurTypePersonnaliseSombre = Color(0xFFE88BC4);
   static const Color couleurTypePersonnaliseClair = Color(0xFF9C2D6E);
@@ -51,19 +60,24 @@ abstract final class JetonsDesign {
   /// Couleur d'un type de fiche en thème clair (tons foncés, lisibles
   /// sur fond clair).
   static Color couleurTypeClair(TypeEntite type) => switch (type) {
-    TypeEntite.personnage => const Color(0xFFA45A00),
-    TypeEntite.lieu => const Color(0xFF1E7A46),
-    TypeEntite.faction => const Color(0xFFB3261E),
-    TypeEntite.evenement => const Color(0xFF1A5FB4),
-    TypeEntite.pouvoir => const Color(0xFF6A3FC9),
-    TypeEntite.objet => const Color(0xFF7D5F14),
-    TypeEntite.espece => const Color(0xFF00696F),
-    TypeEntite.note => const Color(0xFF5C6370),
+    TypeEntite.personnage => const Color(0xFFB54A10),
+    TypeEntite.lieu => const Color(0xFF0F7A62),
+    TypeEntite.faction => const Color(0xFF6745D3),
+    TypeEntite.evenement => const Color(0xFFB8283F),
+    TypeEntite.pouvoir => const Color(0xFF7D5A00),
+    TypeEntite.objet => const Color(0xFF1F5FB8),
+    TypeEntite.espece => const Color(0xFF3D7A1F),
+    TypeEntite.note => const Color(0xFF5C5F6A),
   };
 }
 
-/// Palette d'un thème : « grimoire nocturne » (sombre : prune profonde,
-/// or et pourpre) ou « parchemin » (clair : papier, encre brune, bronze).
+/// Palette d'un thème « atelier » : sombre (nuit bleutée, cartes à
+/// filet fin, accent orange) ou clair (papier blanc cassé, encre
+/// graphite, orange brûlé).
+///
+/// Les noms des rôles datent du premier thème : [or] est l'accent
+/// principal (orange), [violet] l'accent secondaire, [pourpre] l'accent
+/// d'appel (ambre des questions guides).
 @immutable
 class PaletteUnivers {
   const new({
@@ -136,79 +150,80 @@ class PaletteUnivers {
   final Color encreCitation;
 
   static const PaletteUnivers sombre = PaletteUnivers(
-    fond: Color(0xFF100B14),
-    surface: Color(0xFF140E19),
-    surfacePlusBasse: Color(0xFF0C0810),
-    surfaceBasse: Color(0xFF19121F),
-    surfaceMoyenne: Color(0xFF1F1726),
-    surfaceHaute: Color(0xFF281E31),
-    surfacePlusHaute: Color(0xFF32263C),
-    texte: Color(0xFFEFE6D6),
-    texteDiscret: Color(0xFFB8ACC4),
-    trait: Color(0xFF6E5F7C),
-    traitDiscret: Color(0xFF3A2E45),
-    or: Color(0xFFE6B95F),
-    surOr: Color(0xFF2E1F00),
-    conteneurOr: Color(0xFF5C4210),
-    surConteneurOr: Color(0xFFFFDEA6),
-    violet: Color(0xFFC0A6F7),
-    surViolet: Color(0xFF2B1560),
-    conteneurViolet: Color(0xFF452C7E),
-    surConteneurViolet: Color(0xFFE9DDFF),
-    pourpre: Color(0xFFF08C8C),
-    surPourpre: Color(0xFF4A0A12),
-    conteneurPourpre: Color(0xFF7D1E2C),
-    surConteneurPourpre: Color(0xFFFFDADA),
-    erreur: Color(0xFFFFB4AB),
-    lueurs: <Color>[Color(0x334B2A7A), Color(0x267D1E2C), Color(0x1AE6B95F)],
-    papierCitation: Color(0xFF241B2C),
-    encreCitation: Color(0xFFE9DCC4),
+    fond: Color(0xFF111217),
+    surface: Color(0xFF15161B),
+    surfacePlusBasse: Color(0xFF131419),
+    surfaceBasse: Color(0xFF1A1B21),
+    surfaceMoyenne: Color(0xFF1F2027),
+    surfaceHaute: Color(0xFF25262E),
+    surfacePlusHaute: Color(0xFF2D2E37),
+    texte: Color(0xFFECEBE8),
+    texteDiscret: Color(0xFF9597A2),
+    trait: Color(0xFF4A4C58),
+    traitDiscret: Color(0xFF282931),
+    or: Color(0xFFF28A4B),
+    surOr: Color(0xFF2B1406),
+    conteneurOr: Color(0xFF3A2417),
+    surConteneurOr: Color(0xFFFFB98D),
+    violet: Color(0xFFAB8DFA),
+    surViolet: Color(0xFF21123F),
+    conteneurViolet: Color(0xFF2F2752),
+    surConteneurViolet: Color(0xFFE5DBFF),
+    pourpre: Color(0xFFF2C14E),
+    surPourpre: Color(0xFF2E2200),
+    conteneurPourpre: Color(0xFF332A17),
+    surConteneurPourpre: Color(0xFFFFE3A3),
+    erreur: Color(0xFFFF8A80),
+    lueurs: <Color>[],
+    papierCitation: Color(0xFF1F2027),
+    encreCitation: Color(0xFFE6E2DA),
   );
 
   static const PaletteUnivers clair = PaletteUnivers(
-    fond: Color(0xFFEEE4D2),
-    surface: Color(0xFFF3EBDD),
-    surfacePlusBasse: Color(0xFFFBF7F0),
-    surfaceBasse: Color(0xFFF8F2E8),
-    surfaceMoyenne: Color(0xFFEFE6D6),
-    surfaceHaute: Color(0xFFE8DCC8),
-    surfacePlusHaute: Color(0xFFE0D2BA),
-    texte: Color(0xFF3B2F26),
-    texteDiscret: Color(0xFF6B5B4C),
-    trait: Color(0xFF9C8B74),
-    traitDiscret: Color(0xFFD3C4AC),
-    or: Color(0xFF7D5114),
+    fond: Color(0xFFF3F2EF),
+    surface: Color(0xFFF8F7F4),
+    surfacePlusBasse: Color(0xFFFAF9F7),
+    surfaceBasse: Color(0xFFFFFFFF),
+    surfaceMoyenne: Color(0xFFF0EFEB),
+    surfaceHaute: Color(0xFFE9E7E2),
+    surfacePlusHaute: Color(0xFFE1DFD9),
+    texte: Color(0xFF1C1D22),
+    texteDiscret: Color(0xFF5E606B),
+    trait: Color(0xFFA9AAB3),
+    traitDiscret: Color(0xFFE2E1DC),
+    or: Color(0xFFC2551A),
     surOr: Color(0xFFFFFFFF),
-    conteneurOr: Color(0xFFF2DDB4),
-    surConteneurOr: Color(0xFF2E1C00),
-    violet: Color(0xFF5E3FA3),
+    conteneurOr: Color(0xFFFBE2D2),
+    surConteneurOr: Color(0xFF4A1D03),
+    violet: Color(0xFF6745D3),
     surViolet: Color(0xFFFFFFFF),
-    conteneurViolet: Color(0xFFE6DBFF),
-    surConteneurViolet: Color(0xFF1F0B55),
-    pourpre: Color(0xFF8E2431),
+    conteneurViolet: Color(0xFFE9E2FF),
+    surConteneurViolet: Color(0xFF22105C),
+    pourpre: Color(0xFF8A6200),
     surPourpre: Color(0xFFFFFFFF),
-    conteneurPourpre: Color(0xFFFFDAD9),
-    surConteneurPourpre: Color(0xFF40000C),
+    conteneurPourpre: Color(0xFFFFF1CC),
+    surConteneurPourpre: Color(0xFF2B1D00),
     erreur: Color(0xFFB3261E),
-    lueurs: <Color>[Color(0x14FFFFFF), Color(0x128E5A1E), Color(0x0F5E3FA3)],
-    papierCitation: Color(0xFFF7F5F0),
-    encreCitation: Color(0xFF2F2A26),
+    lueurs: <Color>[],
+    papierCitation: Color(0xFFF0EFEB),
+    encreCitation: Color(0xFF2A2B30),
   );
 }
 
-/// Familles de polices (livrées avec l'appli, licence OFL).
+/// Familles de polices (livrées avec l'appli, licence OFL) : Manrope
+/// partout ; les rôles restent distincts pour pouvoir les changer.
 abstract final class Polices {
-  /// Titres : serif humaniste.
-  static const String titres = 'Alegreya';
+  /// Titres.
+  static const String titres = 'Manrope';
 
-  /// Intertitres en capitales gravées.
-  static const String capitales = 'Cinzel';
+  /// Intertitres en petites capitales espacées.
+  static const String capitales = 'Manrope';
 
   /// Texte courant et interface.
-  static const String texte = 'SourceSans3';
+  static const String texte = 'Manrope';
 
-  /// Citations manuscrites.
-  static const String manuscrite = 'Caveat';
+  /// Citations.
+  static const String manuscrite = 'Manrope';
 }
 
 /// Espacements (grille de 4 px).

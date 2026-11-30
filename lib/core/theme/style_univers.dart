@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 
-/// Ce que Material 3 ne prévoit pas : décor de fond, ornements et styles
-/// « livre » (intertitres gravés, citations manuscrites).
+/// Ce que Material 3 ne prévoit pas : intertitres en petites capitales,
+/// grand titre de fiche, citations.
 ///
 /// Usage : `StyleUnivers.de(context).titreSection`.
 @immutable
@@ -21,24 +21,26 @@ class StyleUnivers extends ThemeExtension<StyleUnivers> {
         parchemin: parchemin,
         titreSection: TextStyle(
           fontFamily: Polices.capitales,
-          fontWeight: FontWeight.w600,
-          fontSize: 15,
-          letterSpacing: 1.6,
+          fontWeight: FontWeight.w800,
+          fontSize: 12.5,
+          letterSpacing: 0.6,
           height: 1.3,
-          color: palette.or,
+          color: palette.texteDiscret,
         ),
         titreFiche: TextStyle(
           fontFamily: Polices.titres,
-          fontWeight: FontWeight.w700,
-          fontSize: 40,
-          height: 1.1,
+          fontWeight: FontWeight.w800,
+          fontSize: 30,
+          height: 1.15,
+          letterSpacing: -0.6,
           color: palette.texte,
         ),
         citation: TextStyle(
           fontFamily: Polices.manuscrite,
           fontWeight: FontWeight.w500,
-          fontSize: 22,
-          height: 1.35,
+          fontStyle: FontStyle.italic,
+          fontSize: 15,
+          height: 1.6,
           color: palette.encreCitation,
         ),
       );
@@ -65,13 +67,13 @@ class StyleUnivers extends ThemeExtension<StyleUnivers> {
   /// Vrai : fond de papier (thème clair) ; faux : nuit et halos.
   final bool parchemin;
 
-  /// Intertitre en capitales gravées, couleur or.
+  /// Intertitre en petites capitales espacées (« RELATIONS »).
   final TextStyle titreSection;
 
   /// Grand titre d'une fiche ou d'une page.
   final TextStyle titreFiche;
 
-  /// Citation manuscrite (« carnet de voyage »).
+  /// Citation (italique, filet d'accent).
   final TextStyle citation;
 
   @override

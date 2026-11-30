@@ -45,27 +45,18 @@ class PanneauRelations extends ConsumerWidget {
           Text(l10n.relationsAucune)
         else
           for (int i = 0; i < relations.length; i++)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.share_outlined),
-              title: Text(
-                '${libelleRelation(l10n, catalogue, relations[i].type)} '
-                '${relations[i].nomCible}',
-              ),
-              subtitle: relations[i].libelle == null
-                  ? null
-                  : Text(relations[i].libelle!),
-              onTap: () => ActionsFiches.ouvrirParNom(
+            LigneRelation(
+              code: relations[i].type,
+              libelle: libelleRelation(l10n, catalogue, relations[i].type),
+              cible: relations[i].nomCible,
+              note: relations[i].libelle,
+              surTap: () => ActionsFiches.ouvrirParNom(
                 context,
                 ref,
                 relations[i].nomCible,
               ),
-              trailing: IconButton(
-                tooltip: l10n.relationsRetirer,
-                icon: const Icon(Icons.close),
-                onPressed: () =>
-                    surChangement(<RelationFiche>[...relations]..removeAt(i)),
-              ),
+              surRetirer: () =>
+                  surChangement(<RelationFiche>[...relations]..removeAt(i)),
             ),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -327,26 +318,129 @@ class PanneauRetroliens extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (final RelationEntrante r in relations)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.share_outlined),
-            // Vue depuis CETTE fiche : on affiche l'inverse.
-            title: Text(
-              '${libelleRelation(l10n, catalogue, catalogue.inverseDe(r.type))}'
-              ' ${r.titre}',
+          // Vue depuis CETTE fiche : on affiche l'inverse.
+          LigneRelation(
+            code: catalogue.inverseDe(r.type),
+            libelle: libelleRelation(
+              l10n,
+              catalogue,
+              catalogue.inverseDe(r.type),
             ),
-            subtitle: r.libelle == null ? null : Text(r.libelle!),
-            onTap: () => ActionsFiches.ouvrir(context, r.chemin),
+            cible: r.titre,
+            note: r.libelle,
+            surTap: () => ActionsFiches.ouvrir(context, r.chemin),
           ),
         for (final Retrolien l in liens)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.subdirectory_arrow_left),
-            title: Text(l.titre),
-            subtitle: Text(l10n.retroliensNombre(l.nombre)),
-            onTap: () => ActionsFiches.ouvrir(context, l.chemin),
+          LigneRelation(
+            cible: l.titre,
+            note: l10n.retroliensNombre(l.nombre),
+            surTap: () => ActionsFiches.ouvrir(context, l.chemin),
           ),
       ],
+    );
+  }
+}
+
+/// Une ligne de lien : pastille colorée de la relation (« allié de »),
+/// puis la fiche ; ou, pour un simple rétrolien, une flèche.
+class LigneRelation extends StatelessWidget {
+  const new({
+    required this.cible,
+    required this.surTap,
+    this.code,
+    this.libelle,
+    this.note,
+    this.surRetirer,
+    super.key,
+  });
+
+  final String? code;
+  final String? libelle;
+  final String cible;
+  final String? note;
+  final VoidCallback surTap;
+  final VoidCallback? surRetirer;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final String? c = code;
+    final String? l = libelle;
+    final VoidCallback? retirer = surRetirer;
+    return InkWell(
+      onTap: surTap,
+      borderRadius: BorderRadius.circular(Rayons.petit),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+        child: Row(
+          children: <Widget>[
+            if (c != null && l != null)
+              Builder(
+                builder: (BuildContext context) {
+                  final Color couleur = JetonsDesign.couleurRelation(
+                    theme.brightness,
+                    c,
+                  );
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: couleur.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Text(
+                      l.toLowerCase(),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: couleur,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  );
+                },
+              )
+            else
+              Icon(
+                Icons.subdirectory_arrow_left,
+                size: 16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            const SizedBox(width: Espacements.s),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    cible,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (note case final String n)
+                    Text(
+                      n,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (retirer != null)
+              IconButton(
+                tooltip: l10n.relationsRetirer,
+                visualDensity: VisualDensity.compact,
+                iconSize: 16,
+                icon: const Icon(Icons.close),
+                onPressed: retirer,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
