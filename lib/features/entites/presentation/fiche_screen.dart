@@ -936,11 +936,7 @@ class _Liens extends StatelessWidget {
 /// d'onglet ([demande]) le déplace, sans rien recréer ; chaque onglet
 /// reste monté (l'éditeur garde son curseur et son historique).
 class _CarteOnglets extends StatefulWidget {
-  const new({
-    required this.onglets,
-    required this.etat,
-    this.demande = (0, 0),
-  });
+  const new({required this.onglets, required this.etat, this.demande = (0, 0)});
 
   final List<(String, Widget)> onglets;
   final Widget etat;
