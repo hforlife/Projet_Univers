@@ -39,6 +39,7 @@ abstract final class ApparenceFiche {
         TypeChamp.liste => l10n.typeChampListe,
         TypeChamp.lien => l10n.typeChampLien,
         TypeChamp.listeLiens => l10n.typeChampListeLiens,
+        TypeChamp.date => l10n.typeChampDate,
       };
 
   static Color couleur(BuildContext context, TypeFiche type) {

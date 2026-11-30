@@ -7,6 +7,8 @@ import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
+import 'package:projet_univers/features/calendriers/application/calendriers_providers.dart';
+import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/application/surveillance_coffre.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
@@ -116,8 +118,9 @@ class _ToileScreenState extends ConsumerState<ToileScreen> {
   static Map<String, ApercuCarteFiche> apercus(
     BuildContext context,
     List<DonneesCarteFiche> fiches,
-    RegistreTypes registre,
-  ) {
+    RegistreTypes registre, {
+    CatalogueCalendriers calendriers = CatalogueCalendriers.defaut,
+  }) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return <String, ApercuCarteFiche>{
       for (final DonneesCarteFiche f in fiches)
@@ -141,6 +144,7 @@ class _ToileScreenState extends ConsumerState<ToileScreen> {
                           ? (String v) => ApparenceFiche.libelleOption(l10n, v)
                           : null,
                       ouiNon: (l10n.exportOui, l10n.exportNon),
+                      date: calendriers.formaterValeur,
                     )
                     case final String v when v.isNotEmpty)
                   (ApparenceFiche.libelleChamp(l10n, c), v),
@@ -366,7 +370,14 @@ class _ToileScreenState extends ConsumerState<ToileScreen> {
         ref.watch(donneesCartesFichesProvider).value ??
         const <DonneesCarteFiche>[];
     final RegistreTypes registre = ref.watch(registreTypesProvider);
-    _ressources?.remplacerFiches(apercus(context, donnees, registre));
+    _ressources?.remplacerFiches(
+      apercus(
+        context,
+        donnees,
+        registre,
+        calendriers: ref.read(catalogueCalendriersProvider),
+      ),
+    );
 
     final EditeurToile? e = _editeur;
     final Failure? erreur = _erreur;

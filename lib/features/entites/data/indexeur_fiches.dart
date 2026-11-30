@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 import 'package:projet_univers/core/domain/wikilien.dart';
 import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/entites/data/entite_repository.dart';
 import 'package:projet_univers/features/entites/data/serialiseur_fiche.dart';
@@ -31,10 +32,18 @@ typedef BilanSynchronisation = ({
 /// Chaque fiche est indexée dans UNE transaction : l'index n'est jamais
 /// à moitié à jour pour une fiche.
 class IndexeurFiches {
-  const new(this.index, this.registre);
+  const new(
+    this.index,
+    this.registre, {
+    this.calendriers = CatalogueCalendriers.defaut,
+  });
 
   final IndexCoffre index;
   final RegistreTypes registre;
+
+  /// Pour placer les dates des fiches sur l'axe des jours absolus
+  /// (table `evenements_dates`).
+  final CatalogueCalendriers calendriers;
 
   /// Clés du front-matter qui ont leur propre colonne ou table.
   static const Set<String> _horsChamps = <String>{
@@ -101,6 +110,9 @@ class IndexeurFiches {
         await (index.delete(
           index.relations,
         )..where(($RelationsTable t) => t.sourceId.isIn(pIds))).go();
+        await (index.delete(
+          index.evenementsDates,
+        )..where(($EvenementsDatesTable t) => t.entiteId.isIn(pIds))).go();
         await index.customStatement(
           'DELETE FROM ${IndexCoffre.tableRecherche} WHERE entite_id IN '
           '(${List<String>.filled(pIds.length, '?').join(', ')})',
@@ -157,6 +169,9 @@ class IndexeurFiches {
                     typeRelation: r.type,
                     libelle: Value<String?>(r.libelle),
                   ),
+            ])
+            ..insertAll(index.evenementsDates, <EvenementsDatesCompanion>[
+              for (final _Ligne l in paquet) ..._lignesDates(l.id, l.champs),
             ]);
           for (final _Ligne l in paquet) {
             b.customStatement(
@@ -189,6 +204,47 @@ class IndexeurFiches {
       await _nettoyerTags();
     });
     if (resoudre) await resoudreCibles();
+  }
+
+  List<EvenementsDatesCompanion> _lignesDates(
+    String id,
+    Map<String, Object?> champs,
+  ) => <EvenementsDatesCompanion>[
+    for (final DateFiche d in calendriers.datesDe(champs))
+      EvenementsDatesCompanion.insert(
+        entiteId: id,
+        champ: d.champ,
+        calendrier: d.calendrier,
+        debutAbs: d.debut,
+        finAbs: d.fin,
+        precision: d.precision.code,
+      ),
+  ];
+
+  /// Recalcule toutes les dates à partir des champs déjà indexés (sans
+  /// relire les fichiers) : après une modification des calendriers, ou
+  /// la migration qui a créé la table.
+  Future<int> recalculerDates() async {
+    final List<QueryRow> lignes = await index
+        .customSelect('SELECT id, champs FROM entites')
+        .get();
+    final List<EvenementsDatesCompanion> dates = <EvenementsDatesCompanion>[];
+    for (final QueryRow l in lignes) {
+      final Object? champs;
+      try {
+        champs = jsonDecode(l.read<String>('champs'));
+      } on FormatException {
+        continue;
+      }
+      if (champs is Map<String, Object?>) {
+        dates.addAll(_lignesDates(l.read<String>('id'), champs));
+      }
+    }
+    await index.transaction(() async {
+      await index.delete(index.evenementsDates).go();
+      await index.batch((Batch b) => b.insertAll(index.evenementsDates, dates));
+    });
+    return dates.length;
   }
 
   /// Taille des paquets (paramètres SQL par requête `IN (...)`).
@@ -391,6 +447,8 @@ class IndexeurFiches {
       }
     }
     if (indexees > 0 || retirees > 0) await resoudreCibles();
+    // Les calendriers ont pu changer hors de l'appli (config.json).
+    await recalculerDates();
     return (
       indexees: indexees,
       inchangees: inchangees,
@@ -481,6 +539,7 @@ class IndexeurFiches {
   /// à partir des fichiers (index douteux, après une restauration…).
   Future<BilanSynchronisation> reconstruire(EntiteRepository depot) async {
     await index.transaction(() async {
+      await index.delete(index.evenementsDates).go();
       await index.delete(index.relations).go();
       await index.delete(index.liens).go();
       await index.delete(index.entiteTags).go();

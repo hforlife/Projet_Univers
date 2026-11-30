@@ -22,7 +22,10 @@ enum TypeChamp {
   lien(code: 'lien'),
 
   /// Liste de liens vers des fiches → liste de `"[[Titre]]"`.
-  listeLiens(code: 'liste_liens');
+  listeLiens(code: 'liste_liens'),
+
+  /// Date d'un calendrier du coffre → table YAML (`DateUnivers`).
+  date(code: 'date');
 
   new({required this.code});
 

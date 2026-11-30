@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 import 'package:projet_univers/core/domain/wikilien.dart';
+import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
 import 'package:projet_univers/features/entites/data/entite_repository.dart';
 import 'package:projet_univers/features/entites/domain/definition_champ.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
@@ -50,6 +51,7 @@ abstract final class PreparationPdf {
     required LibellesPdf libelles,
     required EntiteRepository depot,
     String pied = '',
+    CatalogueCalendriers calendriers = CatalogueCalendriers.defaut,
   }) {
     final List<(String, String)> champs = <(String, String)>[
       if (fiche.alias.isNotEmpty) (libelles.alias, fiche.alias.join(', ')),
@@ -61,6 +63,7 @@ abstract final class PreparationPdf {
         fiche.valeur(c.cle),
         option: c.type == TypeChamp.choix ? libelles.option : null,
         ouiNon: (libelles.oui, libelles.non),
+        date: calendriers.formaterValeur,
       );
       if (texte.isNotEmpty) champs.add((libelles.champ(c), texte));
     }
@@ -69,6 +72,7 @@ abstract final class PreparationPdf {
       final String texte = enTexte(
         e.value,
         ouiNon: (libelles.oui, libelles.non),
+        date: calendriers.formaterValeur,
       );
       if (texte.isNotEmpty) champs.add((e.key, texte));
     }
@@ -111,8 +115,11 @@ abstract final class PreparationPdf {
     Object? v, {
     String Function(String)? option,
     (String, String) ouiNon = ('oui', 'non'),
+    String? Function(Object? valeur)? date,
   }) => switch (v) {
     null => '',
+    // Une date (table YAML) : son texte lisible, « 12 Lunemort 1522 ».
+    final Map<String, Object?> m when date?.call(m) != null => date!(m)!,
     final String s when option != null => option(s.trim()),
     final String s => _sansCrochets(s.trim()),
     final bool b => b ? ouiNon.$1 : ouiNon.$2,

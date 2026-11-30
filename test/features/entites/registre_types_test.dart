@@ -29,6 +29,8 @@ void main() {
       expect(p.champs.map((DefinitionChamp c) => c.cle), <String>[
         'statut',
         'age',
+        'naissance',
+        'mort',
         'origine',
         'affiliation',
         'pouvoirs',

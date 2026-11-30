@@ -178,3 +178,29 @@ class ToileElements extends Table {
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{toileId, elementId};
 }
+
+/// Dates des fiches sur l'axe des jours absolus — schéma v3.
+///
+/// Une ligne par champ de date valide (`date_debut`, `naissance`…), plus
+/// la `periode` d'un événement (début → fin). Recalculée quand les
+/// calendriers changent : les jours absolus en dépendent.
+@DataClassName('DateIndexee')
+class EvenementsDates extends Table {
+  TextColumn get entiteId =>
+      text().references(Entites, #id, onDelete: KeyAction.cascade)();
+
+  /// Clé du champ dans le front-matter, ou `periode`.
+  TextColumn get champ => text()();
+  TextColumn get calendrier => text()();
+  IntColumn get debutAbs => integer()();
+  IntColumn get finAbs => integer()();
+
+  /// Code de `PrecisionDate`.
+  TextColumn get precision => text()();
+
+  @override
+  String get tableName => 'evenements_dates';
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{entiteId, champ};
+}

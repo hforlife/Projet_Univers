@@ -26,6 +26,7 @@ part 'index_coffre.g.dart';
     EntiteTags,
     Toiles,
     ToileElements,
+    EvenementsDates,
   ],
 )
 class IndexCoffre extends _$IndexCoffre {
@@ -47,7 +48,7 @@ class IndexCoffre extends _$IndexCoffre {
       relationsNatives;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -77,6 +78,9 @@ class IndexCoffre extends _$IndexCoffre {
   Future<void> _migrerVers(Migrator m, int cible) async => switch (cible) {
     // v2 (V2, lot 1) : toiles.
     2 => await _creerTablesToiles(m),
+    // v3 (V2, lot 5) : dates des fiches (calendriers). Remplie à la
+    // synchronisation suivante, à partir des champs déjà indexés.
+    3 => await _creerTableDates(m),
     _ => throw StateError('Migration vers la version $cible non écrite.'),
   };
 
@@ -85,6 +89,15 @@ class IndexCoffre extends _$IndexCoffre {
     await m.createTable(toileElements);
     await customStatement(_indexToileElements);
   }
+
+  Future<void> _creerTableDates(Migrator m) async {
+    await m.createTable(evenementsDates);
+    await customStatement(_indexDates);
+  }
+
+  static const String _indexDates =
+      'CREATE INDEX idx_evenements_dates_debut ON evenements_dates '
+      '(debut_abs, fin_abs)';
 
   static const String _indexToileElements =
       'CREATE INDEX idx_toile_elements_entite ON toile_elements (entite_id)';
@@ -99,6 +112,7 @@ class IndexCoffre extends _$IndexCoffre {
       'CREATE INDEX idx_relations_cible ON relations (cible_id)',
       'CREATE INDEX idx_entite_tags_tag ON entite_tags (tag_id)',
       _indexToileElements,
+      _indexDates,
     ];
     for (final String sql in instructions) {
       await customStatement(sql);

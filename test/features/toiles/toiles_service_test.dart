@@ -295,9 +295,10 @@ void main() {
 
   test('migration v1 → v2 : les tables des toiles sont créées', () async {
     final File fichier = File(p.join(coffre.path, 'index.sqlite'));
-    // Base au schéma v2, ramenée à l'état d'une base v1.
+    // Base au schéma actuel, ramenée à l'état d'une base v1.
     IndexCoffre db = IndexCoffre.fichier(fichier);
     await db.verifierOuverture();
+    await db.customStatement('DROP TABLE evenements_dates');
     await db.customStatement('DROP TABLE toile_elements');
     await db.customStatement('DROP TABLE toiles');
     await db.customStatement('PRAGMA user_version = 1');

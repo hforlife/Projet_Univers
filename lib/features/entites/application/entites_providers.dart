@@ -6,6 +6,7 @@ import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
 import 'package:projet_univers/core/preferences/shared_preferences_provider.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/features/calendriers/application/calendriers_providers.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/application/surveillance_coffre.dart';
@@ -51,7 +52,11 @@ EntiteService? entiteService(Ref ref) {
   if (ouvert == null) return null;
   return EntiteService(
     depot: EntiteRepository(ouvert.coffre.racine),
-    indexeur: IndexeurFiches(ouvert.index, ref.watch(registreTypesProvider)),
+    indexeur: IndexeurFiches(
+      ouvert.index,
+      ref.watch(registreTypesProvider),
+      calendriers: ref.watch(catalogueCalendriersProvider),
+    ),
     toiles: ref.watch(toilesServiceProvider),
   );
 }

@@ -7,6 +7,7 @@ import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
 import 'package:projet_univers/core/fichiers/ecriture_atomique.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
+import 'package:projet_univers/features/calendriers/application/calendriers_providers.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/data/coffre_repository.dart';
@@ -63,6 +64,7 @@ abstract final class ActionsExport {
       fiche: fiche,
       type: type,
       depot: depot,
+      calendriers: ref.read(catalogueCalendriersProvider),
       libelles: (
         type: ApparenceFiche.libelleType(l10n, type),
         alias: l10n.ficheAlias,

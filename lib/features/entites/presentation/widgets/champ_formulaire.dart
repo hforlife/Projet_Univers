@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/domain/wikilien.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
+import 'package:projet_univers/features/calendriers/domain/date_univers.dart';
+import 'package:projet_univers/features/calendriers/presentation/champ_date.dart';
 import 'package:projet_univers/features/entites/domain/definition_champ.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
 
@@ -35,6 +37,8 @@ class ChampFormulaire extends StatefulWidget {
       valeur is String ||
           (valeur is List<Object?> &&
               valeur.every((Object? e) => e is String || e is num)),
+    // « Il y a 800 ans » n'est pas une date : lecture seule, pas perdue.
+    TypeChamp.date => DateUnivers.depuisYaml(valeur) != null,
   };
 
   /// Texte affiché dans le champ pour [valeur].
@@ -70,6 +74,7 @@ class ChampFormulaire extends StatefulWidget {
       TypeChamp.listeLiens => <String>[
         for (final String e in elements()) Wikilien.envelopper(e),
       ],
+      TypeChamp.date => DateUnivers.depuisYaml(t)?.versYaml() ?? texte,
     };
   }
 
@@ -101,6 +106,14 @@ class _ChampFormulaireState extends State<ChampFormulaire> {
           helperText: l10n.ficheValeurNonModifiable,
         ),
         child: SelectableText('${widget.valeur}'),
+      );
+    }
+
+    if (d.type == TypeChamp.date) {
+      return ChampDate(
+        libelle: libelle,
+        valeur: widget.valeur,
+        surChangement: widget.surChangement,
       );
     }
 

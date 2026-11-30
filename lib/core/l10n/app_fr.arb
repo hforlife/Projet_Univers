@@ -296,7 +296,7 @@
       }
     }
   },
-  "champLibelle": "{cle, select, c_statut{Statut} c_age{Âge} c_origine{Origine} c_affiliation{Affiliations} c_pouvoirs{Pouvoirs} c_apparence{Apparence} c_personnalite{Personnalité} c_objectif{Objectif} c_peur{Peur} c_categorie{Catégorie} c_situe_dans{Situé dans} c_climat{Climat} c_population{Population} c_gouvernance{Gouverné par} c_description{Description} c_histoire{Histoire} c_dangers{Dangers} c_chef{Chef} c_siege{Siège} c_membres{Membres} c_allies{Alliés} c_rivaux{Rivaux} c_objectifs{Objectifs} c_valeurs{Valeurs} c_ressources{Ressources} c_date{Date} c_epoque{Époque} c_importance{Importance} c_lieu{Lieu} c_participants{Participants} c_causes{Causes} c_deroulement{Déroulement} c_consequences{Conséquences} c_rarete{Rareté} c_source{Source} c_utilisateurs{Utilisateurs} c_fonctionnement{Fonctionnement} c_limites{Limites} c_cout{Coût} c_proprietaire{Propriétaire} c_habitat{Habitat} c_esperance_vie{Espérance de vie} c_societe{Société} c_capacites{Capacités} c_faiblesses{Faiblesses} c_resume{Résumé} other{{cle}}}",
+  "champLibelle": "{cle, select, c_statut{Statut} c_age{Âge} c_origine{Origine} c_affiliation{Affiliations} c_pouvoirs{Pouvoirs} c_apparence{Apparence} c_personnalite{Personnalité} c_objectif{Objectif} c_peur{Peur} c_categorie{Catégorie} c_situe_dans{Situé dans} c_climat{Climat} c_population{Population} c_gouvernance{Gouverné par} c_description{Description} c_histoire{Histoire} c_dangers{Dangers} c_chef{Chef} c_siege{Siège} c_membres{Membres} c_allies{Alliés} c_rivaux{Rivaux} c_objectifs{Objectifs} c_valeurs{Valeurs} c_ressources{Ressources} c_date{Date (texte libre)} c_date_debut{Début} c_date_fin{Fin} c_couloirs{Couloirs} c_naissance{Naissance} c_mort{Mort} c_epoque{Époque} c_importance{Importance} c_lieu{Lieu} c_participants{Participants} c_causes{Causes} c_deroulement{Déroulement} c_consequences{Conséquences} c_rarete{Rareté} c_source{Source} c_utilisateurs{Utilisateurs} c_fonctionnement{Fonctionnement} c_limites{Limites} c_cout{Coût} c_proprietaire{Propriétaire} c_habitat{Habitat} c_esperance_vie{Espérance de vie} c_societe{Société} c_capacites{Capacités} c_faiblesses{Faiblesses} c_resume{Résumé} other{{cle}}}",
   "@champLibelle": {
     "description": "Libellé d'un champ natif ; la clé YAML est préfixée par « c_ » (« date » est un mot réservé ICU).",
     "placeholders": {
@@ -1643,6 +1643,208 @@
     "description": "Toiles.",
     "placeholders": {
       "fiche": {
+        "type": "String"
+      }
+    }
+  },
+  "typeChampDate": "Date (calendrier)",
+  "@typeChampDate": {
+    "description": "Type de champ."
+  },
+  "calendriersTitre": "Calendriers",
+  "@calendriersTitre": {
+    "description": "Calendriers."
+  },
+  "calendriersAide": "Toutes les dates se placent sur un même axe. Chaque ère indique son premier jour, compté depuis le 1er janvier de l’an 1 du calendrier grégorien.",
+  "@calendriersAide": {
+    "description": "Calendriers."
+  },
+  "calendriersAucunCoffre": "Ouvre un coffre pour gérer ses calendriers.",
+  "@calendriersAucunCoffre": {
+    "description": "Calendriers."
+  },
+  "calendriersParDefaut": "Par défaut",
+  "@calendriersParDefaut": {
+    "description": "Calendriers."
+  },
+  "calendriersAjouter": "Nouveau calendrier",
+  "@calendriersAjouter": {
+    "description": "Calendriers."
+  },
+  "calendriersModifier": "Modifier",
+  "@calendriersModifier": {
+    "description": "Calendriers."
+  },
+  "calendriersSupprimer": "Supprimer",
+  "@calendriersSupprimer": {
+    "description": "Calendriers."
+  },
+  "calendriersResume": "{mois} mois, {jours} jours par an, {eres} ères",
+  "@calendriersResume": {
+    "description": "Calendriers.",
+    "placeholders": {
+      "mois": {
+        "type": "int"
+      },
+      "jours": {
+        "type": "int"
+      },
+      "eres": {
+        "type": "int"
+      }
+    }
+  },
+  "calendriersEnregistres": "Calendriers enregistrés, dates recalculées.",
+  "@calendriersEnregistres": {
+    "description": "Calendriers."
+  },
+  "calendriersSupprimerConfirmer": "Supprimer le calendrier « {nom} » ? Les dates qui l’utilisent ne seront plus placées sur la chronologie.",
+  "@calendriersSupprimerConfirmer": {
+    "description": "Calendriers.",
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "calendrierEditeurTitre": "Calendrier",
+  "@calendrierEditeurTitre": {
+    "description": "Calendriers."
+  },
+  "calendrierNom": "Nom",
+  "@calendrierNom": {
+    "description": "Calendriers."
+  },
+  "calendrierCode": "Code (écrit dans les fiches)",
+  "@calendrierCode": {
+    "description": "Calendriers."
+  },
+  "calendrierJoursSemaine": "Jours par semaine",
+  "@calendrierJoursSemaine": {
+    "description": "Calendriers."
+  },
+  "calendrierMois": "Mois",
+  "@calendrierMois": {
+    "description": "Calendriers."
+  },
+  "calendrierMoisNom": "Nom du mois",
+  "@calendrierMoisNom": {
+    "description": "Calendriers."
+  },
+  "calendrierMoisJours": "Jours",
+  "@calendrierMoisJours": {
+    "description": "Calendriers."
+  },
+  "calendrierAjouterMois": "Ajouter un mois",
+  "@calendrierAjouterMois": {
+    "description": "Calendriers."
+  },
+  "calendrierEres": "Ères",
+  "@calendrierEres": {
+    "description": "Calendriers."
+  },
+  "calendrierEreNom": "Nom de l’ère",
+  "@calendrierEreNom": {
+    "description": "Calendriers."
+  },
+  "calendrierEreAbreviation": "Abréviation",
+  "@calendrierEreAbreviation": {
+    "description": "Calendriers."
+  },
+  "calendrierEreDecalage": "Premier jour (jour absolu)",
+  "@calendrierEreDecalage": {
+    "description": "Calendriers."
+  },
+  "calendrierEreDecroissante": "Années comptées à rebours",
+  "@calendrierEreDecroissante": {
+    "description": "Calendriers."
+  },
+  "calendrierAjouterEre": "Ajouter une ère",
+  "@calendrierAjouterEre": {
+    "description": "Calendriers."
+  },
+  "calendrierBissextile": "Années bissextiles",
+  "@calendrierBissextile": {
+    "description": "Calendriers."
+  },
+  "calendrierBissextileMois": "Mois du jour en plus",
+  "@calendrierBissextileMois": {
+    "description": "Calendriers."
+  },
+  "calendrierBissextileTous": "Tous les … ans",
+  "@calendrierBissextileTous": {
+    "description": "Calendriers."
+  },
+  "calendrierBissextileSauf": "Sauf tous les … ans",
+  "@calendrierBissextileSauf": {
+    "description": "Calendriers."
+  },
+  "calendrierBissextileMais": "Mais tous les … ans",
+  "@calendrierBissextileMais": {
+    "description": "Calendriers."
+  },
+  "calendrierInvalide": "Vérifie le calendrier : un nom, un code unique (minuscules, chiffres, _), au moins un mois et une ère, des nombres positifs.",
+  "@calendrierInvalide": {
+    "description": "Calendriers."
+  },
+  "calendrierApercu": "Aujourd’hui dans ce calendrier : {date}",
+  "@calendrierApercu": {
+    "description": "Calendriers.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "calendrierRetirer": "Retirer",
+  "@calendrierRetirer": {
+    "description": "Calendriers."
+  },
+  "dateChoisir": "Choisir une date",
+  "@dateChoisir": {
+    "description": "Calendriers."
+  },
+  "dateEffacer": "Effacer la date",
+  "@dateEffacer": {
+    "description": "Calendriers."
+  },
+  "dateCalendrier": "Calendrier",
+  "@dateCalendrier": {
+    "description": "Calendriers."
+  },
+  "dateEre": "Ère",
+  "@dateEre": {
+    "description": "Calendriers."
+  },
+  "dateAnnee": "Année",
+  "@dateAnnee": {
+    "description": "Calendriers."
+  },
+  "dateMois": "Mois",
+  "@dateMois": {
+    "description": "Calendriers."
+  },
+  "dateJour": "Jour",
+  "@dateJour": {
+    "description": "Calendriers."
+  },
+  "datePrecision": "Précision",
+  "@datePrecision": {
+    "description": "Calendriers."
+  },
+  "dateAucune": "Aucune date",
+  "@dateAucune": {
+    "description": "Calendriers."
+  },
+  "dateInvalide": "Cette date n’existe pas dans ce calendrier.",
+  "@dateInvalide": {
+    "description": "Calendriers."
+  },
+  "precisionDate": "{p, select, jour{Au jour près} mois{Au mois près} annee{À l’année près} siecle{Au siècle près} other{Approximative}}",
+  "@precisionDate": {
+    "description": "Calendriers.",
+    "placeholders": {
+      "p": {
         "type": "String"
       }
     }

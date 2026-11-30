@@ -32,6 +32,8 @@ abstract final class SchemasNatifs {
         options: <String>['vivant', 'mort', 'inconnu'],
       ),
       DefinitionChamp(cle: 'age', type: TypeChamp.texte),
+      DefinitionChamp(cle: 'naissance', type: TypeChamp.date),
+      DefinitionChamp(cle: 'mort', type: TypeChamp.date),
       DefinitionChamp(cle: 'origine', type: TypeChamp.lien),
       DefinitionChamp(cle: 'affiliation', type: TypeChamp.listeLiens),
       DefinitionChamp(cle: 'pouvoirs', type: TypeChamp.listeLiens),
@@ -86,6 +88,8 @@ abstract final class SchemasNatifs {
       DefinitionChamp(cle: 'ressources', type: TypeChamp.texteLong),
     ],
     TypeEntite.evenement => const <DefinitionChamp>[
+      DefinitionChamp(cle: 'date_debut', type: TypeChamp.date),
+      DefinitionChamp(cle: 'date_fin', type: TypeChamp.date),
       DefinitionChamp(cle: 'date', type: TypeChamp.texte),
       DefinitionChamp(cle: 'epoque', type: TypeChamp.texte),
       DefinitionChamp(
@@ -95,6 +99,8 @@ abstract final class SchemasNatifs {
       ),
       DefinitionChamp(cle: 'lieu', type: TypeChamp.lien),
       DefinitionChamp(cle: 'participants', type: TypeChamp.listeLiens),
+      // Couloirs de la chronologie (personnages, factions, lieux…).
+      DefinitionChamp(cle: 'couloirs', type: TypeChamp.listeLiens),
       DefinitionChamp(cle: 'causes', type: TypeChamp.texteLong),
       DefinitionChamp(cle: 'deroulement', type: TypeChamp.texteLong),
       DefinitionChamp(cle: 'consequences', type: TypeChamp.texteLong),
