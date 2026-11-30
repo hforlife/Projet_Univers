@@ -12,7 +12,9 @@ import 'package:projet_univers/features/toiles/application/toiles_providers.dart
 import 'package:projet_univers/features/toiles/application/toiles_service.dart';
 import 'package:projet_univers/features/toiles/data/indexeur_toiles.dart';
 import 'package:projet_univers/features/toiles/data/toile_repository.dart';
+import 'package:projet_univers/features/toiles/domain/modeles_toile.dart';
 import 'package:projet_univers/features/toiles/domain/resume_toile.dart';
+import 'package:projet_univers/features/toiles/domain/toile.dart';
 import 'package:projet_univers/features/toiles/presentation/toiles_vue.dart';
 
 /// Service sans entrée-sortie : enregistre les appels.
@@ -26,8 +28,15 @@ class ToilesFactices extends ToilesService {
   final List<String> appels = <String>[];
 
   @override
-  Future<Result<String>> creer(String titre) async {
-    appels.add('creer:$titre');
+  Future<Result<String>> creer(
+    String titre, {
+    Toile contenu = Toile.vide,
+  }) async {
+    appels.add(
+      contenu.elements.isEmpty
+          ? 'creer:$titre'
+          : 'creer:$titre:${contenu.elements.length}',
+    );
     return Succes<String>('Toiles/$titre.canvas');
   }
 
@@ -106,6 +115,8 @@ void main() {
 
     await tester.tap(find.byKey(ClesToiles.nouvelle));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ClesToiles.vide));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Alliances');
     await tester.tap(find.text('Créer').last);
     await tester.pump();
@@ -136,5 +147,27 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
     await tester.pumpAndSettle();
     expect(service.appels.last, 'supprimer:Toiles/Alliances.canvas');
+  });
+
+  testWidgets('création depuis un modèle', (WidgetTester tester) async {
+    await monter(tester, const ToilesVue());
+    liste.add(const <ResumeToile>[]);
+    await tester.pump();
+    await tester.tap(find.byKey(ClesToiles.nouvelle));
+    await tester.pumpAndSettle();
+    expect(find.text('Intrigue en 3 actes'), findsOneWidget);
+    await tester.tap(
+      find.byKey(ClesToiles.modele(ModeleToile.troisActes.code)),
+    );
+    await tester.pumpAndSettle();
+    // Le titre proposé est le nom du modèle.
+    await tester.tap(find.text('Créer').last);
+    await tester.pumpAndSettle();
+    final int n = ModeleToile.troisActes.construire().elements.length;
+    expect(service.appels, <String>['creer:Intrigue en 3 actes:$n']);
+    expect(
+      find.text('ouverte:Toiles/Intrigue en 3 actes.canvas'),
+      findsOneWidget,
+    );
   });
 }

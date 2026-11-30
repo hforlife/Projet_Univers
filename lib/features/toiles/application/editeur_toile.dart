@@ -8,7 +8,9 @@ import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/toiles/data/serialiseur_toile.dart';
 import 'package:projet_univers/features/toiles/domain/commandes_toile.dart';
 import 'package:projet_univers/features/toiles/domain/connexion_toile.dart';
+import 'package:projet_univers/features/toiles/domain/disposition.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
+import 'package:projet_univers/features/toiles/domain/generation_toile.dart';
 import 'package:projet_univers/features/toiles/domain/geometrie_fleche.dart';
 import 'package:projet_univers/features/toiles/domain/geometrie_toile.dart';
 import 'package:projet_univers/features/toiles/domain/quadtree.dart';
@@ -663,7 +665,93 @@ class EditeurToile extends ChangeNotifier {
     _changer(historique.retablir(_toile));
   }
 
-  void _executer(CommandeToile c) => _changer(historique.executer(_toile, c));
+  /// Toile générée depuis les fiches (`univers_generation`) : ce qu'on y
+  /// ajoute à la main est marqué `univers_manuel` et survit aux
+  /// rafraîchissements.
+  bool get estGeneree => _toile.brut.containsKey(GenerationToile.cle);
+
+  void _executer(CommandeToile c) {
+    CommandeToile commande = c;
+    if (estGeneree && c is AjouterContenu) {
+      commande = AjouterContenu(
+        elements: <ElementToile>[
+          for (final ElementToile e in c.elements)
+            GeometrieToile.marquerManuel(e),
+        ],
+        connexions: <ConnexionToile>[
+          for (final ConnexionToile x in c.connexions)
+            GeometrieToile.marquerManuelle(x),
+        ],
+      );
+    }
+    _changer(historique.executer(_toile, commande));
+  }
+
+  /// Remplace tout le contenu (rafraîchissement), en une commande
+  /// annulable ; la sélection est vidée.
+  void remplacerContenu(Toile nouvelle) {
+    _selection = <String>{};
+    _connexion = null;
+    _executer(RemplacerContenu(avant: _toile, apres: nouvelle));
+  }
+
+  /// Dispose automatiquement la sélection (au moins deux cartes), ou
+  /// toutes les cartes, selon leurs flèches ; la disposition est centrée
+  /// sur l'emplacement actuel. Une seule commande, annulable.
+  void disposer(TypeDisposition type) {
+    final List<ElementToile> choisis = <ElementToile>[
+      for (final ElementToile e
+          in (_selection.length >= 2 ? elementsSelectionnes : _toile.elements))
+        if (e is! ElementGroupe) e,
+    ];
+    if (choisis.length < 2) return;
+    final Set<String> ids = <String>{
+      for (final ElementToile e in choisis) e.id,
+    };
+    final List<LienDispo> liens = <LienDispo>[
+      for (final ConnexionToile c in _toile.connexions)
+        if (ids.contains(c.de) && ids.contains(c.vers))
+          LienDispo(c.de, c.vers, c.relation),
+    ];
+    // Racine : la carte la plus reliée.
+    final Map<String, int> degre = <String, int>{};
+    for (final LienDispo l in liens) {
+      degre[l.de] = (degre[l.de] ?? 0) + 1;
+      degre[l.vers] = (degre[l.vers] ?? 0) + 1;
+    }
+    final String racine = <String>[
+      ...ids,
+    ].reduce((String a, String b) => (degre[b] ?? 0) > (degre[a] ?? 0) ? b : a);
+    final Map<String, Offset> positions = Disposition.calculer(
+      type,
+      <NoeudDispo>[
+        for (final ElementToile e in choisis)
+          NoeudDispo(e.id, e.largeur.toDouble(), e.hauteur.toDouble()),
+      ],
+      liens,
+      racine: racine,
+    );
+    final Rect avant = GeometrieToile.bornes(choisis)!;
+    final Rect apres = positions.entries
+        .map(
+          (MapEntry<String, Offset> p) =>
+              p.value & GeometrieToile.rect(element(p.key)!).size,
+        )
+        .reduce((Rect a, Rect b) => a.expandToInclude(b));
+    final Offset decalage = avant.center - apres.center;
+    _executer(
+      ModifierElements(
+        avant: choisis,
+        apres: <ElementToile>[
+          for (final ElementToile e in choisis)
+            e.avecGeometrie(
+              x: (positions[e.id]!.dx + decalage.dx).round(),
+              y: (positions[e.id]!.dy + decalage.dy).round(),
+            ),
+        ],
+      ),
+    );
+  }
 
   void _changer(Toile t) {
     _toile = t;

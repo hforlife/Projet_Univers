@@ -10,8 +10,10 @@ import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/features/toiles/application/editeur_toile.dart';
 import 'package:projet_univers/features/toiles/domain/camera_toile.dart';
 import 'package:projet_univers/features/toiles/domain/connexion_toile.dart';
+import 'package:projet_univers/features/toiles/domain/disposition.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
 import 'package:projet_univers/features/toiles/domain/geometrie_toile.dart';
+import 'package:projet_univers/features/toiles/presentation/generation_dialogue.dart';
 import 'package:projet_univers/features/toiles/presentation/peintre_toile.dart';
 import 'package:projet_univers/features/toiles/presentation/ressources_toile.dart';
 
@@ -31,6 +33,8 @@ abstract final class ClesEditeurToile {
   static const Key grouper = Key('toile.grouper');
   static const Key couleur = Key('toile.couleur');
   static const Key edition = Key('toile.edition');
+  static const Key disposer = Key('toile.disposer');
+  static const Key rafraichir = Key('toile.rafraichir');
 }
 
 /// Ce que fait le geste « échelle » en cours (souris, doigt, pavé).
@@ -54,6 +58,7 @@ class EditeurToileVue extends StatefulWidget {
     this.demanderSuppressionFleche,
     this.surAjouterFiche,
     this.surAjouterImage,
+    this.surRafraichir,
     super.key,
   });
 
@@ -77,6 +82,9 @@ class EditeurToileVue extends StatefulWidget {
 
   /// Bouton « Ajouter une image » (centre de la vue, dans le monde).
   final Future<void> Function(Offset centre)? surAjouterImage;
+
+  /// Bouton « Rafraîchir depuis les fiches » (toiles générées).
+  final VoidCallback? surRafraichir;
 
   @override
   State<EditeurToileVue> createState() => EditeurToileVueState();
@@ -757,6 +765,7 @@ class EditeurToileVueState extends State<EditeurToileVue> {
                                 widget.surAjouterImage!(_centreMonde),
                               ),
                         surColorer: () => unawaited(_colorer()),
+                        surRafraichir: widget.surRafraichir,
                       ),
                     ),
                   ),
@@ -844,8 +853,10 @@ class _BarreOutils extends StatelessWidget {
     required this.surColorer,
     this.surAjouterFiche,
     this.surAjouterImage,
+    this.surRafraichir,
   });
 
+  final VoidCallback? surRafraichir;
   final EditeurToile editeur;
   final ValueNotifier<CameraToile> camera;
   final void Function(double facteur) surZoom;
@@ -974,6 +985,27 @@ class _BarreOutils extends StatelessWidget {
                     ),
                 ],
               ),
+              PopupMenuButton<TypeDisposition>(
+                key: ClesEditeurToile.disposer,
+                tooltip: l10n.toileDisposer,
+                icon: const Icon(Icons.account_tree_outlined),
+                onSelected: editeur.disposer,
+                itemBuilder: (BuildContext _) =>
+                    <PopupMenuEntry<TypeDisposition>>[
+                      for (final TypeDisposition t in TypeDisposition.values)
+                        PopupMenuItem<TypeDisposition>(
+                          value: t,
+                          child: Text(libelleDisposition(l10n, t)),
+                        ),
+                    ],
+              ),
+              if (surRafraichir != null && editeur.estGeneree)
+                IconButton(
+                  key: ClesEditeurToile.rafraichir,
+                  tooltip: l10n.toileRafraichir,
+                  icon: const Icon(Icons.sync_alt),
+                  onPressed: surRafraichir,
+                ),
               IconButton(
                 key: ClesEditeurToile.grille,
                 tooltip: l10n.toileGrille,

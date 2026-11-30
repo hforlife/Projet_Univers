@@ -152,6 +152,27 @@ abstract final class GeometrieToile {
     brut: <String, Object?>{...e.brut}..remove(ClesCanvas.id),
   );
 
+  /// Même élément, marqué « ajouté à la main » (toile générée).
+  static ElementToile marquerManuel(ElementToile e) =>
+      _refaire(e, brut: <String, Object?>{...e.brut, 'univers_manuel': true});
+
+  /// Même flèche, marquée « ajoutée à la main ».
+  static ConnexionToile marquerManuelle(ConnexionToile c) => ConnexionToile(
+    id: c.id,
+    de: c.de,
+    vers: c.vers,
+    coteDe: c.coteDe,
+    coteVers: c.coteVers,
+    extremiteDe: c.extremiteDe,
+    extremiteVers: c.extremiteVers,
+    couleur: c.couleur,
+    libelle: c.libelle,
+    relation: c.relation,
+    trace: c.trace,
+    brut: <String, Object?>{...c.brut, 'univers_manuel': true},
+    invalides: c.invalides,
+  );
+
   /// Même élément, autre couleur (`null` : sans couleur).
   static ElementToile avecCouleur(ElementToile e, CouleurToile? couleur) =>
       _refaire(e, couleur: couleur, couleurChangee: true);

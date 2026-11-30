@@ -63,6 +63,28 @@ final class ModifierConnexions extends CommandeToile {
   Toile annuler(Toile t) => _remplacer(t, avant);
 }
 
+/// Tout le contenu remplacé (rafraîchissement d'une toile générée).
+final class RemplacerContenu extends CommandeToile {
+  const new({required this.avant, required this.apres});
+
+  final Toile avant;
+  final Toile apres;
+
+  @override
+  Toile appliquer(Toile t) => t.copier(
+    elements: apres.elements,
+    connexions: apres.connexions,
+    brut: apres.brut,
+  );
+
+  @override
+  Toile annuler(Toile t) => t.copier(
+    elements: avant.elements,
+    connexions: avant.connexions,
+    brut: avant.brut,
+  );
+}
+
 /// Ajout d'éléments et de flèches (collage, duplication, création).
 final class AjouterContenu extends CommandeToile {
   const new({

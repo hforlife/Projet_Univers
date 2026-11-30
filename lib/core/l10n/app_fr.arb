@@ -1545,5 +1545,106 @@
         "type": "String"
       }
     }
+  },
+  "toilesNouvelleVide": "Toile vide",
+  "@toilesNouvelleVide": {
+    "description": "Toiles."
+  },
+  "toilesDepuisModele": "Depuis un modèle",
+  "@toilesDepuisModele": {
+    "description": "Toiles."
+  },
+  "toilesGenerer": "Générer depuis une fiche…",
+  "@toilesGenerer": {
+    "description": "Toiles."
+  },
+  "modeleAlliances": "Arbre d’alliances",
+  "@modeleAlliances": {
+    "description": "Toiles."
+  },
+  "modeleGenealogie": "Généalogie",
+  "@modeleGenealogie": {
+    "description": "Toiles."
+  },
+  "modeleTroisActes": "Intrigue en 3 actes",
+  "@modeleTroisActes": {
+    "description": "Toiles."
+  },
+  "modeleVoyageHeros": "Voyage du héros",
+  "@modeleVoyageHeros": {
+    "description": "Toiles."
+  },
+  "modeleConflit": "Conflit entre factions",
+  "@modeleConflit": {
+    "description": "Toiles."
+  },
+  "generationTitre": "Générer une toile depuis une fiche",
+  "@generationTitre": {
+    "description": "Toiles."
+  },
+  "generationFiche": "Fiche de départ",
+  "@generationFiche": {
+    "description": "Toiles."
+  },
+  "generationProfondeur": "Profondeur (liens suivis depuis la fiche)",
+  "@generationProfondeur": {
+    "description": "Toiles."
+  },
+  "generationTypes": "Relations suivies (aucune cochée : toutes)",
+  "@generationTypes": {
+    "description": "Toiles."
+  },
+  "generationDisposition": "Disposition",
+  "@generationDisposition": {
+    "description": "Toiles."
+  },
+  "dispoRadiale": "Carte mentale",
+  "@dispoRadiale": {
+    "description": "Toiles."
+  },
+  "dispoArbreVertical": "Arbre ↓",
+  "@dispoArbreVertical": {
+    "description": "Toiles."
+  },
+  "dispoArbreHorizontal": "Arbre →",
+  "@dispoArbreHorizontal": {
+    "description": "Toiles."
+  },
+  "dispoGenealogie": "Généalogie",
+  "@dispoGenealogie": {
+    "description": "Toiles."
+  },
+  "generationTitreToile": "Titre de la toile",
+  "@generationTitreToile": {
+    "description": "Toiles."
+  },
+  "generationAction": "Générer",
+  "@generationAction": {
+    "description": "Toiles."
+  },
+  "generationChoisirFiche": "Choisis la fiche de départ.",
+  "@generationChoisirFiche": {
+    "description": "Toiles."
+  },
+  "toileDisposer": "Disposer automatiquement",
+  "@toileDisposer": {
+    "description": "Toiles."
+  },
+  "toileRafraichir": "Rafraîchir depuis les fiches",
+  "@toileRafraichir": {
+    "description": "Toiles."
+  },
+  "toileRafraichie": "Toile rafraîchie : les éléments ajoutés à la main sont gardés.",
+  "@toileRafraichie": {
+    "description": "Toiles."
+  },
+  "generationTitreDefaut": "Relations de {fiche}",
+  "@generationTitreDefaut": {
+    "description": "Toiles.",
+    "placeholders": {
+      "fiche": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -56,10 +56,11 @@ class Toile {
   Toile copier({
     List<ElementToile>? elements,
     List<ConnexionToile>? connexions,
+    Map<String, Object?>? brut,
   }) => Toile(
     elements: elements ?? this.elements,
     connexions: connexions ?? this.connexions,
-    brut: brut,
+    brut: brut ?? this.brut,
     source: source,
   );
 

@@ -2,6 +2,7 @@ import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/toiles/application/generateur_toiles.dart';
 import 'package:projet_univers/features/toiles/application/relations_toile_service.dart';
 import 'package:projet_univers/features/toiles/application/toiles_service.dart';
 import 'package:projet_univers/features/toiles/data/indexeur_toiles.dart';
@@ -46,4 +47,11 @@ Stream<List<DonneesCarteFiche>> donneesCartesFiches(Ref ref) =>
 RelationsToileService? relationsToileService(Ref ref) {
   final EntiteService? fiches = ref.watch(entiteServiceProvider);
   return fiches == null ? null : RelationsToileService(fiches);
+}
+
+/// Génération de toiles (relations d'une fiche, modèles).
+@riverpod
+GenerateurToiles? generateurToiles(Ref ref) {
+  final ToilesService? t = ref.watch(toilesServiceProvider);
+  return t == null ? null : GenerateurToiles(t);
 }

@@ -8,6 +8,7 @@ import 'package:projet_univers/core/theme/theme_app.dart';
 import 'package:projet_univers/features/toiles/application/editeur_toile.dart';
 import 'package:projet_univers/features/toiles/domain/camera_toile.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
+import 'package:projet_univers/features/toiles/domain/generation_toile.dart';
 import 'package:projet_univers/features/toiles/domain/toile.dart';
 import 'package:projet_univers/features/toiles/presentation/editeur_toile_vue.dart';
 
@@ -16,12 +17,16 @@ import 'moteur_toile_test.dart' show exemple;
 void main() {
   late EditeurToile editeur;
 
-  Future<EditeurToileVueState> monter(WidgetTester tester) async {
+  Future<EditeurToileVueState> monter(
+    WidgetTester tester, {
+    Toile? toile,
+    VoidCallback? surRafraichir,
+  }) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     editeur = EditeurToile(
-      toile: exemple(),
+      toile: toile ?? exemple(),
       enregistrer: (Toile t) async => Succes<Toile>(t),
     );
     await tester.pumpWidget(
@@ -33,7 +38,9 @@ void main() {
           ...GlobalMaterialLocalizations.delegates,
           ...AppLocalizations.localizationsDelegates,
         ],
-        home: Scaffold(body: EditeurToileVue(editeur: editeur)),
+        home: Scaffold(
+          body: EditeurToileVue(editeur: editeur, surRafraichir: surRafraichir),
+        ),
       ),
     );
     await tester.pump();
@@ -193,6 +200,41 @@ void main() {
     await tester.tap(find.byKey(ClesEditeurToile.annuler));
     await tester.pump();
     expect(editeur.element('c')!.y, 200);
+    await demonter(tester);
+  });
+
+  testWidgets('barre d’outils : disposer, rafraîchir (toile générée)', (
+    WidgetTester tester,
+  ) async {
+    int rafraichi = 0;
+    await monter(tester, surRafraichir: () => rafraichi++);
+    // Toile ordinaire : pas de bouton « Rafraîchir ».
+    expect(find.byKey(ClesEditeurToile.rafraichir), findsNothing);
+    final Map<String, num> avant = <String, num>{
+      for (final ElementToile e in editeur.toile.elements) e.id: e.x,
+    };
+    await tester.tap(find.byKey(ClesEditeurToile.disposer));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Arbre ↓').last);
+    await tester.pumpAndSettle();
+    expect(
+      editeur.toile.elements.any((ElementToile e) => e.x != avant[e.id]),
+      isTrue,
+    );
+    await demonter(tester);
+
+    await monter(
+      tester,
+      toile: exemple().copier(
+        brut: <String, Object?>{
+          GenerationToile.cle: const ParametresGeneration(racine: 'x')
+              .versJson(),
+        },
+      ),
+      surRafraichir: () => rafraichi++,
+    );
+    await tester.tap(find.byKey(ClesEditeurToile.rafraichir));
+    expect(rafraichi, 1);
     await demonter(tester);
   });
 

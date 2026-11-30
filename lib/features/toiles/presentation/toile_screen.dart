@@ -22,15 +22,18 @@ import 'package:projet_univers/features/entites/presentation/apparence_fiche.dar
 import 'package:projet_univers/features/entites/presentation/widgets/panneaux_liens.dart';
 import 'package:projet_univers/features/export/application/preparation_pdf.dart';
 import 'package:projet_univers/features/toiles/application/editeur_toile.dart';
+import 'package:projet_univers/features/toiles/application/generateur_toiles.dart';
 import 'package:projet_univers/features/toiles/application/relations_toile_service.dart';
 import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
 import 'package:projet_univers/features/toiles/application/toiles_service.dart';
 import 'package:projet_univers/features/toiles/domain/connexion_toile.dart';
 import 'package:projet_univers/features/toiles/domain/donnees_carte_fiche.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
+import 'package:projet_univers/features/toiles/domain/generation_toile.dart';
 import 'package:projet_univers/features/toiles/domain/toile.dart';
 import 'package:projet_univers/features/toiles/presentation/editeur_toile_vue.dart';
 import 'package:projet_univers/features/toiles/presentation/ressources_toile.dart';
+import 'package:projet_univers/features/toiles/presentation/toiles_vue.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesToileEcran {
@@ -286,6 +289,32 @@ class _ToileScreenState extends ConsumerState<ToileScreen> {
     return true;
   }
 
+  /// Toile générée : relue depuis les fiches (les éléments ajoutés à la
+  /// main sont gardés) ; annulable.
+  Future<void> _rafraichir() async {
+    final EditeurToile? e = _editeur;
+    final GenerateurToiles? g = ref.read(generateurToilesProvider);
+    final ParametresGeneration? p = e == null
+        ? null
+        : GenerationToile.parametres(e.toile);
+    if (e == null || g == null || p == null) return;
+    final Result<Toile> r = await g.calculer(
+      p,
+      libelles: ActionsToiles.libellesRelations(context, ref),
+      existante: e.toile,
+    );
+    if (!mounted) return;
+    switch (r) {
+      case Succes<Toile>(:final Toile valeur):
+        e.remplacerContenu(valeur);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).toileRafraichie)),
+        );
+      case Echec<Toile>(:final Failure failure):
+        afficherEchec(context, failure);
+    }
+  }
+
   // --- Ajouts -------------------------------------------------------------
 
   void _poserFiche(ResumeFiche f, Offset monde) =>
@@ -389,6 +418,7 @@ class _ToileScreenState extends ConsumerState<ToileScreen> {
                               demanderSuppressionFleche: _avantSuppression,
                               surAjouterFiche: large ? null : _choisirFiche,
                               surAjouterImage: _ajouterImage,
+                              surRafraichir: () => unawaited(_rafraichir()),
                             ),
                       ),
                     ),

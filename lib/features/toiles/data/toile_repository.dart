@@ -117,13 +117,15 @@ class ToileRepository {
       FileSystemEntity.typeSync(absolu(relatif)) !=
       FileSystemEntityType.notFound;
 
-  /// Crée une toile vide intitulée [titre] dans `Toiles/` (ou [dossier]).
+  /// Crée une toile intitulée [titre] dans `Toiles/` (ou [dossier]),
+  /// vide ou avec [contenu].
   Future<Result<(String, Toile, String)>> creer(
     String titre, {
     String dossier = StructureCoffre.dossierToiles,
+    Toile contenu = Toile.vide,
   }) async {
     final String chemin = cheminLibre(dossier, titre);
-    final Result<(Toile, String)> r = await enregistrer(chemin, Toile.vide);
+    final Result<(Toile, String)> r = await enregistrer(chemin, contenu);
     return r.map(((Toile, String) v) => (chemin, v.$1, v.$2));
   }
 

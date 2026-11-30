@@ -9,6 +9,7 @@ import 'package:projet_univers/features/toiles/data/serialiseur_toile.dart';
 import 'package:projet_univers/features/toiles/data/toile_repository.dart';
 import 'package:projet_univers/features/toiles/domain/donnees_carte_fiche.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
+import 'package:projet_univers/features/toiles/domain/generation_toile.dart';
 import 'package:projet_univers/features/toiles/domain/resume_toile.dart';
 import 'package:projet_univers/features/toiles/domain/toile.dart';
 
@@ -265,6 +266,24 @@ class IndexeurToiles {
         );
       })
       .watch();
+
+  /// Relations de l'index entre deux fiches existantes.
+  Future<List<RelationEntreFiches>> relationsResolues() => index
+      .customSelect(
+        'SELECT source_id, cible_id, type_relation FROM relations '
+        'WHERE cible_id IS NOT NULL',
+        readsFrom: <ResultSetImplementation<HasResultSet, dynamic>>{
+          index.relations,
+        },
+      )
+      .map(
+        (QueryRow r) => (
+          source: r.read<String>('source_id'),
+          cible: r.read<String>('cible_id'),
+          type: r.read<String>('type_relation'),
+        ),
+      )
+      .get();
 
   /// Vide les tables des toiles (reconstruction complète de l'index).
   Future<void> vider() => index.transaction(() async {

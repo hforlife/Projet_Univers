@@ -21,9 +21,16 @@ class ToilesService {
   final ToileRepository depot;
   final IndexeurToiles indexeur;
 
-  /// Crée une toile vide dans `Toiles/` ; renvoie son chemin.
-  Future<Result<String>> creer(String titre) async {
-    final Result<(String, Toile, String)> r = await depot.creer(titre);
+  /// Crée une toile dans `Toiles/` (vide ou avec [contenu]) ; renvoie
+  /// son chemin.
+  Future<Result<String>> creer(
+    String titre, {
+    Toile contenu = Toile.vide,
+  }) async {
+    final Result<(String, Toile, String)> r = await depot.creer(
+      titre,
+      contenu: contenu,
+    );
     if (r case Succes<(String, Toile, String)>(
       valeur: (final String chemin, final Toile t, final String texte),
     )) {
