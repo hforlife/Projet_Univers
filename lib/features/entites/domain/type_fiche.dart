@@ -38,6 +38,26 @@ class TypeFiche {
 
   bool get estPersonnalise => natif == null;
 
+  /// Les deux champs montrés sur une carte de fiche (toile) : choisis
+  /// pour chaque type natif, les deux premiers pour un type personnalisé.
+  List<DefinitionChamp> get champsCles {
+    final List<String> cles = switch (natif) {
+      TypeEntite.personnage => const <String>['statut', 'affiliation'],
+      TypeEntite.lieu => const <String>['categorie', 'situe_dans'],
+      TypeEntite.faction => const <String>['categorie', 'chef'],
+      TypeEntite.evenement => const <String>['date', 'lieu'],
+      TypeEntite.pouvoir => const <String>['rarete', 'source'],
+      TypeEntite.objet => const <String>['categorie', 'proprietaire'],
+      TypeEntite.espece => const <String>['habitat', 'esperance_vie'],
+      TypeEntite.note => const <String>['resume'],
+      null => <String>[for (final DefinitionChamp c in champs.take(2)) c.cle],
+    };
+    return <DefinitionChamp>[
+      for (final String c in cles)
+        if (champ(c) case final DefinitionChamp d) d,
+    ];
+  }
+
   /// Clés des questions guides de ce type.
   List<String> get clesQuestions => <String>[
     for (int i = 1; i <= nombreQuestions; i++) '${code}_$i',

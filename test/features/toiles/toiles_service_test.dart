@@ -159,7 +159,10 @@ void main() {
           .get();
       expect(lignes.single.entiteId, luffy.id);
       expect((await listees()).single.cartesFiches, 1);
-      expect((await toiles.indexeur.toilesDeFiche(luffy.id!)).single.chemin, c);
+      expect(
+        (await toiles.indexeur.toilesDeFiche(luffy.id!).first).single.chemin,
+        c,
+      );
 
       // Chemin cassé à la main (hors appli) : l'id déclaré la retrouve.
       final Toile t = (await toiles.lire(c)).valeurOuNull!;

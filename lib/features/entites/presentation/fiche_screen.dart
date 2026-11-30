@@ -36,6 +36,9 @@ import 'package:projet_univers/features/entites/presentation/widgets/panneau_que
 import 'package:projet_univers/features/entites/presentation/widgets/panneaux_liens.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 import 'package:projet_univers/features/export/presentation/actions_export.dart';
+import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
+import 'package:projet_univers/features/toiles/domain/resume_toile.dart';
+import 'package:projet_univers/features/toiles/presentation/toiles_vue.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesFicheEcran {
@@ -46,6 +49,7 @@ abstract final class ClesFicheEcran {
   static const Key enregistrer = Key('fiche.enregistrer');
   static const Key conflitExterne = Key('fiche.conflitExterne');
   static const Key exporterPdf = Key('fiche.exporterPdf');
+  static const Key toiles = Key('fiche.toiles');
   static Key champ(String cle) => Key('fiche.champ.$cle');
 }
 
@@ -690,6 +694,7 @@ class _SectionLiens extends StatelessWidget {
         if (identifiant != null) ...<Widget>[
           TitreSection(l10n.retroliensTitre),
           PanneauRetroliens(id: identifiant),
+          _PresenteDansToiles(id: identifiant),
         ],
       ],
     );
@@ -980,6 +985,36 @@ class _EnTeteFiche extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Toiles où figure la fiche (rétroliens des toiles).
+class _PresenteDansToiles extends ConsumerWidget {
+  const new({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final List<ResumeToile> toiles =
+        ref.watch(toilesDeFicheProvider(id)).value ?? const <ResumeToile>[];
+    if (toiles.isEmpty) return const SizedBox.shrink();
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
+      key: ClesFicheEcran.toiles,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        TitreSection(l10n.toilesPresenteDans),
+        for (final ResumeToile t in toiles)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.dashboard_outlined),
+            title: Text(t.titre),
+            subtitle: Text(t.chemin),
+            onTap: () => ActionsToiles.ouvrir(context, t.chemin),
+          ),
+      ],
     );
   }
 }

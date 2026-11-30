@@ -9,9 +9,11 @@ import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/features/toiles/application/editeur_toile.dart';
 import 'package:projet_univers/features/toiles/domain/camera_toile.dart';
+import 'package:projet_univers/features/toiles/domain/connexion_toile.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
 import 'package:projet_univers/features/toiles/domain/geometrie_toile.dart';
 import 'package:projet_univers/features/toiles/presentation/peintre_toile.dart';
+import 'package:projet_univers/features/toiles/presentation/ressources_toile.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesEditeurToile {
@@ -24,10 +26,15 @@ abstract final class ClesEditeurToile {
   static const Key aligner = Key('toile.aligner');
   static const Key grille = Key('toile.grille');
   static const Key toutVoir = Key('toile.toutVoir');
+  static const Key ajouterFiche = Key('toile.ajouterFiche');
+  static const Key ajouterImage = Key('toile.ajouterImage');
+  static const Key grouper = Key('toile.grouper');
+  static const Key couleur = Key('toile.couleur');
+  static const Key edition = Key('toile.edition');
 }
 
 /// Ce que fait le geste « échelle » en cours (souris, doigt, pavé).
-enum _Mode { aucun, camera, glissement, redimensionnement, lasso }
+enum _Mode { aucun, camera, glissement, redimensionnement, lasso, connexion }
 
 /// Éditeur de toile : tableau blanc infini.
 ///
@@ -39,12 +46,37 @@ enum _Mode { aucun, camera, glissement, redimensionnement, lasso }
 /// - Clavier : Suppr, Ctrl+Z / Ctrl+Y, Ctrl+C / V / D / A, flèches,
 ///   Ctrl+0 (tout voir), Ctrl+= / Ctrl+-, Échap.
 class EditeurToileVue extends StatefulWidget {
-  const new({required this.editeur, this.surOuvrirFichier, super.key});
+  const new({
+    required this.editeur,
+    this.ressources,
+    this.surOuvrirFichier,
+    this.surNouvelleFleche,
+    this.demanderSuppressionFleche,
+    this.surAjouterFiche,
+    this.surAjouterImage,
+    super.key,
+  });
 
   final EditeurToile editeur;
 
+  /// Aperçus des fiches et images des cartes.
+  final RessourcesToile? ressources;
+
   /// Double-clic sur une carte de fichier (ouverture de la fiche).
   final ValueChanged<String>? surOuvrirFichier;
+
+  /// Flèche tracée (ou « Relation… ») entre deux cartes : proposer une
+  /// relation typée.
+  final Future<void> Function(ConnexionToile c)? surNouvelleFleche;
+
+  /// Avant de supprimer une flèche : `false` annule la suppression.
+  final Future<bool> Function(ConnexionToile c)? demanderSuppressionFleche;
+
+  /// Bouton « Ajouter une fiche ».
+  final VoidCallback? surAjouterFiche;
+
+  /// Bouton « Ajouter une image » (centre de la vue, dans le monde).
+  final Future<void> Function(Offset centre)? surAjouterImage;
 
   @override
   State<EditeurToileVue> createState() => EditeurToileVueState();
@@ -72,7 +104,20 @@ class EditeurToileVueState extends State<EditeurToileVue> {
   bool _espace = false;
   Offset? _doubleClic;
 
+  /// Carte texte en cours d'édition sur place, et son champ.
+  String? _edition;
+  final TextEditingController _texteEdition = TextEditingController();
+  final FocusNode _focusEdition = FocusNode(debugLabel: 'toile.edition');
+
   EditeurToile get _e => widget.editeur;
+
+  /// Point du monde sous la position [global] (glisser-déposer).
+  Offset versMondeGlobal(Offset global) {
+    final RenderBox boite = context.findRenderObject()! as RenderBox;
+    return camera.value.versMonde(boite.globalToLocal(global));
+  }
+
+  Offset get centreMonde => _centreMonde;
 
   @override
   void initState() {
@@ -97,6 +142,8 @@ class EditeurToileVueState extends State<EditeurToileVue> {
       ..vider()
       ..dispose();
     _focus.dispose();
+    _texteEdition.dispose();
+    _focusEdition.dispose();
     super.dispose();
   }
 
@@ -155,6 +202,22 @@ class EditeurToileVueState extends State<EditeurToileVue> {
     return (coin - ecran).distance <= PeintreToile.poignee;
   }
 
+  /// Poignée de flèche sous [ecran] : (élément, côté), ou `null`.
+  (String, CoteToile)? _poigneeFleche(Offset ecran) {
+    final List<ElementToile> sel = _e.elementsSelectionnes;
+    if (sel.length != 1 || sel.single is ElementGroupe) return null;
+    final Map<CoteToile, Offset> p = PeintreToile.poigneesFleche(
+      GeometrieToile.rect(sel.single),
+      camera.value.echelle,
+    );
+    for (final MapEntry<CoteToile, Offset> e in p.entries) {
+      if ((camera.value.versEcran(e.value) - ecran).distance <= 12) {
+        return (sel.single.id, e.key);
+      }
+    }
+    return null;
+  }
+
   void _debutEchelle(ScaleStartDetails d) {
     _focus.requestFocus();
     // Un doigt ou la souris : on repart de l'appui ; deux doigts : du
@@ -170,6 +233,14 @@ class EditeurToileVueState extends State<EditeurToileVue> {
         _espace ||
         _type == PointerDeviceKind.trackpad) {
       _mode = _Mode.camera;
+      return;
+    }
+    final (String, CoteToile)? poignee = d.pointerCount < 2
+        ? _poigneeFleche(_debutFocal)
+        : null;
+    if (poignee case (final String id, final CoteToile cote)) {
+      _mode = _Mode.connexion;
+      _e.commencerConnexion(id, cote, monde);
       return;
     }
     if (_surPoignee(_debutFocal)) {
@@ -212,6 +283,8 @@ class EditeurToileVueState extends State<EditeurToileVue> {
         _e.redimensionner(camera.value.versMonde(d.localFocalPoint));
       case _Mode.lasso:
         _e.etendreLasso(camera.value.versMonde(d.localFocalPoint));
+      case _Mode.connexion:
+        _e.etendreConnexion(camera.value.versMonde(d.localFocalPoint));
       case _Mode.aucun:
         break;
     }
@@ -225,20 +298,169 @@ class EditeurToileVueState extends State<EditeurToileVue> {
         _e.finirRedimensionnement();
       case _Mode.lasso:
         _e.finirLasso(ajouter: HardwareKeyboard.instance.isShiftPressed);
+      case _Mode.connexion:
+        final ConnexionToile? c = _e.finirConnexion();
+        if (c != null) unawaited(widget.surNouvelleFleche?.call(c));
       case _Mode.camera || _Mode.aucun:
         break;
     }
     _mode = _Mode.aucun;
   }
 
+  /// Flèche sous [ecran] (tolérance de 8 pixels).
+  String? _flecheSous(Offset ecran) =>
+      _e.connexionSous(camera.value.versMonde(ecran), 8 / camera.value.echelle);
+
   void _tap(TapUpDetails d) {
     _focus.requestFocus();
-    final String? id = _e.elementSous(camera.value.versMonde(d.localPosition));
-    if (id == null) {
+    final Offset monde = camera.value.versMonde(d.localPosition);
+    final String? id = _e.elementSous(monde);
+    final String? fleche = _flecheSous(d.localPosition);
+    // Une flèche passe au-dessus d'un groupe, pas d'une carte.
+    if (fleche != null && (id == null || _e.element(id) is ElementGroupe)) {
+      _e.selectionnerConnexion(fleche);
+    } else if (id == null) {
       _e.deselectionner();
     } else {
       _e.selectionner(id, basculer: HardwareKeyboard.instance.isShiftPressed);
     }
+  }
+
+  // --- Édition sur place --------------------------------------------------
+
+  void _editer(String id) {
+    final ElementToile? e = _e.element(id);
+    if (e is! ElementTexte) return;
+    _e.selectionner(id);
+    setState(() {
+      _edition = id;
+      _texteEdition.text = e.texte;
+    });
+    _focusEdition.requestFocus();
+  }
+
+  void _terminerEdition() {
+    final String? id = _edition;
+    if (id == null) return;
+    _e.modifierTexte(id, _texteEdition.text);
+    setState(() => _edition = null);
+    _focus.requestFocus();
+  }
+
+  Future<void> _renommerGroupe(ElementGroupe g) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? nom = await _demanderTexte(
+      l10n.toileRenommerGroupe,
+      l10n.toileNomGroupe,
+      g.libelle ?? '',
+    );
+    if (nom != null) _e.renommerGroupe(g.id, nom);
+  }
+
+  Future<void> _libellerFleche(ConnexionToile c) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? l = await _demanderTexte(
+      l10n.toileLibelleFleche,
+      l10n.toileLibelleFlecheChamp,
+      c.libelle ?? '',
+    );
+    if (l == null) return;
+    _e.modifierConnexion(
+      c.id,
+      (ConnexionToile x) => l.trim().isEmpty
+          ? x.avec(effacer: <String>{ClesCanvas.libelle})
+          : x.avec(libelle: l.trim()),
+    );
+  }
+
+  /// Texte libre (vide permis) ; `null` si annulé.
+  Future<String?> _demanderTexte(String titre, String libelle, String initial) {
+    final TextEditingController c = TextEditingController(text: initial);
+    final MaterialLocalizations m = MaterialLocalizations.of(context);
+    return showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: Text(titre),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          decoration: InputDecoration(labelText: libelle),
+          onSubmitted: (String v) => Navigator.of(context).pop(v),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(m.cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(c.text),
+            child: Text(m.okButtonLabel),
+          ),
+        ],
+      ),
+    ).whenComplete(c.dispose);
+  }
+
+  /// Couleur choisie : `(true, couleur ou null pour « par défaut »)`, ou
+  /// `(false, null)` si annulé.
+  Future<(bool, CouleurToile?)> _choisirCouleur() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<String> noms = <String>[
+      l10n.toileCouleurRouge,
+      l10n.toileCouleurOrange,
+      l10n.toileCouleurJaune,
+      l10n.toileCouleurVert,
+      l10n.toileCouleurCyan,
+      l10n.toileCouleurViolet,
+    ];
+    final String? choix = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => SimpleDialog(
+        title: Text(l10n.toileCouleur),
+        children: <Widget>[
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop(''),
+            child: Row(
+              children: <Widget>[
+                const Icon(Icons.format_color_reset_outlined),
+                const SizedBox(width: Espacements.m),
+                Text(l10n.toileCouleurAucune),
+              ],
+            ),
+          ),
+          for (int i = 0; i < 6; i++)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(context).pop('${i + 1}'),
+              child: Row(
+                children: <Widget>[
+                  Icon(Icons.circle, color: CouleursToile.prefinies[i]),
+                  const SizedBox(width: Espacements.m),
+                  Text(noms[i]),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (choix == null) return (false, null);
+    return (true, choix.isEmpty ? null : CouleurToile(choix));
+  }
+
+  Future<void> _colorer() async {
+    final (bool ok, CouleurToile? c) = await _choisirCouleur();
+    if (ok) _e.colorer(c);
+  }
+
+  /// Supprime la sélection ; une flèche-relation demande d'abord quoi
+  /// faire de la relation.
+  Future<void> _supprimer() async {
+    final ConnexionToile? c = _e.connexion;
+    if (c != null) {
+      final bool continuer =
+          await widget.demanderSuppressionFleche?.call(c) ?? true;
+      if (!continuer) return;
+    }
+    _e.supprimerSelection();
   }
 
   void _double() {
@@ -247,9 +469,23 @@ class EditeurToileVueState extends State<EditeurToileVue> {
     final Offset monde = camera.value.versMonde(p);
     final String? id = _e.elementSous(monde);
     final ElementToile? el = id == null ? null : _e.element(id);
+    if (el == null || el is ElementGroupe) {
+      final String? fleche = _flecheSous(p);
+      if (fleche != null) {
+        final ConnexionToile? c = _e.connexion?.id == fleche
+            ? _e.connexion
+            : (_e..selectionnerConnexion(fleche)).connexion;
+        if (c != null) unawaited(_libellerFleche(c));
+        return;
+      }
+    }
     switch (el) {
       case null:
-        _e.ajouterTexte(monde);
+        _editer(_e.ajouterTexte(monde));
+      case ElementTexte(:final String id):
+        _editer(id);
+      case ElementGroupe():
+        unawaited(_renommerGroupe(el));
       case ElementFichier(:final String fichier):
         widget.surOuvrirFichier?.call(fichier);
       default:
@@ -261,10 +497,17 @@ class EditeurToileVueState extends State<EditeurToileVue> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final Offset monde = camera.value.versMonde(ecran);
     final String? id = _e.elementSous(monde);
-    if (id != null && !_e.selection.contains(id)) _e.selectionner(id);
-    final bool sel = _e.selection.isNotEmpty;
+    final String? fleche = _flecheSous(ecran);
+    if (fleche != null && (id == null || _e.element(id) is ElementGroupe)) {
+      _e.selectionnerConnexion(fleche);
+    } else if (id != null && !_e.selection.contains(id)) {
+      _e.selectionner(id);
+    }
     final RenderBox boite = context.findRenderObject()! as RenderBox;
     final Offset global = boite.localToGlobal(ecran);
+    final List<PopupMenuEntry<VoidCallback>> items = _e.connexion == null
+        ? _menuElements(l10n, monde)
+        : _menuFleche(l10n, _e.connexion!);
     final VoidCallback? action = await showMenu<VoidCallback>(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -273,37 +516,96 @@ class EditeurToileVueState extends State<EditeurToileVue> {
         global.dx,
         global.dy,
       ),
-      items: <PopupMenuEntry<VoidCallback>>[
-        if (!sel)
-          PopupMenuItem<VoidCallback>(
-            value: () => _e.ajouterTexte(monde),
-            child: Text(l10n.toileAjouterTexte),
-          ),
-        PopupMenuItem<VoidCallback>(
-          value: () => unawaited(_coller(monde)),
-          child: Text(l10n.toileColler),
-        ),
-        if (sel) ...<PopupMenuEntry<VoidCallback>>[
-          PopupMenuItem<VoidCallback>(
-            value: () => unawaited(_copier()),
-            child: Text(l10n.toileCopier),
-          ),
-          PopupMenuItem<VoidCallback>(
-            value: _e.dupliquer,
-            child: Text(l10n.toileDupliquer),
-          ),
-          PopupMenuItem<VoidCallback>(
-            value: _e.supprimerSelection,
-            child: Text(l10n.toileSupprimerSelection),
-          ),
-        ],
-        PopupMenuItem<VoidCallback>(
-          value: _e.toutSelectionner,
-          child: Text(l10n.toileToutSelectionner),
-        ),
-      ],
+      items: items,
     );
     action?.call();
+  }
+
+  List<PopupMenuEntry<VoidCallback>> _menuElements(
+    AppLocalizations l10n,
+    Offset monde,
+  ) {
+    final List<ElementToile> sel = _e.elementsSelectionnes;
+    final ElementToile? seul = sel.length == 1 ? sel.single : null;
+    PopupMenuItem<VoidCallback> item(String t, VoidCallback a) =>
+        PopupMenuItem<VoidCallback>(value: a, child: Text(t));
+    return <PopupMenuEntry<VoidCallback>>[
+      if (sel.isEmpty)
+        item(l10n.toileAjouterTexte, () => _e.ajouterTexte(monde)),
+      item(l10n.toileColler, () => unawaited(_coller(monde))),
+      if (seul case ElementTexte(:final String id))
+        item(l10n.toileModifierTexte, () => _editer(id)),
+      if (seul case final ElementGroupe g)
+        item(l10n.toileRenommerGroupe, () => unawaited(_renommerGroupe(g))),
+      if (seul case ElementFichier(:final String fichier)
+          when widget.surOuvrirFichier != null)
+        item(l10n.toileOuvrirFiche, () => widget.surOuvrirFichier!(fichier)),
+      if (sel.isNotEmpty) ...<PopupMenuEntry<VoidCallback>>[
+        item(l10n.toileCouleur, () => unawaited(_colorer())),
+        item(l10n.toileGrouper, () => _e.creerGroupe('', monde)),
+        item(l10n.toileCopier, () => unawaited(_copier())),
+        item(l10n.toileDupliquer, _e.dupliquer),
+        item(l10n.toileSupprimerSelection, () => unawaited(_supprimer())),
+      ],
+      item(l10n.toileToutSelectionner, _e.toutSelectionner),
+    ];
+  }
+
+  List<PopupMenuEntry<VoidCallback>> _menuFleche(
+    AppLocalizations l10n,
+    ConnexionToile c,
+  ) {
+    PopupMenuItem<VoidCallback> item(String t, VoidCallback a) =>
+        PopupMenuItem<VoidCallback>(value: a, child: Text(t));
+    void sens(ExtremiteToile de, ExtremiteToile vers) => _e.modifierConnexion(
+      c.id,
+      (ConnexionToile x) => x.avec(extremiteDe: de, extremiteVers: vers),
+    );
+    final bool entreFiches =
+        _e.element(c.de) is ElementFichier &&
+        _e.element(c.vers) is ElementFichier;
+    return <PopupMenuEntry<VoidCallback>>[
+      item(l10n.toileLibelleFleche, () => unawaited(_libellerFleche(c))),
+      if (entreFiches && widget.surNouvelleFleche != null)
+        item(
+          l10n.toileRelationAction,
+          () => unawaited(widget.surNouvelleFleche!(c)),
+        ),
+      item(l10n.toileCouleur, () => unawaited(_colorer())),
+      item(
+        l10n.toileSensVers,
+        () => sens(ExtremiteToile.aucune, ExtremiteToile.fleche),
+      ),
+      item(
+        l10n.toileSensDe,
+        () => sens(ExtremiteToile.fleche, ExtremiteToile.aucune),
+      ),
+      item(
+        l10n.toileSensDeux,
+        () => sens(ExtremiteToile.fleche, ExtremiteToile.fleche),
+      ),
+      item(
+        l10n.toileSensAucun,
+        () => sens(ExtremiteToile.aucune, ExtremiteToile.aucune),
+      ),
+      if (c.trace == TraceFleche.droit)
+        item(
+          l10n.toileTraceCourbe,
+          () => _e.modifierConnexion(
+            c.id,
+            (ConnexionToile x) => x.avec(effacer: <String>{ClesCanvas.trace}),
+          ),
+        )
+      else
+        item(
+          l10n.toileTraceDroit,
+          () => _e.modifierConnexion(
+            c.id,
+            (ConnexionToile x) => x.avec(trace: TraceFleche.droit),
+          ),
+        ),
+      item(l10n.toileSupprimerSelection, () => unawaited(_supprimer())),
+    ];
   }
 
   Future<void> _copier() async {
@@ -336,9 +638,10 @@ class EditeurToileVueState extends State<EditeurToileVue> {
       SingleActivator(k, meta: true, shift: maj): f,
     };
     return <ShortcutActivator, VoidCallback>{
-      const SingleActivator(LogicalKeyboardKey.delete): _e.supprimerSelection,
-      const SingleActivator(LogicalKeyboardKey.backspace):
-          _e.supprimerSelection,
+      const SingleActivator(LogicalKeyboardKey.delete): () =>
+          unawaited(_supprimer()),
+      const SingleActivator(LogicalKeyboardKey.backspace): () =>
+          unawaited(_supprimer()),
       const SingleActivator(LogicalKeyboardKey.escape): _e.deselectionner,
       const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
           _e.decaler(Offset(-pas, 0)),
@@ -354,7 +657,7 @@ class EditeurToileVueState extends State<EditeurToileVue> {
       ...deux(LogicalKeyboardKey.keyC, () => unawaited(_copier())),
       ...deux(LogicalKeyboardKey.keyX, () {
         unawaited(_copier());
-        _e.supprimerSelection();
+        unawaited(_supprimer());
       }),
       ...deux(LogicalKeyboardKey.keyV, () => unawaited(_coller())),
       ...deux(LogicalKeyboardKey.keyD, _e.dupliquer),
@@ -379,7 +682,7 @@ class EditeurToileVueState extends State<EditeurToileVue> {
               ? CameraToile(decalage: _taille.center(Offset.zero))
               : CameraToile.cadrer(b, _taille);
         }
-        return CallbackShortcuts(
+        final Widget canevas = CallbackShortcuts(
           bindings: _raccourcis,
           child: Focus(
             focusNode: _focus,
@@ -420,10 +723,12 @@ class EditeurToileVueState extends State<EditeurToileVue> {
                             style: style,
                             textes: theme.textTheme,
                             cache: _cache,
+                            ressources: widget.ressources,
                             repaint: Listenable.merge(<Listenable>[
                               _e,
                               camera,
                               _cache,
+                              ?widget.ressources,
                             ]),
                           ),
                         ),
@@ -445,6 +750,13 @@ class EditeurToileVueState extends State<EditeurToileVue> {
                         surZoom: _zoomer,
                         surToutVoir: toutVoir,
                         surCentreMonde: () => _centreMonde,
+                        surAjouterFiche: widget.surAjouterFiche,
+                        surAjouterImage: widget.surAjouterImage == null
+                            ? null
+                            : () => unawaited(
+                                widget.surAjouterImage!(_centreMonde),
+                              ),
+                        surColorer: () => unawaited(_colorer()),
                       ),
                     ),
                   ),
@@ -462,9 +774,64 @@ class EditeurToileVueState extends State<EditeurToileVue> {
             ),
           ),
         );
+        // L'édition sur place est HORS des raccourcis de la toile : Suppr
+        // ou Retour arrière y effacent du texte, pas la carte.
+        return Stack(
+          children: <Widget>[
+            Positioned.fill(child: canevas),
+            if (_edition case final String id) _champEdition(id, theme),
+          ],
+        );
       },
     );
   }
+
+  /// Champ de saisie posé exactement sur la carte texte éditée.
+  Widget _champEdition(String id, ThemeData theme) => ListenableBuilder(
+    listenable: Listenable.merge(<Listenable>[camera, _e]),
+    builder: (BuildContext context, Widget? _) {
+      final ElementToile? e = _e.element(id);
+      if (e == null) return const SizedBox.shrink();
+      final Rect r = camera.value.rectVersEcran(GeometrieToile.rect(e));
+      final double taille = (17 * camera.value.echelle).clamp(12, 40);
+      return Positioned.fromRect(
+        rect: r,
+        child: CallbackShortcuts(
+          bindings: <ShortcutActivator, VoidCallback>{
+            const SingleActivator(LogicalKeyboardKey.escape): _terminerEdition,
+            const SingleActivator(LogicalKeyboardKey.enter, control: true):
+                _terminerEdition,
+          },
+          child: Material(
+            color: theme.colorScheme.surfaceContainerHigh,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12 * camera.value.echelle),
+              side: BorderSide(color: theme.colorScheme.primary, width: 2),
+            ),
+            child: TapRegion(
+              onTapOutside: (_) => _terminerEdition(),
+              child: TextField(
+                key: ClesEditeurToile.edition,
+                controller: _texteEdition,
+                focusNode: _focusEdition,
+                expands: true,
+                maxLines: null,
+                style: theme.textTheme.bodyLarge?.copyWith(fontSize: taille),
+                decoration: InputDecoration(
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.all(16 * camera.value.echelle),
+                  hintText: AppLocalizations.of(context).toileEditionAide,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _BarreOutils extends StatelessWidget {
@@ -474,6 +841,9 @@ class _BarreOutils extends StatelessWidget {
     required this.surZoom,
     required this.surToutVoir,
     required this.surCentreMonde,
+    required this.surColorer,
+    this.surAjouterFiche,
+    this.surAjouterImage,
   });
 
   final EditeurToile editeur;
@@ -481,6 +851,9 @@ class _BarreOutils extends StatelessWidget {
   final void Function(double facteur) surZoom;
   final VoidCallback surToutVoir;
   final Offset Function() surCentreMonde;
+  final VoidCallback surColorer;
+  final VoidCallback? surAjouterFiche;
+  final VoidCallback? surAjouterImage;
 
   @override
   Widget build(BuildContext context) {
@@ -516,6 +889,36 @@ class _BarreOutils extends StatelessWidget {
                 tooltip: l10n.toileAjouterTexte,
                 icon: const Icon(Icons.note_add_outlined),
                 onPressed: () => editeur.ajouterTexte(surCentreMonde()),
+              ),
+              if (surAjouterFiche != null)
+                IconButton(
+                  key: ClesEditeurToile.ajouterFiche,
+                  tooltip: l10n.toileAjouterFiche,
+                  icon: const Icon(Icons.person_add_alt_outlined),
+                  onPressed: surAjouterFiche,
+                ),
+              if (surAjouterImage != null)
+                IconButton(
+                  key: ClesEditeurToile.ajouterImage,
+                  tooltip: l10n.toileAjouterImage,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  onPressed: surAjouterImage,
+                ),
+              IconButton(
+                key: ClesEditeurToile.grouper,
+                tooltip: l10n.toileGrouper,
+                icon: const Icon(Icons.crop_free),
+                onPressed: () => editeur.creerGroupe('', surCentreMonde()),
+              ),
+              IconButton(
+                key: ClesEditeurToile.couleur,
+                tooltip: l10n.toileCouleur,
+                icon: const Icon(Icons.palette_outlined),
+                onPressed:
+                    editeur.selection.isEmpty &&
+                        editeur.connexionSelectionnee == null
+                    ? null
+                    : surColorer,
               ),
               PopupMenuButton<Alignement>(
                 key: ClesEditeurToile.aligner,

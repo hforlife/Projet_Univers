@@ -38,6 +38,31 @@ final class ModifierElements extends CommandeToile {
   Toile annuler(Toile t) => _remplacer(t, avant);
 }
 
+/// Flèches remplacées (libellé, couleur, sens, tracé, relation…).
+final class ModifierConnexions extends CommandeToile {
+  const new({required this.avant, required this.apres});
+
+  final List<ConnexionToile> avant;
+  final List<ConnexionToile> apres;
+
+  static Toile _remplacer(Toile t, List<ConnexionToile> par) {
+    final Map<String, ConnexionToile> parId = <String, ConnexionToile>{
+      for (final ConnexionToile c in par) c.id: c,
+    };
+    return t.copier(
+      connexions: <ConnexionToile>[
+        for (final ConnexionToile c in t.connexions) parId[c.id] ?? c,
+      ],
+    );
+  }
+
+  @override
+  Toile appliquer(Toile t) => _remplacer(t, apres);
+
+  @override
+  Toile annuler(Toile t) => _remplacer(t, avant);
+}
+
 /// Ajout d'éléments et de flèches (collage, duplication, création).
 final class AjouterContenu extends CommandeToile {
   const new({

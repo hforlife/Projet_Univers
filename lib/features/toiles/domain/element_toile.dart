@@ -34,6 +34,9 @@ abstract final class ClesCanvas {
 
   /// Code du type de relation représenté par une flèche.
   static const String relation = 'univers_relation';
+
+  /// Tracé d'une flèche (`droit` ; absent : courbe, comme Obsidian).
+  static const String trace = 'univers_trace';
 }
 
 /// Types de nœuds JSON Canvas.
@@ -86,6 +89,23 @@ enum ExtremiteToile {
   static ExtremiteToile? depuisCode(Object? code) {
     for (final ExtremiteToile e in values) {
       if (e.code == code) return e;
+    }
+    return null;
+  }
+}
+
+/// Tracé d'une flèche.
+enum TraceFleche {
+  courbe(code: 'courbe'),
+  droit(code: 'droit');
+
+  new({required this.code});
+
+  final String code;
+
+  static TraceFleche? depuisCode(Object? code) {
+    for (final TraceFleche t in values) {
+      if (t.code == code) return t;
     }
     return null;
   }

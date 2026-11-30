@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -6,6 +7,7 @@ import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
 import 'package:projet_univers/features/toiles/data/serialiseur_toile.dart';
 import 'package:projet_univers/features/toiles/data/toile_repository.dart';
+import 'package:projet_univers/features/toiles/domain/donnees_carte_fiche.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
 import 'package:projet_univers/features/toiles/domain/resume_toile.dart';
 import 'package:projet_univers/features/toiles/domain/toile.dart';
@@ -217,10 +219,10 @@ class IndexeurToiles {
       )
       .watch();
 
-  /// Toiles où figure la fiche [entiteId] (pour les rétroliens, lot 3).
-  Future<List<ToileIndexee>> toilesDeFiche(String entiteId) => index
+  /// Toiles où figure la fiche [entiteId] (rétroliens), en direct.
+  Stream<List<ResumeToile>> toilesDeFiche(String entiteId) => index
       .customSelect(
-        'SELECT DISTINCT t.* FROM toiles t '
+        'SELECT DISTINCT t.titre, t.chemin, t.modifie_le FROM toiles t '
         'JOIN toile_elements e ON e.toile_id = t.id '
         'WHERE e.entite_id = ? ORDER BY t.titre COLLATE NOCASE',
         variables: <Variable<Object>>[Variable<String>(entiteId)],
@@ -229,8 +231,40 @@ class IndexeurToiles {
           index.toileElements,
         },
       )
-      .map((QueryRow r) => index.toiles.map(r.data))
-      .get();
+      .map(
+        (QueryRow r) => ResumeToile(
+          titre: r.read<String>('titre'),
+          chemin: r.read<String>('chemin'),
+          modifieLe: r.read<DateTime>('modifie_le'),
+        ),
+      )
+      .watch();
+
+  /// Données de toutes les fiches, pour leurs cartes, en direct.
+  Stream<List<DonneesCarteFiche>> donneesFiches() => index
+      .customSelect(
+        'SELECT id, type, titre, chemin, champs FROM entites',
+        readsFrom: <ResultSetImplementation<HasResultSet, dynamic>>{
+          index.entites,
+        },
+      )
+      .map((QueryRow r) {
+        Map<String, Object?> champs = const <String, Object?>{};
+        try {
+          final Object? j = jsonDecode(r.read<String>('champs'));
+          if (j is Map<String, Object?>) champs = j;
+        } on FormatException {
+          // Champs illisibles : la carte n'affiche que le titre.
+        }
+        return DonneesCarteFiche(
+          id: r.read<String>('id'),
+          type: r.read<String>('type'),
+          titre: r.read<String>('titre'),
+          chemin: r.read<String>('chemin'),
+          champs: champs,
+        );
+      })
+      .watch();
 
   /// Vide les tables des toiles (reconstruction complète de l'index).
   Future<void> vider() => index.transaction(() async {

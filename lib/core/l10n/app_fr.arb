@@ -1364,7 +1364,7 @@
   "@toileEtatEchec": {
     "description": "Éditeur de toile."
   },
-  "toileAide": "Glisser le fond : sélection au lasso (souris) ou déplacement (doigt) · molette : se déplacer · Ctrl + molette ou pincer : zoomer · double-clic : nouvelle carte",
+  "toileAide": "Glisser le fond : lasso (souris) ou déplacement (doigt) · molette : se déplacer · Ctrl + molette ou pincer : zoomer · double-clic : nouvelle carte, ou modifier · poignées rondes d’une carte : tracer une flèche",
   "@toileAide": {
     "description": "Éditeur de toile."
   },
@@ -1378,6 +1378,171 @@
     "placeholders": {
       "pourcent": {
         "type": "int"
+      }
+    }
+  },
+  "toileAjouterFiche": "Ajouter une fiche",
+  "@toileAjouterFiche": {
+    "description": "Toiles."
+  },
+  "toileAjouterImage": "Ajouter une image",
+  "@toileAjouterImage": {
+    "description": "Toiles."
+  },
+  "toileGrouper": "Grouper la sélection",
+  "@toileGrouper": {
+    "description": "Toiles."
+  },
+  "toileCouleur": "Couleur",
+  "@toileCouleur": {
+    "description": "Toiles."
+  },
+  "toileCouleurAucune": "Par défaut",
+  "@toileCouleurAucune": {
+    "description": "Toiles."
+  },
+  "toileCouleurRouge": "Rouge",
+  "@toileCouleurRouge": {
+    "description": "Toiles."
+  },
+  "toileCouleurOrange": "Orange",
+  "@toileCouleurOrange": {
+    "description": "Toiles."
+  },
+  "toileCouleurJaune": "Jaune",
+  "@toileCouleurJaune": {
+    "description": "Toiles."
+  },
+  "toileCouleurVert": "Vert",
+  "@toileCouleurVert": {
+    "description": "Toiles."
+  },
+  "toileCouleurCyan": "Cyan",
+  "@toileCouleurCyan": {
+    "description": "Toiles."
+  },
+  "toileCouleurViolet": "Violet",
+  "@toileCouleurViolet": {
+    "description": "Toiles."
+  },
+  "toileModifierTexte": "Modifier le texte",
+  "@toileModifierTexte": {
+    "description": "Toiles."
+  },
+  "toileRenommerGroupe": "Renommer le groupe",
+  "@toileRenommerGroupe": {
+    "description": "Toiles."
+  },
+  "toileNomGroupe": "Nom du groupe",
+  "@toileNomGroupe": {
+    "description": "Toiles."
+  },
+  "toileOuvrirFiche": "Ouvrir la fiche",
+  "@toileOuvrirFiche": {
+    "description": "Toiles."
+  },
+  "toileLibelleFleche": "Libellé…",
+  "@toileLibelleFleche": {
+    "description": "Toiles."
+  },
+  "toileLibelleFlecheChamp": "Libellé de la flèche",
+  "@toileLibelleFlecheChamp": {
+    "description": "Toiles."
+  },
+  "toileSensVers": "Sens : vers l’arrivée (→)",
+  "@toileSensVers": {
+    "description": "Toiles."
+  },
+  "toileSensDe": "Sens : vers le départ (←)",
+  "@toileSensDe": {
+    "description": "Toiles."
+  },
+  "toileSensDeux": "Sens : les deux (↔)",
+  "@toileSensDeux": {
+    "description": "Toiles."
+  },
+  "toileSensAucun": "Sens : sans pointe (—)",
+  "@toileSensAucun": {
+    "description": "Toiles."
+  },
+  "toileTraceDroit": "Trait droit",
+  "@toileTraceDroit": {
+    "description": "Toiles."
+  },
+  "toileTraceCourbe": "Trait courbe",
+  "@toileTraceCourbe": {
+    "description": "Toiles."
+  },
+  "toileRelationSimple": "Simple flèche (sans relation)",
+  "@toileRelationSimple": {
+    "description": "Toiles."
+  },
+  "toileRelationAction": "Relation entre les fiches…",
+  "@toileRelationAction": {
+    "description": "Toiles."
+  },
+  "toileSuppressionRelationTitre": "Supprimer la flèche ?",
+  "@toileSuppressionRelationTitre": {
+    "description": "Toiles."
+  },
+  "toileGarderRelation": "Garder la relation",
+  "@toileGarderRelation": {
+    "description": "Toiles."
+  },
+  "toileSupprimerRelation": "Supprimer aussi la relation",
+  "@toileSupprimerRelation": {
+    "description": "Toiles."
+  },
+  "toileFichesPanneau": "Fiches",
+  "@toileFichesPanneau": {
+    "description": "Toiles."
+  },
+  "toileFichesRecherche": "Chercher une fiche…",
+  "@toileFichesRecherche": {
+    "description": "Toiles."
+  },
+  "toileGlisserFiche": "Glisse une fiche sur la toile pour l’y poser.",
+  "@toileGlisserFiche": {
+    "description": "Toiles."
+  },
+  "toilesPresenteDans": "Présente dans les toiles",
+  "@toilesPresenteDans": {
+    "description": "Toiles."
+  },
+  "toileEditionAide": "Échap ou clic ailleurs : terminer",
+  "@toileEditionAide": {
+    "description": "Toiles."
+  },
+  "toileRelationTitre": "Relation de « {de} » vers « {vers} »",
+  "@toileRelationTitre": {
+    "description": "Toiles.",
+    "placeholders": {
+      "de": {
+        "type": "String"
+      },
+      "vers": {
+        "type": "String"
+      }
+    }
+  },
+  "toileRelationCreee": "Relation ajoutée à la fiche « {fiche} ».",
+  "@toileRelationCreee": {
+    "description": "Toiles.",
+    "placeholders": {
+      "fiche": {
+        "type": "String"
+      }
+    }
+  },
+  "toileSuppressionRelationMessage": "Cette flèche représente la relation « {relation} » écrite dans la fiche « {fiche} ». Que faire de la relation ?",
+  "@toileSuppressionRelationMessage": {
+    "description": "Toiles.",
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      },
+      "fiche": {
+        "type": "String"
       }
     }
   }

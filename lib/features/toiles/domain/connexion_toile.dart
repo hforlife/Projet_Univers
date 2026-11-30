@@ -18,6 +18,7 @@ class ConnexionToile {
     this.couleur,
     this.libelle,
     this.relation,
+    this.trace,
     this.brut = const <String, Object?>{},
     this.invalides = const <String>{},
   });
@@ -43,6 +44,9 @@ class ConnexionToile {
   /// Code du type de relation représenté (`univers_relation`).
   final String? relation;
 
+  /// Tracé ; `null` : courbe (par défaut, comme Obsidian).
+  final TraceFleche? trace;
+
   final Map<String, Object?> brut;
   final Set<String> invalides;
 
@@ -57,6 +61,7 @@ class ConnexionToile {
     ClesCanvas.couleur,
     ClesCanvas.libelle,
     ClesCanvas.relation,
+    ClesCanvas.trace,
   };
 
   Map<String, Object?> get autres => <String, Object?>{
@@ -64,22 +69,45 @@ class ConnexionToile {
       if (!_clesConnues.contains(e.key)) e.key: e.value,
   };
 
-  /// Copie avec un nouveau libellé et/ou un nouveau type de relation.
-  ConnexionToile avec({String? libelle, String? relation}) => ConnexionToile(
-    id: id,
-    de: de,
-    vers: vers,
-    coteDe: coteDe,
-    coteVers: coteVers,
-    extremiteDe: extremiteDe,
-    extremiteVers: extremiteVers,
-    couleur: couleur,
-    libelle: libelle ?? this.libelle,
-    relation: relation ?? this.relation,
-    brut: brut,
-    invalides: invalides.difference(<String>{
-      if (libelle != null) ClesCanvas.libelle,
-      if (relation != null) ClesCanvas.relation,
-    }),
-  );
+  /// Copie modifiée. Pour EFFACER une valeur facultative, passer
+  /// [effacer] avec les clés JSON concernées (`label`, `color`…).
+  ConnexionToile avec({
+    String? libelle,
+    String? relation,
+    CouleurToile? couleur,
+    ExtremiteToile? extremiteDe,
+    ExtremiteToile? extremiteVers,
+    TraceFleche? trace,
+    Set<String> effacer = const <String>{},
+  }) {
+    T? v<T>(T? nouveau, T? actuel, String cle) =>
+        effacer.contains(cle) ? null : (nouveau ?? actuel);
+    return ConnexionToile(
+      id: id,
+      de: de,
+      vers: vers,
+      coteDe: coteDe,
+      coteVers: coteVers,
+      extremiteDe: v(extremiteDe, this.extremiteDe, ClesCanvas.extremiteDe),
+      extremiteVers: v(
+        extremiteVers,
+        this.extremiteVers,
+        ClesCanvas.extremiteVers,
+      ),
+      couleur: v(couleur, this.couleur, ClesCanvas.couleur),
+      libelle: v(libelle, this.libelle, ClesCanvas.libelle),
+      relation: v(relation, this.relation, ClesCanvas.relation),
+      trace: v(trace, this.trace, ClesCanvas.trace),
+      brut: brut,
+      invalides: invalides.difference(<String>{
+        ...effacer,
+        if (libelle != null) ClesCanvas.libelle,
+        if (relation != null) ClesCanvas.relation,
+        if (couleur != null) ClesCanvas.couleur,
+        if (extremiteDe != null) ClesCanvas.extremiteDe,
+        if (extremiteVers != null) ClesCanvas.extremiteVers,
+        if (trace != null) ClesCanvas.trace,
+      }),
+    );
+  }
 }

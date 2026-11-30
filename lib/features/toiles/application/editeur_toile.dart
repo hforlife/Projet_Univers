@@ -9,6 +9,7 @@ import 'package:projet_univers/features/toiles/data/serialiseur_toile.dart';
 import 'package:projet_univers/features/toiles/domain/commandes_toile.dart';
 import 'package:projet_univers/features/toiles/domain/connexion_toile.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
+import 'package:projet_univers/features/toiles/domain/geometrie_fleche.dart';
 import 'package:projet_univers/features/toiles/domain/geometrie_toile.dart';
 import 'package:projet_univers/features/toiles/domain/quadtree.dart';
 import 'package:projet_univers/features/toiles/domain/toile.dart';
@@ -20,7 +21,7 @@ typedef EnregistreurToile = Future<Result<Toile>> Function(Toile toile);
 enum EtatSauvegardeToile { aJour, enAttente, enCours, echec }
 
 /// Ce que fait le geste en cours sur la toile.
-enum GesteToile { aucun, glissement, redimensionnement, lasso }
+enum GesteToile { aucun, glissement, redimensionnement, lasso, connexion }
 
 /// Contrôleur de l'éditeur de toile (indépendant de l'affichage).
 ///
@@ -95,7 +96,57 @@ class EditeurToile extends ChangeNotifier {
     return ids.isEmpty ? null : ids.first;
   }
 
+  // --- Flèche sélectionnée (exclusive avec les éléments) ---------------
+  String? _connexion;
+  String? get connexionSelectionnee => _connexion;
+
+  ConnexionToile? get connexion {
+    final String? id = _connexion;
+    if (id == null) return null;
+    for (final ConnexionToile c in _toile.connexions) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+
+  /// Tracé affiché de la flèche [c] (aperçu des gestes compris).
+  TraceCalcule? tracer(ConnexionToile c) {
+    final ElementToile? a = element(c.de);
+    final ElementToile? b = element(c.vers);
+    if (a == null || b == null) return null;
+    return GeometrieFleche.tracer(
+      rectAffiche(a),
+      rectAffiche(b),
+      coteDe: c.coteDe,
+      coteVers: c.coteVers,
+      trace: c.trace ?? TraceFleche.courbe,
+    );
+  }
+
+  /// Flèche à moins de [tolerance] (monde) de [monde], la plus proche.
+  String? connexionSous(Offset monde, double tolerance) {
+    String? meilleure;
+    double d = tolerance;
+    for (final ConnexionToile c in _toile.connexions) {
+      final TraceCalcule? t = tracer(c);
+      if (t == null) continue;
+      final double x = t.distance(monde);
+      if (x <= d) {
+        d = x;
+        meilleure = c.id;
+      }
+    }
+    return meilleure;
+  }
+
+  void selectionnerConnexion(String id) {
+    _selection = <String>{};
+    _connexion = id;
+    notifyListeners();
+  }
+
   void selectionner(String id, {bool basculer = false}) {
+    _connexion = null;
     _selection = basculer
         ? (Set<String>.of(_selection)..toggle(id))
         : <String>{id};
@@ -103,13 +154,15 @@ class EditeurToile extends ChangeNotifier {
   }
 
   void toutSelectionner() {
+    _connexion = null;
     _selection = <String>{for (final ElementToile e in _toile.elements) e.id};
     notifyListeners();
   }
 
   void deselectionner() {
-    if (_selection.isEmpty) return;
+    if (_selection.isEmpty && _connexion == null) return;
     _selection = <String>{};
+    _connexion = null;
     notifyListeners();
   }
 
@@ -271,11 +324,220 @@ class EditeurToile extends ChangeNotifier {
             id,
       };
       _selection = ajouter ? <String>{..._selection, ...pris} : pris;
+      _connexion = null;
     }
     notifyListeners();
   }
 
+  // --- Création d'une flèche (glisser depuis une poignée) --------------
+  String? _connexionDe;
+  CoteToile? _connexionCote;
+  Offset? _connexionPoint;
+
+  /// Flèche en cours de tracé : (élément de départ, côté, pointeur), ou
+  /// `null`.
+  (String, CoteToile, Offset)? get connexionEnCours {
+    final String? de = _connexionDe;
+    final CoteToile? cote = _connexionCote;
+    final Offset? p = _connexionPoint;
+    if (de == null || cote == null || p == null) return null;
+    return (de, cote, p);
+  }
+
+  /// Élément visé par la flèche en cours (une carte, pas le départ).
+  String? get cibleConnexion {
+    final Offset? p = _connexionPoint;
+    final String? de = _connexionDe;
+    if (p == null || de == null) return null;
+    final String? id = elementSous(p);
+    return id == de ? null : id;
+  }
+
+  void commencerConnexion(String de, CoteToile cote, Offset monde) {
+    _connexionDe = de;
+    _connexionCote = cote;
+    _connexionPoint = monde;
+    _geste = GesteToile.connexion;
+    notifyListeners();
+  }
+
+  void etendreConnexion(Offset monde) {
+    _connexionPoint = monde;
+    notifyListeners();
+  }
+
+  /// Termine le tracé : la flèche est créée si elle arrive sur un autre
+  /// élément (sélectionnée) et renvoyée ; sinon `null`.
+  ConnexionToile? finirConnexion() {
+    final String? cible = cibleConnexion;
+    final String? de = _connexionDe;
+    final CoteToile? cote = _connexionCote;
+    final Offset? p = _connexionPoint;
+    _connexionDe = null;
+    _connexionCote = null;
+    _connexionPoint = null;
+    _geste = GesteToile.aucun;
+    final ElementToile? b = cible == null ? null : element(cible);
+    if (de == null || cote == null || p == null || b == null) {
+      notifyListeners();
+      return null;
+    }
+    final ConnexionToile c = ConnexionToile(
+      id: GeometrieToile.nouvelId(),
+      de: de,
+      vers: b.id,
+      coteDe: cote,
+      coteVers: GeometrieFleche.coteVers(
+        GeometrieToile.rect(b),
+        GeometrieToile.rect(element(de)!).center,
+      ),
+    );
+    _executer(AjouterContenu(connexions: <ConnexionToile>[c]));
+    _selection = <String>{};
+    _connexion = c.id;
+    notifyListeners();
+    return c;
+  }
+
   // --- Commandes ------------------------------------------------------
+
+  /// Modifie la flèche [id] (libellé, couleur, sens, tracé, relation…).
+  void modifierConnexion(
+    String id,
+    ConnexionToile Function(ConnexionToile c) modification,
+  ) {
+    for (final ConnexionToile c in _toile.connexions) {
+      if (c.id != id) continue;
+      final ConnexionToile n = modification(c);
+      _executer(
+        ModifierConnexions(
+          avant: <ConnexionToile>[c],
+          apres: <ConnexionToile>[n],
+        ),
+      );
+      return;
+    }
+  }
+
+  /// Change le texte d'une carte texte.
+  void modifierTexte(String id, String texte) {
+    final ElementToile? e = element(id);
+    if (e is! ElementTexte || e.texte == texte) return;
+    _executer(
+      ModifierElements(
+        avant: <ElementToile>[e],
+        apres: <ElementToile>[e.avecTexte(texte)],
+      ),
+    );
+  }
+
+  void renommerGroupe(String id, String? libelle) {
+    final ElementToile? e = element(id);
+    if (e is! ElementGroupe) return;
+    _executer(
+      ModifierElements(
+        avant: <ElementToile>[e],
+        apres: <ElementToile>[GeometrieToile.avecLibelle(e, libelle)],
+      ),
+    );
+  }
+
+  /// Colore la sélection (éléments, ou la flèche sélectionnée) ;
+  /// `null` : couleur par défaut.
+  void colorer(CouleurToile? couleur) {
+    final String? c = _connexion;
+    if (c != null) {
+      modifierConnexion(
+        c,
+        (ConnexionToile x) => couleur == null
+            ? x.avec(effacer: <String>{ClesCanvas.couleur})
+            : x.avec(couleur: couleur),
+      );
+      return;
+    }
+    final List<ElementToile> avant = elementsSelectionnes;
+    if (avant.isEmpty) return;
+    _executer(
+      ModifierElements(
+        avant: avant,
+        apres: <ElementToile>[
+          for (final ElementToile e in avant)
+            GeometrieToile.avecCouleur(e, couleur),
+        ],
+      ),
+    );
+  }
+
+  /// Groupe autour de la sélection (ou au [centre] si elle est vide).
+  String creerGroupe(String libelle, Offset centre) {
+    final Rect? b = GeometrieToile.bornes(elementsSelectionnes);
+    final Rect r = b == null
+        ? Rect.fromCenter(center: centre, width: 600, height: 400)
+        : b.inflate(40);
+    final ElementGroupe g = ElementGroupe(
+      id: GeometrieToile.nouvelId(),
+      x: r.left.round(),
+      y: r.top.round(),
+      largeur: r.width.round(),
+      hauteur: r.height.round(),
+      libelle: libelle.trim().isEmpty ? null : libelle.trim(),
+    );
+    _executer(AjouterContenu(elements: <ElementToile>[g]));
+    _selection = <String>{g.id};
+    _connexion = null;
+    notifyListeners();
+    return g.id;
+  }
+
+  /// Carte d'une fiche (ou de toute note) centrée sur [centre].
+  String ajouterFichier(String chemin, Offset centre, {String? entiteId}) =>
+      _ajouter(
+        (String id, int x, int y) => ElementFichier(
+          id: id,
+          x: x,
+          y: y,
+          largeur: 320,
+          hauteur: 220,
+          fichier: chemin,
+          entiteId: entiteId,
+        ),
+        320,
+        220,
+        centre,
+      );
+
+  /// Carte image centrée sur [centre].
+  String ajouterImage(String chemin, Offset centre) => _ajouter(
+    (String id, int x, int y) => ElementImage(
+      id: id,
+      x: x,
+      y: y,
+      largeur: 400,
+      hauteur: 300,
+      fichier: chemin,
+    ),
+    400,
+    300,
+    centre,
+  );
+
+  String _ajouter(
+    ElementToile Function(String id, int x, int y) creer,
+    int l,
+    int h,
+    Offset centre,
+  ) {
+    final ElementToile e = creer(
+      GeometrieToile.nouvelId(),
+      GeometrieToile.arrondir(centre.dx - l / 2, grille: _grille),
+      GeometrieToile.arrondir(centre.dy - h / 2, grille: _grille),
+    );
+    _executer(AjouterContenu(elements: <ElementToile>[e]));
+    _selection = <String>{e.id};
+    _connexion = null;
+    notifyListeners();
+    return e.id;
+  }
 
   void aligner(Alignement a) {
     final List<ElementToile> avant = elementsSelectionnes;
@@ -298,6 +560,13 @@ class EditeurToile extends ChangeNotifier {
   }
 
   void supprimerSelection() {
+    final String? c = _connexion;
+    if (c != null) {
+      _executer(SupprimerContenu.depuis(_toile, <String>{c}));
+      _connexion = null;
+      notifyListeners();
+      return;
+    }
     if (_selection.isEmpty) return;
     _executer(SupprimerContenu.depuis(_toile, _selection));
     _selection = <String>{};
@@ -403,6 +672,7 @@ class EditeurToile extends ChangeNotifier {
       for (final String id in _selection)
         if (element(id) != null) id,
     };
+    if (connexion == null) _connexion = null;
     _modifiee = true;
     _planifier();
     notifyListeners();

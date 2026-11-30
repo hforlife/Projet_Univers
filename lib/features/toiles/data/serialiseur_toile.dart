@@ -249,6 +249,7 @@ abstract final class SerialiseurToile {
       couleur: couleur == null ? null : CouleurToile(couleur),
       libelle: l.texte(ClesCanvas.libelle),
       relation: l.texte(ClesCanvas.relation),
+      trace: l.enumeration(ClesCanvas.trace, TraceFleche.depuisCode),
       brut: c,
       invalides: l.invalides,
     );
@@ -309,7 +310,8 @@ abstract final class SerialiseurToile {
             ..poserOuRetirer(ClesCanvas.extremiteVers, c.extremiteVers?.code)
             ..poserOuRetirer(ClesCanvas.couleur, c.couleur?.valeur)
             ..poserOuRetirer(ClesCanvas.libelle, c.libelle)
-            ..poserOuRetirer(ClesCanvas.relation, c.relation))
+            ..poserOuRetirer(ClesCanvas.relation, c.relation)
+            ..poserOuRetirer(ClesCanvas.trace, c.trace?.code))
           .json;
 
   /// Mise en forme d'Obsidian : tabulations, un élément par ligne.

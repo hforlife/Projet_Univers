@@ -146,23 +146,56 @@ abstract final class GeometrieToile {
   }
 
   /// Même élément, autre identifiant (champs inconnus conservés).
-  static ElementToile avecId(ElementToile e, String id) {
-    final Map<String, Object?> brut = <String, Object?>{...e.brut}
-      ..remove('id');
+  static ElementToile avecId(ElementToile e, String id) => _refaire(
+    e,
+    id: id,
+    brut: <String, Object?>{...e.brut}..remove(ClesCanvas.id),
+  );
+
+  /// Même élément, autre couleur (`null` : sans couleur).
+  static ElementToile avecCouleur(ElementToile e, CouleurToile? couleur) =>
+      _refaire(e, couleur: couleur, couleurChangee: true);
+
+  /// Groupe renommé (`null` ou vide : sans libellé).
+  static ElementGroupe avecLibelle(ElementGroupe g, String? libelle) =>
+      _refaire(
+        g,
+        libelle: (libelle == null || libelle.trim().isEmpty)
+            ? null
+            : libelle.trim(),
+        libelleChange: true,
+      ) as ElementGroupe;
+
+  static ElementToile _refaire(
+    ElementToile e, {
+    String? id,
+    Map<String, Object?>? brut,
+    CouleurToile? couleur,
+    bool couleurChangee = false,
+    String? libelle,
+    bool libelleChange = false,
+  }) {
+    final String i = id ?? e.id;
+    final Map<String, Object?> b = brut ?? e.brut;
+    final CouleurToile? c = couleurChangee ? couleur : e.couleur;
+    final Set<String> inv = e.invalides.difference(<String>{
+      if (couleurChangee) ClesCanvas.couleur,
+      if (libelleChange) ClesCanvas.libelle,
+    });
     return switch (e) {
       ElementTexte() => ElementTexte(
-        id: id,
+        id: i,
         x: e.x,
         y: e.y,
         largeur: e.largeur,
         hauteur: e.hauteur,
         texte: e.texte,
-        couleur: e.couleur,
-        brut: brut,
-        invalides: e.invalides,
+        couleur: c,
+        brut: b,
+        invalides: inv,
       ),
       ElementFichier() => ElementFichier(
-        id: id,
+        id: i,
         x: e.x,
         y: e.y,
         largeur: e.largeur,
@@ -170,55 +203,55 @@ abstract final class GeometrieToile {
         fichier: e.fichier,
         sousChemin: e.sousChemin,
         entiteId: e.entiteId,
-        couleur: e.couleur,
-        brut: brut,
-        invalides: e.invalides,
+        couleur: c,
+        brut: b,
+        invalides: inv,
       ),
       ElementImage() => ElementImage(
-        id: id,
+        id: i,
         x: e.x,
         y: e.y,
         largeur: e.largeur,
         hauteur: e.hauteur,
         fichier: e.fichier,
-        couleur: e.couleur,
-        brut: brut,
-        invalides: e.invalides,
+        couleur: c,
+        brut: b,
+        invalides: inv,
       ),
       ElementLien() => ElementLien(
-        id: id,
+        id: i,
         x: e.x,
         y: e.y,
         largeur: e.largeur,
         hauteur: e.hauteur,
         url: e.url,
-        couleur: e.couleur,
-        brut: brut,
-        invalides: e.invalides,
+        couleur: c,
+        brut: b,
+        invalides: inv,
       ),
       ElementGroupe() => ElementGroupe(
-        id: id,
+        id: i,
         x: e.x,
         y: e.y,
         largeur: e.largeur,
         hauteur: e.hauteur,
-        libelle: e.libelle,
+        libelle: libelleChange ? libelle : e.libelle,
         fond: e.fond,
         styleFond: e.styleFond,
-        couleur: e.couleur,
-        brut: brut,
-        invalides: e.invalides,
+        couleur: c,
+        brut: b,
+        invalides: inv,
       ),
       ElementInconnu() => ElementInconnu(
-        id: id,
+        id: i,
         x: e.x,
         y: e.y,
         largeur: e.largeur,
         hauteur: e.hauteur,
         codeType: e.codeType,
-        couleur: e.couleur,
-        brut: brut,
-        invalides: e.invalides,
+        couleur: c,
+        brut: b,
+        invalides: inv,
       ),
     };
   }
