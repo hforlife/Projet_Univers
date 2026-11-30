@@ -12,10 +12,7 @@ import 'package:projet_univers/features/toiles/application/toiles_providers.dart
 import 'package:projet_univers/features/toiles/application/toiles_service.dart';
 import 'package:projet_univers/features/toiles/data/indexeur_toiles.dart';
 import 'package:projet_univers/features/toiles/data/toile_repository.dart';
-import 'package:projet_univers/features/toiles/domain/element_toile.dart';
 import 'package:projet_univers/features/toiles/domain/resume_toile.dart';
-import 'package:projet_univers/features/toiles/domain/toile.dart';
-import 'package:projet_univers/features/toiles/presentation/apercu_toile.dart';
 import 'package:projet_univers/features/toiles/presentation/toiles_vue.dart';
 
 /// Service sans entrée-sortie : enregistre les appels.
@@ -139,46 +136,5 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
     await tester.pumpAndSettle();
     expect(service.appels.last, 'supprimer:Toiles/Alliances.canvas');
-  });
-
-  testWidgets('aperçu : toute la toile se dessine sans erreur', (
-    WidgetTester tester,
-  ) async {
-    final Toile t = Toile.vide
-        .avecElement(
-          const ElementGroupe(
-            id: 'g',
-            x: -50,
-            y: -50,
-            largeur: 800,
-            hauteur: 400,
-            libelle: 'Groupe',
-            couleur: CouleurToile('3'),
-          ),
-        )
-        .avecElement(
-          const ElementTexte(
-            id: 't',
-            x: 0,
-            y: 0,
-            largeur: 250,
-            hauteur: 100,
-            texte: 'Bonjour',
-          ),
-        )
-        .avecElement(
-          const ElementFichier(
-            id: 'f',
-            x: 400,
-            y: 0,
-            largeur: 250,
-            hauteur: 100,
-            fichier: 'Personnages/Luffy.md',
-            couleur: CouleurToile('#8E2431'),
-          ),
-        );
-    await monter(tester, ApercuToile(toile: t));
-    expect(find.byType(CustomPaint), findsWidgets);
-    expect(tester.takeException(), isNull);
   });
 }

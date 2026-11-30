@@ -1268,12 +1268,117 @@
       }
     }
   },
-  "toileApercuInfo": "Aperçu en lecture seule : l’éditeur de toile arrive au prochain lot.",
-  "@toileApercuInfo": {
-    "description": "Bandeau de l’écran d’une toile."
+  "toileAnnuler": "Annuler (Ctrl+Z)",
+  "@toileAnnuler": {
+    "description": "Éditeur de toile."
   },
-  "toileVide": "Cette toile est vide.",
-  "@toileVide": {
-    "description": "Toile sans élément."
+  "toileRetablir": "Rétablir (Ctrl+Y)",
+  "@toileRetablir": {
+    "description": "Éditeur de toile."
+  },
+  "toileAjouterTexte": "Ajouter une carte texte",
+  "@toileAjouterTexte": {
+    "description": "Éditeur de toile."
+  },
+  "toileAligner": "Aligner la sélection",
+  "@toileAligner": {
+    "description": "Éditeur de toile."
+  },
+  "toileAlignerGauche": "À gauche",
+  "@toileAlignerGauche": {
+    "description": "Éditeur de toile."
+  },
+  "toileAlignerCentreH": "Centrer horizontalement",
+  "@toileAlignerCentreH": {
+    "description": "Éditeur de toile."
+  },
+  "toileAlignerDroite": "À droite",
+  "@toileAlignerDroite": {
+    "description": "Éditeur de toile."
+  },
+  "toileAlignerHaut": "En haut",
+  "@toileAlignerHaut": {
+    "description": "Éditeur de toile."
+  },
+  "toileAlignerMilieu": "Centrer verticalement",
+  "@toileAlignerMilieu": {
+    "description": "Éditeur de toile."
+  },
+  "toileAlignerBas": "En bas",
+  "@toileAlignerBas": {
+    "description": "Éditeur de toile."
+  },
+  "toileGrille": "Grille magnétique",
+  "@toileGrille": {
+    "description": "Éditeur de toile."
+  },
+  "toileZoomPlus": "Zoomer (Ctrl+=)",
+  "@toileZoomPlus": {
+    "description": "Éditeur de toile."
+  },
+  "toileZoomMoins": "Dézoomer (Ctrl+-)",
+  "@toileZoomMoins": {
+    "description": "Éditeur de toile."
+  },
+  "toileToutVoir": "Tout voir (Ctrl+0)",
+  "@toileToutVoir": {
+    "description": "Éditeur de toile."
+  },
+  "toileZoom100": "Revenir à 100 %",
+  "@toileZoom100": {
+    "description": "Éditeur de toile."
+  },
+  "toileCopier": "Copier",
+  "@toileCopier": {
+    "description": "Éditeur de toile."
+  },
+  "toileColler": "Coller",
+  "@toileColler": {
+    "description": "Éditeur de toile."
+  },
+  "toileDupliquer": "Dupliquer",
+  "@toileDupliquer": {
+    "description": "Éditeur de toile."
+  },
+  "toileSupprimerSelection": "Supprimer",
+  "@toileSupprimerSelection": {
+    "description": "Éditeur de toile."
+  },
+  "toileToutSelectionner": "Tout sélectionner",
+  "@toileToutSelectionner": {
+    "description": "Éditeur de toile."
+  },
+  "toileEtatAJour": "Toile enregistrée",
+  "@toileEtatAJour": {
+    "description": "Éditeur de toile."
+  },
+  "toileEtatEnAttente": "Modifications en attente d’enregistrement",
+  "@toileEtatEnAttente": {
+    "description": "Éditeur de toile."
+  },
+  "toileEtatEnCours": "Enregistrement…",
+  "@toileEtatEnCours": {
+    "description": "Éditeur de toile."
+  },
+  "toileEtatEchec": "Échec de l’enregistrement",
+  "@toileEtatEchec": {
+    "description": "Éditeur de toile."
+  },
+  "toileAide": "Glisser le fond : sélection au lasso (souris) ou déplacement (doigt) · molette : se déplacer · Ctrl + molette ou pincer : zoomer · double-clic : nouvelle carte",
+  "@toileAide": {
+    "description": "Éditeur de toile."
+  },
+  "toileMiniCarte": "Mini-carte",
+  "@toileMiniCarte": {
+    "description": "Éditeur de toile."
+  },
+  "toileZoom": "{pourcent} %",
+  "@toileZoom": {
+    "description": "Niveau de zoom.",
+    "placeholders": {
+      "pourcent": {
+        "type": "int"
+      }
+    }
   }
 }

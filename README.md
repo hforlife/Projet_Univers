@@ -55,6 +55,10 @@ dart run tool/generer_coffres_demo.dart
 # Mesures (recherche < 100 ms, graphe 2 000 nœuds ≥ 30 images/s…)
 flutter test --tags mesure -j 1 -r expanded | grep MESURE
 
+# Images par seconde RÉELLES de l'éditeur de toile (1 000 éléments) :
+flutter drive -d linux --profile --driver=test_driver/integration_test.dart \
+  --target=integration_test/toile_images_test.dart
+
 # Images par seconde RÉELLES du graphe (2 000 nœuds, GPU compris) :
 # appli de bureau en mode profile, écran déverrouillé, autres applis calmes.
 flutter drive -d linux --profile \
@@ -70,6 +74,24 @@ flutter drive -d linux --profile \
 | Ctrl+W | Fermer l'onglet de fiche actif |
 | Échap | Quitter le mode concentration |
 | `[[` dans l'éditeur | Autocomplétion des liens |
+
+**Toiles (tableau blanc)**
+
+| Geste ou raccourci | Action |
+|---|---|
+| Glisser une carte | La déplacer (avec la sélection ; un groupe emmène son contenu) |
+| Glisser le fond (souris) | Sélection au lasso (Maj : ajouter) |
+| Glisser le fond (doigt), bouton du milieu, Espace + glisser | Déplacer la vue |
+| Molette / Ctrl + molette, pincer | Déplacer / zoomer (10 % à 400 %) |
+| Coin bas-droit d'une carte sélectionnée | Redimensionner |
+| Double-clic sur le fond / sur une carte de fiche | Nouvelle carte texte / ouvrir la fiche |
+| Clic droit, appui long | Menu (coller, copier, dupliquer, supprimer…) |
+| Suppr, Ctrl+Z, Ctrl+Y, Ctrl+C/X/V/D/A, flèches | Supprimer, annuler, rétablir, presse-papiers, dupliquer, tout sélectionner, décaler |
+| Ctrl+0, Ctrl+=, Ctrl+- | Tout voir, zoomer, dézoomer |
+
+Le presse-papiers contient un fragment JSON Canvas : on peut coller d'une
+toile à l'autre. Enregistrement automatique 2 s après la dernière
+modification.
 
 ## Organisation
 
