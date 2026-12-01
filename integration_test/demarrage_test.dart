@@ -16,6 +16,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart' show Scrollable;
 import 'package:path/path.dart' as p;
 import 'package:projet_univers/app/projet_univers_app.dart';
 import 'package:projet_univers/core/preferences/shared_preferences_provider.dart';
@@ -133,6 +134,12 @@ void main() {
     // Paramètres.
     unawaited(c.read(routeurProvider).push(RouteApp.parametres.chemin));
     await attendre(tester);
+    // Sur un téléphone, la section est plus bas : on fait défiler.
+    await tester.scrollUntilVisible(
+      find.text('Calendriers'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Calendriers'), findsOneWidget);
 
     // Fermeture DEPUIS les Paramètres : l'espace, masqué, a mis ses flux
