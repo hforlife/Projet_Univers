@@ -26,6 +26,7 @@ import 'package:projet_univers/features/espace/domain/vue_ensemble.dart';
 import 'package:projet_univers/features/espace/presentation/vue_fiches.dart';
 import 'package:projet_univers/features/graphe/application/graphe_providers.dart';
 import 'package:projet_univers/features/graphe/application/moteur_graphe.dart';
+import 'package:projet_univers/features/graphe/data/graphe_repository.dart';
 import 'package:projet_univers/features/graphe/domain/camera_graphe.dart';
 import 'package:projet_univers/features/graphe/domain/dispositions_graphe.dart';
 import 'package:projet_univers/features/graphe/domain/graphe_donnees.dart';
@@ -35,6 +36,7 @@ import 'package:projet_univers/features/tags/domain/arbre_tags.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesGraphe {
+  static const Key toiles = Key('graphe.toiles');
   static const Key disposition = Key('graphe.disposition');
   static Key relation(String code) => Key('graphe.relation.$code');
   static const Key liens = Key('graphe.liens');
@@ -301,6 +303,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
   Map<String, Color> _couleursTypes(RegistreTypes registre) => <String, Color>{
     for (final TypeFiche t in registre.types)
       t.code: ApparenceFiche.couleur(context, t),
+    GrapheRepository.typeToile: Theme.of(context).colorScheme.primary,
   };
 
   @override
@@ -991,6 +994,14 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
                   (bool v) => setState(() => _tailleLiens = v),
                 ),
                 (
+                  ClesGraphe.toiles,
+                  ref.watch(toilesDansGrapheProvider),
+                  l10n.grapheToiles,
+                  (bool _) => unawaited(
+                    ref.read(toilesDansGrapheProvider.notifier).basculer(),
+                  ),
+                ),
+                (
                   ClesGraphe.orphelines,
                   _orphelines,
                   l10n.grapheOrphelines,
@@ -1063,7 +1074,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
           Row(
             children: <Widget>[
               Medaillon(
-                couleur: ApparenceFiche.couleur(context, t),
+                couleur: couleurNoeud(context, t, n),
                 texte: n.titre,
                 taille: 44,
               ),
@@ -1074,10 +1085,10 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
                   children: <Widget>[
                     Text(n.titre, style: theme.textTheme.titleMedium),
                     Text(
-                      '${ApparenceFiche.libelleType(l10n, t)} · '
+                      '${libelleNoeud(l10n, t, n)} · '
                       '${l10n.grapheLiensNombre(_affiche.degres[i])}',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: ApparenceFiche.couleur(context, t),
+                        color: couleurNoeud(context, t, n),
                       ),
                     ),
                   ],
@@ -1438,6 +1449,17 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
                 label: '${valeur.round()}',
                 onChanged: (double v) => maj(() => valeur = v),
               ),
+              Consumer(
+                builder: (BuildContext context, WidgetRef ref, _) =>
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.grapheToiles),
+                      value: ref.watch(toilesDansGrapheProvider),
+                      onChanged: (_) => unawaited(
+                        ref.read(toilesDansGrapheProvider.notifier).basculer(),
+                      ),
+                    ),
+              ),
             ],
           ),
           actions: <Widget>[
@@ -1587,7 +1609,7 @@ class _CarteNoeud extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Medaillon(
-              couleur: ApparenceFiche.couleur(context, t),
+              couleur: couleurNoeud(context, t, noeud),
               texte: noeud.titre,
               taille: 40,
             ),
@@ -1602,7 +1624,7 @@ class _CarteNoeud extends StatelessWidget {
                     style: theme.textTheme.titleSmall,
                   ),
                   Text(
-                    '${ApparenceFiche.libelleType(l10n, t)} · '
+                    '${libelleNoeud(l10n, t, noeud)} · '
                     '${l10n.grapheLiensNombre(degre)}',
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
@@ -1655,3 +1677,15 @@ class _PeintreTrait extends CustomPainter {
   bool shouldRepaint(_PeintreTrait old) =>
       old.couleur != couleur || old.pointille != pointille;
 }
+
+/// Couleur d'un nœud : celle de son type, ou l'accent pour une toile.
+Color couleurNoeud(BuildContext context, TypeFiche t, NoeudGraphe n) =>
+    n.type == GrapheRepository.typeToile
+    ? Theme.of(context).colorScheme.primary
+    : ApparenceFiche.couleur(context, t);
+
+/// Libellé du type d'un nœud (« Toile » pour une toile).
+String libelleNoeud(AppLocalizations l10n, TypeFiche t, NoeudGraphe n) =>
+    n.type == GrapheRepository.typeToile
+    ? l10n.grapheToile
+    : ApparenceFiche.libelleType(l10n, t);

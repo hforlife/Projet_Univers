@@ -12,6 +12,7 @@ import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/graphe/application/moteur_graphe.dart';
 import 'package:projet_univers/features/graphe/data/graphe_repository.dart';
 import 'package:projet_univers/features/graphe/domain/graphe_donnees.dart';
+import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'graphe_providers.g.dart';
@@ -25,7 +26,35 @@ Future<GrapheDonnees> grapheCoffre(Ref ref) async {
     coffreOuvertControleurProvider.select((CoffreOuvert? o) => o?.index),
   );
   if (index == null) return GrapheDonnees.vide();
-  return await GrapheRepository(index).charger(fiches);
+  // Les toiles changent aussi le graphe quand elles y figurent.
+  final bool avecToiles = ref.watch(toilesDansGrapheProvider);
+  if (avecToiles) ref.watch(toilesIndexeesProvider);
+  return await GrapheRepository(index).charger(fiches, avecToiles: avecToiles);
+}
+
+/// Afficher les toiles comme des nœuds du graphe (préférence locale).
+@Riverpod(keepAlive: true)
+class ToilesDansGraphe extends _$ToilesDansGraphe {
+  static const String cle = 'graphe.toiles';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(cle) ?? false;
+
+  Future<void> basculer() async {
+    state = !state;
+    try {
+      await ref.read(sharedPreferencesProvider).setBool(cle, state);
+    } on Object catch (erreur, pile) {
+      JournalErreurs.consigner(
+        EchecPreferences(
+          message: 'Préférence du graphe non enregistrée.',
+          cle: cle,
+          cause: erreur,
+          pileAppels: pile,
+        ),
+      );
+    }
+  }
 }
 
 /// Fabrique du moteur de simulation (remplaçable dans les tests).

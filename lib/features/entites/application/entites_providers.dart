@@ -25,6 +25,7 @@ import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/espace/domain/vue_ensemble.dart';
 import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
 import 'package:projet_univers/features/toiles/application/toiles_service.dart';
+import 'package:projet_univers/features/toiles/domain/resume_toile.dart';
 import 'package:projet_univers/features/toiles/domain/toile.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -227,6 +228,25 @@ RequetesLiens? requetesLiens(Ref ref) {
 Stream<List<NomFiche>> nomsFiches(Ref ref) =>
     ref.watch(requetesLiensProvider)?.noms() ??
     Stream<List<NomFiche>>.value(const <NomFiche>[]);
+
+/// Tout ce qu'un `[[lien]]` peut viser : les fiches (titres et alias),
+/// puis les toiles (`[[Alliances]]` ou, comme Obsidian,
+/// `[[Alliances.canvas]]`).
+@riverpod
+List<NomFiche> nomsLiables(Ref ref) => <NomFiche>[
+  ...?ref.watch(nomsFichesProvider).value,
+  for (final ResumeToile t
+      in ref.watch(toilesIndexeesProvider).value ??
+          const <ResumeToile>[]) ...<NomFiche>[
+    NomFiche(nom: t.titre, titre: t.titre, chemin: t.chemin),
+    NomFiche(
+      nom: '${t.titre}${Toile.extension}',
+      titre: t.titre,
+      chemin: t.chemin,
+      estAlias: true,
+    ),
+  ],
+];
 
 /// Fiches qui citent la fiche [id].
 @riverpod

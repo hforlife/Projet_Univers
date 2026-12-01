@@ -87,8 +87,8 @@ class _PaletteCommandesState extends ConsumerState<PaletteCommandes> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<NomFiche> noms =
-        ref.watch(nomsFichesProvider).value ?? const <NomFiche>[];
+    // Fiches et toiles : un lien peut viser l'une ou l'autre.
+    final List<NomFiche> noms = ref.watch(nomsLiablesProvider);
     final List<ChoixPalette> elements = PaletteCommandes.elements(
       _saisie,
       noms,
@@ -162,7 +162,9 @@ class _PaletteCommandesState extends ConsumerState<PaletteCommandes> {
                     String? detail,
                   ) = switch (e) {
                     OuvrirFiche(:final NomFiche nom) => (
-                      Icons.description_outlined,
+                      nom.chemin.endsWith('.canvas')
+                          ? Icons.gesture
+                          : Icons.description_outlined,
                       nom.nom,
                       nom.estAlias ? nom.titre : nom.chemin,
                     ),

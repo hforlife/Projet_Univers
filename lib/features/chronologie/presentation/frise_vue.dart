@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -23,6 +24,7 @@ import 'package:projet_univers/features/chronologie/domain/camera_frise.dart';
 import 'package:projet_univers/features/chronologie/domain/couloirs.dart';
 import 'package:projet_univers/features/chronologie/domain/graduations.dart';
 import 'package:projet_univers/features/chronologie/presentation/peintre_frise.dart';
+import 'package:projet_univers/features/chronologie/presentation/svg_frise.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
@@ -32,6 +34,7 @@ import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
+import 'package:projet_univers/features/export/application/export_visuel.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesFrise {
@@ -43,6 +46,7 @@ abstract final class ClesFrise {
   static const Key titreNouveau = Key('frise.titreNouveau');
   static const Key creer = Key('frise.creer');
   static const Key confirmer = Key('frise.confirmer');
+  static const Key exporter = Key('frise.exporter');
 }
 
 /// Couleur des éléments.
@@ -146,19 +150,115 @@ class FriseVueState extends ConsumerState<FriseVue> {
 
   void _toutVoir(List<ElementFrise> elements) {
     if (elements.isEmpty || _taille.isEmpty) return;
+    camera = cameraTout(elements, _largeurTemps);
+  }
+
+  /// Vue où tous les [elements] tiennent dans [largeur] pixels : 30 px de
+  /// marge à gauche, la place d'une étiquette à droite.
+  static CameraFrise cameraTout(List<ElementFrise> elements, double largeur) {
+    if (elements.isEmpty) return const CameraFrise();
     final int debut = elements
         .map((ElementFrise e) => e.debut)
         .reduce(math.min);
     final int fin = elements.map((ElementFrise e) => e.fin).reduce(math.max);
-    // Marges : 30 px à gauche, la place d'une étiquette à droite.
     const double gauche = 30;
     const double droite = MesuresFrise.largeurEtiquetteMax + 20;
-    final double utile = math.max(100, _largeurTemps - gauche - droite);
+    final double utile = math.max(100, largeur - gauche - droite);
     final double jpp = (math.max(1, fin + 1 - debut) / utile).clamp(
       CameraFrise.minJoursParPixel,
       CameraFrise.maxJoursParPixel,
     );
-    camera = CameraFrise(origine: debut - gauche * jpp, joursParPixel: jpp);
+    return CameraFrise(origine: debut - gauche * jpp, joursParPixel: jpp);
+  }
+
+  // Dernier état dessiné (pour l'export).
+  List<Couloir> _couloirs = const <Couloir>[];
+  List<ElementFrise> _elementsAffiches = const <ElementFrise>[];
+  Calendrier _calendrierAffiche0 = Calendrier.gregorien;
+  Color Function(ElementFrise e) _couleurDe = (_) => const Color(0xFFF28A4B);
+  Color Function(Couloir c) _couleurCouloir = (_) => const Color(0xFF9597A2);
+
+  /// Export PNG, SVG ou PDF de la vue, ou de toute la frise (tous les
+  /// couloirs, toute l'étendue des dates).
+  Future<void> _exporter() async {
+    final (FormatExport, ZoneExport)? choix = await ExportVisuel.choisir(
+      context,
+    );
+    if (choix == null || !mounted) return;
+    final CatalogueCalendriers catalogue = ref.read(
+      catalogueCalendriersProvider,
+    );
+    final PaletteUnivers p = StyleUnivers.de(context).palette;
+    final TextStyle style = Theme.of(context).textTheme.labelSmall!
+        .copyWith(color: p.texte);
+    final String nom = AppLocalizations.of(context).sectionChronologie;
+    final bool tout = choix.$2 == ZoneExport.tout;
+    final double libelles = _largeurLibelles;
+    final Size taille = tout
+        ? Size(
+            math.max(1600, _taille.width),
+            MesuresFrise.haut +
+                _couloirs.length *
+                    MesuresFrise.hauteurCouloir(
+                      _couloirs.length == 1
+                          ? 20
+                          : MesuresFrise.lignesParCouloir,
+                    ),
+          )
+        : _taille;
+    final CameraFrise cam = tout
+        ? cameraTout(_elementsAffiches, taille.width - libelles)
+        : camera;
+    final Uint8List octets;
+    if (choix.$1 == FormatExport.svg) {
+      octets = Uint8List.fromList(
+        utf8.encode(
+          SvgFrise.generer(
+            couloirs: _couloirs,
+            camera: cam,
+            taille: taille,
+            calendrier: _calendrierAffiche0,
+            catalogue: catalogue,
+            couleurDe: _couleurDe,
+            couleurCouloir: _couleurCouloir,
+            palette: p,
+            largeurLibelles: libelles,
+          ),
+        ),
+      );
+    } else {
+      final CacheTextesFrise cache = CacheTextesFrise();
+      final PeintreFrise peintre = PeintreFrise(
+        couloirs: _couloirs,
+        camera: cam,
+        calendrier: _calendrierAffiche0,
+        catalogue: catalogue,
+        couleurDe: _couleurDe,
+        couleurCouloir: _couleurCouloir,
+        palette: p,
+        style: style,
+        cache: cache,
+        placement: PlacementFrise(),
+        largeurLibelles: libelles,
+        decalageY: tout ? 0 : _decalageY,
+      );
+      final Uint8List png = await ExportVisuel.png(
+        taille: taille,
+        dessiner: peintre.paint,
+      );
+      cache.vider();
+      octets = choix.$1 == FormatExport.pdf
+          ? await ExportVisuel.pdf(png, taille, titre: nom)
+          : png;
+    }
+    if (!mounted) return;
+    await ExportVisuel.enregistrer(
+      context,
+      ref,
+      nom: nom,
+      format: choix.$1,
+      octets: octets,
+    );
   }
 
   void _zoomer(double facteur, double xEcran) => setState(() {
@@ -388,6 +488,12 @@ class FriseVueState extends ConsumerState<FriseVue> {
       _toutVoir(elements);
     }
 
+    _couloirs = couloirs;
+    _elementsAffiches = elements;
+    _calendrierAffiche0 = calendrier;
+    _couleurDe = couleurDe;
+    _couleurCouloir = couleurCouloir;
+
     final ElementFrise? choisi = <ElementFrise>[
       for (final ElementFrise e in elements)
         if (e.cle == _selection) e,
@@ -520,6 +626,14 @@ class FriseVueState extends ConsumerState<FriseVue> {
                     ],
                     onChanged: (String? v) => setState(() => _calendrier = v),
                   ),
+                IconButton(
+                  key: ClesFrise.exporter,
+                  tooltip: l10n.exportVisuelMenu,
+                  icon: const Icon(Icons.ios_share),
+                  onPressed: elements.isEmpty
+                      ? null
+                      : () => unawaited(_exporter()),
+                ),
                 ...widget.actions,
               ],
             ),

@@ -546,7 +546,11 @@ class IndexeurFiches {
       await index.delete(index.aliasEntites).go();
       await index.delete(index.entites).go();
       await index.delete(index.tags).go();
-      await index.customStatement('DELETE FROM ${IndexCoffre.tableRecherche}');
+      // Les toiles (« toile:… ») ont leurs propres lignes : gardées.
+      await index.customStatement(
+        'DELETE FROM ${IndexCoffre.tableRecherche} '
+        "WHERE entite_id NOT LIKE 'toile:%'",
+      );
     });
     return await synchroniser(depot);
   }

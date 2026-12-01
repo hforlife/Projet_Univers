@@ -2319,5 +2319,62 @@
   "friseTypes": "Types",
   "@friseTypes": {
     "description": "Frise chronologique."
+  },
+  "grapheToiles": "Afficher les toiles",
+  "@grapheToiles": {
+    "description": "Graphe : toiles comme nœuds."
+  },
+  "grapheToile": "Toile",
+  "@grapheToile": {
+    "description": "Graphe : type d’un nœud toile."
+  },
+  "exportVisuelTitre": "Exporter",
+  "@exportVisuelTitre": {
+    "description": "Export visuel."
+  },
+  "exportVisuelFormat": "Format",
+  "@exportVisuelFormat": {
+    "description": "Export visuel."
+  },
+  "exportVisuelZone": "Contenu",
+  "@exportVisuelZone": {
+    "description": "Export visuel."
+  },
+  "exportVisuelTout": "Tout",
+  "@exportVisuelTout": {
+    "description": "Export visuel."
+  },
+  "exportVisuelVisible": "La vue actuelle",
+  "@exportVisuelVisible": {
+    "description": "Export visuel."
+  },
+  "exportVisuelAction": "Exporter",
+  "@exportVisuelAction": {
+    "description": "Export visuel."
+  },
+  "exportVisuelAidePng": "Une image, pour partager ou imprimer.",
+  "@exportVisuelAidePng": {
+    "description": "Export visuel."
+  },
+  "exportVisuelAideSvg": "Une image vectorielle, nette à toutes les tailles, modifiable dans Inkscape ou Illustrator.",
+  "@exportVisuelAideSvg": {
+    "description": "Export visuel."
+  },
+  "exportVisuelAidePdf": "Un document d’une page, à la taille du contenu.",
+  "@exportVisuelAidePdf": {
+    "description": "Export visuel."
+  },
+  "exportVisuelFait": "Exporté : {chemin}",
+  "@exportVisuelFait": {
+    "description": "Export visuel.",
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  },
+  "exportVisuelMenu": "Exporter (PNG, SVG, PDF)…",
+  "@exportVisuelMenu": {
+    "description": "Export visuel."
   }
 }

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/calendriers/application/calendriers_providers.dart';
 import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
@@ -22,12 +25,14 @@ import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/panneaux_liens.dart';
+import 'package:projet_univers/features/export/application/export_visuel.dart';
 import 'package:projet_univers/features/export/application/preparation_pdf.dart';
 import 'package:projet_univers/features/toiles/application/editeur_toile.dart';
 import 'package:projet_univers/features/toiles/application/generateur_toiles.dart';
 import 'package:projet_univers/features/toiles/application/relations_toile_service.dart';
 import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
 import 'package:projet_univers/features/toiles/application/toiles_service.dart';
+import 'package:projet_univers/features/toiles/data/svg_toile.dart';
 import 'package:projet_univers/features/toiles/domain/connexion_toile.dart';
 import 'package:projet_univers/features/toiles/domain/donnees_carte_fiche.dart';
 import 'package:projet_univers/features/toiles/domain/element_toile.dart';
@@ -320,6 +325,50 @@ class _ToileScreenState extends ConsumerState<ToileScreen> {
     }
   }
 
+  /// Export PNG, SVG ou PDF de la vue ou de toute la toile.
+  Future<void> _exporter() async {
+    final EditeurToile? e = _editeur;
+    final EditeurToileVueState? vue = _vue.currentState;
+    if (e == null || vue == null) return;
+    final (FormatExport, ZoneExport)? choix = await ExportVisuel.choisir(
+      context,
+    );
+    if (choix == null || !mounted) return;
+    e.deselectionner();
+    final Rect zone = vue.zoneExport(choix.$2);
+    final String titre = Toile.titreDe(widget.chemin);
+    final RessourcesToile? ressources = _ressources;
+    final Uint8List octets = switch (choix.$1) {
+      FormatExport.svg => Uint8List.fromList(
+        utf8.encode(
+          SvgToile.generer(
+            e.toile,
+            zone: zone,
+            palette: StyleUnivers.de(context).palette,
+            fiche: ressources?.fiche,
+            // Chemins des images relatifs au coffre : le SVG les retrouve
+            // s'il est enregistré à la racine du coffre.
+            cheminImage: (String f) => f,
+          ),
+        ),
+      ),
+      FormatExport.png => await vue.png(zone),
+      FormatExport.pdf => await ExportVisuel.pdf(
+        await vue.png(zone),
+        zone.size,
+        titre: titre,
+      ),
+    };
+    if (!mounted) return;
+    await ExportVisuel.enregistrer(
+      context,
+      ref,
+      nom: titre,
+      format: choix.$1,
+      octets: octets,
+    );
+  }
+
   // --- Ajouts -------------------------------------------------------------
 
   void _poserFiche(ResumeFiche f, Offset monde) {
@@ -400,7 +449,16 @@ class _ToileScreenState extends ConsumerState<ToileScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(Toile.titreDe(widget.chemin)),
-        actions: <Widget>[if (e != null) _EtatSauvegarde(editeur: e)],
+        actions: <Widget>[
+          if (e != null) _EtatSauvegarde(editeur: e),
+          if (e != null)
+            IconButton(
+              key: const Key('toile.exporter'),
+              tooltip: l10n.exportVisuelMenu,
+              icon: const Icon(Icons.ios_share),
+              onPressed: () => unawaited(_exporter()),
+            ),
+        ],
       ),
       body: FondUnivers(
         intensite: 0.4,

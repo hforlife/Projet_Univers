@@ -46,4 +46,13 @@ class PlateformeFactice implements PlateformeCoffres {
   @override
   Future<String?> choisirDestinationPdf({required String nomSuggere}) async =>
       destinationPdf;
+
+  /// Destination renvoyée pour une image (PNG ou SVG).
+  String? destinationImage;
+
+  @override
+  Future<String?> choisirDestinationImage({
+    required String nomSuggere,
+    required String extension,
+  }) async => destinationImage;
 }

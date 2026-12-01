@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/theme/style_univers.dart';
+import 'package:projet_univers/features/export/application/export_visuel.dart';
 import 'package:projet_univers/features/toiles/application/editeur_toile.dart';
 import 'package:projet_univers/features/toiles/domain/camera_toile.dart';
 import 'package:projet_univers/features/toiles/domain/connexion_toile.dart';
@@ -91,6 +93,53 @@ class EditeurToileVue extends StatefulWidget {
 }
 
 class EditeurToileVueState extends State<EditeurToileVue> {
+  /// Partie du plan à exporter : la vue à l'écran, ou toute la toile.
+  Rect zoneExport(ZoneExport zone) {
+    final Rect vue = camera.value.visible(_taille);
+    if (zone == ZoneExport.visible) return vue;
+    return GeometrieToile.bornes(widget.editeur.toile.elements)?.inflate(60) ??
+        vue;
+  }
+
+  /// Rendu PNG de [zone] (le plan, à l'échelle 1, borné à
+  /// [ExportVisuel.coteMax]).
+  Future<Uint8List> png(Rect zone) {
+    final double e = math.min(
+      1,
+      ExportVisuel.coteMax / math.max(zone.width, zone.height),
+    );
+    final Size taille = Size(zone.width * e, zone.height * e);
+    final ValueNotifier<CameraToile> cam = ValueNotifier<CameraToile>(
+      CameraToile(echelle: e, decalage: -zone.topLeft * e),
+    );
+    final CacheRenduToile cache = CacheRenduToile();
+    final PeintreToile peintre = PeintreToile(
+      editeur: widget.editeur,
+      camera: cam,
+      style: StyleUnivers.de(context),
+      textes: Theme.of(context).textTheme,
+      cache: cache,
+      ressources: widget.ressources,
+      repaint: cam,
+    );
+    // Le cache met en page quelques textes par image : on « dessine » à
+    // blanc jusqu'à ce que tous soient prêts.
+    for (int i = 0; i < 400; i++) {
+      final ui.PictureRecorder r = ui.PictureRecorder();
+      peintre.paint(Canvas(r), taille);
+      r.endRecording().dispose();
+      if (!cache.enRetard) break;
+    }
+    return ExportVisuel.png(
+      taille: taille,
+      densite: e < 1 ? 1 : 2,
+      dessiner: peintre.paint,
+    ).whenComplete(() {
+      cam.dispose();
+      cache.dispose();
+    });
+  }
+
   final ValueNotifier<CameraToile> camera = ValueNotifier<CameraToile>(
     const CameraToile(),
   );

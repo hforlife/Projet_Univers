@@ -10,6 +10,7 @@ import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
 import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
+import 'package:projet_univers/features/recherche/data/recherche_repository.dart';
 import 'package:projet_univers/features/recherche/domain/resultat_recherche.dart';
 
 /// Texte dont les passages marqués ([Surlignage]) sont mis en évidence.
@@ -121,11 +122,14 @@ class _RechercheVueState extends ConsumerState<RechercheVue> {
                   code: r.type,
                   cheminRelatif: r.chemin,
                 );
+                final bool toile = r.type == RechercheRepository.typeToile;
                 return ListTile(
                   key: ValueKey<String>('resultat-${r.id}'),
                   leading: Icon(
-                    ApparenceFiche.icone(type),
-                    color: ApparenceFiche.couleur(context, type),
+                    toile ? Icons.gesture : ApparenceFiche.icone(type),
+                    color: toile
+                        ? theme.colorScheme.primary
+                        : ApparenceFiche.couleur(context, type),
                   ),
                   title: TexteSurligne(
                     r.titreSurligne,

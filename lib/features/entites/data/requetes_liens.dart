@@ -176,11 +176,16 @@ class RequetesLiens {
   /// Nombre de liens et de relations qui ne mènent à aucune fiche.
   Stream<int> liensCasses() => index
       .customSelect(
-        'SELECT (SELECT COUNT(*) FROM liens WHERE cible_id IS NULL) + '
+        // Un lien vers une toile ([[Alliances]], [[Alliances.canvas]])
+        // n'est pas cassé.
+        'SELECT (SELECT COUNT(*) FROM liens WHERE cible_id IS NULL '
+        'AND lower(cible_texte) NOT IN (SELECT lower(titre) FROM toiles '
+        "UNION SELECT lower(titre) || '.canvas' FROM toiles)) + "
         '(SELECT COUNT(*) FROM relations WHERE cible_id IS NULL) AS n',
         readsFrom: <ResultSetImplementation<Object, Object?>>{
           index.liens,
           index.relations,
+          index.toiles,
         },
       )
       .watchSingle()

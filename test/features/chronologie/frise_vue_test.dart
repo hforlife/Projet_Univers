@@ -24,6 +24,8 @@ import 'package:projet_univers/features/entites/domain/entite.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/plateforme_factice.dart';
+
 const Calendrier kalaba = Calendrier(
   code: 'kalaba',
   nom: 'Kalaba',
@@ -82,6 +84,10 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
+  final PlateformeFactice plateforme = PlateformeFactice(
+    dossierParDefaut: Directory.systemTemp.path,
+  );
+
   Future<void> monter(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1400, 800);
     tester.view.devicePixelRatio = 1;
@@ -102,6 +108,7 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          plateformeCoffresProvider.overrideWithValue(plateforme),
           coffreOuvertControleurProvider.overrideWith(
             () => ControleurFactice(ouvert),
           ),
@@ -217,6 +224,28 @@ void main() {
     final String texte = await tester.runAsync(f.readAsString) ?? '';
     expect(texte, contains('date_debut:'));
     expect(texte, contains(RegExp(r'annee: 1[45]\d\d')));
+    await demonter(tester);
+  });
+
+  testWidgets('exporter la frise en SVG', (WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await evenement('Bataille de Kirina', const DateUnivers(annee: 1235));
+      await evenement('Fondation', const DateUnivers(annee: 1100));
+    });
+    final String sortie = p.join(dossier.path, 'frise.svg');
+    plateforme.destinationImage = sortie;
+    await monter(tester);
+    await tester.tap(find.byKey(ClesFrise.exporter));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SVG'));
+    await tester.tap(find.byKey(const Key('export.valider')));
+    await laisserTravailler(tester, fois: 10);
+    final String svg =
+        await tester.runAsync(() => File(sortie).readAsString()) ?? '';
+    expect(svg, startsWith('<?xml'));
+    expect(svg, contains('Bataille de Kirina'));
+    expect(svg, contains('Fondation'));
+    expect(find.textContaining('Exporté'), findsOneWidget);
     await demonter(tester);
   });
 }

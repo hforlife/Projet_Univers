@@ -483,8 +483,8 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       }
     });
     final RegistreTypes registre = ref.watch(registreTypesProvider);
-    final List<NomFiche> noms =
-        ref.watch(nomsFichesProvider).value ?? const <NomFiche>[];
+    // Fiches et toiles : un lien peut viser l'une ou l'autre.
+    final List<NomFiche> noms = ref.watch(nomsLiablesProvider);
     final Entite? fiche = _fiche;
     final Failure? erreur = _erreur;
 

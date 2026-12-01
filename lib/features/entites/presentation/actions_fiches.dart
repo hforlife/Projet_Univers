@@ -19,6 +19,8 @@ import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
+import 'package:projet_univers/features/toiles/domain/toile.dart';
+import 'package:projet_univers/features/toiles/presentation/toiles_vue.dart';
 
 /// Parcours déclenchés depuis l'espace de travail.
 abstract final class ActionsFiches {
@@ -28,7 +30,13 @@ abstract final class ActionsFiches {
 
   /// Ouvre la fiche [chemin] : dans un onglet de l'espace sur grand écran,
   /// dans un nouvel écran sinon.
+  ///
+  /// Un chemin de toile (`.canvas`) ouvre la toile.
   static Future<void> ouvrir(BuildContext context, String chemin) async {
+    if (chemin.toLowerCase().endsWith(Toile.extension)) {
+      ActionsToiles.ouvrir(context, chemin);
+      return;
+    }
     if (MediaQuery.sizeOf(context).width >= largeurOnglets) {
       ProviderScope.containerOf(
         context,
@@ -85,8 +93,8 @@ abstract final class ActionsFiches {
     WidgetRef ref,
     String nom,
   ) async {
-    final List<NomFiche> noms =
-        ref.read(nomsFichesProvider).value ?? const <NomFiche>[];
+    // Fiches, puis toiles.
+    final List<NomFiche> noms = ref.read(nomsLiablesProvider);
     final String? chemin = cheminPourNom(noms, nom);
     if (chemin != null) {
       await ouvrir(context, chemin);

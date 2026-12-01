@@ -36,6 +36,13 @@ abstract interface class PlateformeCoffres {
 
   /// Demande où enregistrer un PDF ; `null` s'il annule.
   Future<String?> choisirDestinationPdf({required String nomSuggere});
+
+  /// Demande où enregistrer une image (`png` ou `svg`) ; `null` s'il
+  /// annule.
+  Future<String?> choisirDestinationImage({
+    required String nomSuggere,
+    required String extension,
+  });
 }
 
 /// Implémentation réelle (file_selector + path_provider).
@@ -126,6 +133,29 @@ class PlateformeCoffresSysteme implements PlateformeCoffres {
     final FileSaveLocation? emplacement = await getSaveLocation(
       suggestedName: nomSuggere,
       acceptedTypeGroups: const <XTypeGroup>[_pdf],
+    );
+    return emplacement?.path;
+  }
+
+  @override
+  Future<String?> choisirDestinationImage({
+    required String nomSuggere,
+    required String extension,
+  }) async {
+    final FileSaveLocation? emplacement = await getSaveLocation(
+      suggestedName: nomSuggere,
+      acceptedTypeGroups: <XTypeGroup>[
+        XTypeGroup(
+          label: extension.toUpperCase(),
+          extensions: <String>[extension],
+          mimeTypes: <String>[
+            if (extension == 'svg') 'image/svg+xml' else 'image/$extension',
+          ],
+          uniformTypeIdentifiers: <String>[
+            if (extension == 'svg') 'public.svg-image' else 'public.png',
+          ],
+        ),
+      ],
     );
     return emplacement?.path;
   }

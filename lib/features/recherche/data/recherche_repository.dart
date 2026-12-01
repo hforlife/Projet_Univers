@@ -12,6 +12,9 @@ class RechercheRepository {
   /// trouvé dans le titre compte bien plus que dans le texte.
   static const String _poids = '0.0, 10.0, 1.0, 3.0';
 
+  /// Type des résultats qui sont des toiles.
+  static const String typeToile = 'toile';
+
   /// Nombre de mots autour des termes dans un extrait.
   static const int _motsExtrait = 14;
 
@@ -35,15 +38,19 @@ class RechercheRepository {
           '  SELECT rowid AS r, bm25($t, $_poids) AS score FROM $t'
           '  WHERE $t MATCH ?1 ORDER BY score LIMIT ?2 '
           ') '
-          'SELECT e.id AS id, e.titre AS titre, e.chemin AS chemin, '
-          'e.type AS type, m.score AS score, '
+          // Une fiche (jointe à `entites`) ou une toile (« toile:<chemin> »).
+          'SELECT COALESCE(e.id, $t.entite_id) AS id, '
+          'COALESCE(e.titre, $t.titre) AS titre, '
+          'COALESCE(e.chemin, substr($t.entite_id, 7)) AS chemin, '
+          "COALESCE(e.type, '$typeToile') AS type, m.score AS score, "
           "highlight($t, 1, '$d', '$f') AS titre_hl, "
           "snippet($t, 2, '$d', '$f', '…', $_motsExtrait) AS extrait, "
           "snippet($t, 3, '$d', '$f', '…', $_motsExtrait) AS extrait_champs "
           'FROM meilleurs m '
           'JOIN $t ON $t.rowid = m.r '
-          'JOIN entites e ON e.id = $t.entite_id '
+          'LEFT JOIN entites e ON e.id = $t.entite_id '
           'WHERE $t MATCH ?1 '
+          "AND (e.id IS NOT NULL OR $t.entite_id LIKE 'toile:%') "
           'ORDER BY m.score',
           variables: <Variable<Object>>[
             Variable<String>(requete),

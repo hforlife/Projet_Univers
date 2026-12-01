@@ -57,6 +57,21 @@ class IndexeurToiles {
           index.toileElements,
         )..where(($ToileElementsTable t) => t.toileId.equals(id))).go();
       }
+      // Recherche plein texte : la toile, sous l'id « toile:<chemin> ».
+      await index.customStatement(
+        'DELETE FROM ${IndexCoffre.tableRecherche} WHERE entite_id = ?',
+        <Object?>[idRecherche(chemin)],
+      );
+      await index.customStatement(
+        'INSERT INTO ${IndexCoffre.tableRecherche} '
+        '(entite_id, titre, contenu, champs) VALUES (?, ?, ?, ?)',
+        <Object?>[
+          idRecherche(chemin),
+          Toile.titreDe(chemin),
+          texteRecherche(toile),
+          '',
+        ],
+      );
       await index.batch((Batch b) {
         b.insertAll(index.toileElements, <ToileElementsCompanion>[
           for (final ElementToile e in toile.elements)
@@ -77,6 +92,24 @@ class IndexeurToiles {
     if (resoudre) await resoudreFiches();
   }
 
+  /// Préfixe des toiles dans la table de recherche (les fiches y sont
+  /// sous leur ULID, sans préfixe).
+  static const String prefixeRecherche = 'toile:';
+
+  static String idRecherche(String chemin) => '$prefixeRecherche$chemin';
+
+  /// Texte cherchable d'une toile : cartes texte, noms des groupes,
+  /// liens web.
+  static String texteRecherche(Toile t) => <String>[
+    for (final ElementToile e in t.elements)
+      switch (e) {
+        ElementTexte(:final String texte) => texte,
+        ElementGroupe(:final String? libelle) => libelle ?? '',
+        ElementLien(:final String url) => url,
+        _ => '',
+      },
+  ].where((String x) => x.trim().isNotEmpty).join('\n');
+
   static String? _fichierDe(ElementToile e) => switch (e) {
     ElementFichier(:final String fichier) => fichier,
     ElementImage(:final String fichier) => fichier,
@@ -88,9 +121,15 @@ class IndexeurToiles {
   )..where(($ToilesTable t) => t.chemin.equals(chemin))).getSingleOrNull();
 
   /// Retire la toile [chemin] de l'index (ses éléments suivent).
-  Future<void> retirer(String chemin) => (index.delete(
-    index.toiles,
-  )..where(($ToilesTable t) => t.chemin.equals(chemin))).go();
+  Future<void> retirer(String chemin) async {
+    await (index.delete(
+      index.toiles,
+    )..where(($ToilesTable t) => t.chemin.equals(chemin))).go();
+    await index.customStatement(
+      'DELETE FROM ${IndexCoffre.tableRecherche} WHERE entite_id = ?',
+      <Object?>[idRecherche(chemin)],
+    );
+  }
 
   /// Relie chaque carte à sa fiche : par le chemin écrit dans la toile
   /// (insensible à la casse, comme Obsidian), sinon par l'id déclaré
@@ -293,5 +332,9 @@ class IndexeurToiles {
   Future<void> vider() => index.transaction(() async {
     await index.delete(index.toileElements).go();
     await index.delete(index.toiles).go();
+    await index.customStatement(
+      'DELETE FROM ${IndexCoffre.tableRecherche} WHERE entite_id LIKE ?',
+      <Object?>['$prefixeRecherche%'],
+    );
   });
 }

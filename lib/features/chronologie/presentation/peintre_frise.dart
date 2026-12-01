@@ -73,6 +73,97 @@ class CacheTextesFrise {
   }
 }
 
+/// Un élément placé sur la frise (pixels de la vue).
+typedef ElementPlace = ({
+  ElementFrise element,
+  int couloir,
+
+  /// Point (cercle) ou barre (rectangle) de l'élément.
+  Rect zone,
+  bool barre,
+  double yc,
+
+  /// Début de son étiquette ; [place] : elle a la place d'être écrite.
+  double xEtiquette,
+  bool place,
+});
+
+/// Placement des éléments : chacun prend la première ligne libre de son
+/// couloir (sinon la moins occupée), étiquette comprise. Partagé par
+/// l'écran et l'export SVG : les deux placent pareil.
+abstract final class PlacementsFrise {
+  static List<ElementPlace> calculer({
+    required List<Couloir> couloirs,
+    required CameraFrise camera,
+    required Size taille,
+    required double largeurLibelles,
+    required double Function(ElementFrise e) largeurEtiquette,
+    double decalageY = 0,
+    (String, double)? deplacement,
+  }) {
+    final double l = largeurLibelles;
+    final int lignes = MesuresFrise.lignes(couloirs.length, taille.height);
+    final double hc = MesuresFrise.hauteurCouloir(lignes);
+    final List<ElementPlace> r = <ElementPlace>[];
+    for (int ic = 0; ic < couloirs.length; ic++) {
+      final double y0 = MesuresFrise.haut + ic * hc - decalageY;
+      if (y0 > taille.height || y0 + hc < MesuresFrise.haut) continue;
+      final List<double> fins = List<double>.filled(
+        lignes,
+        double.negativeInfinity,
+      );
+      for (final ElementFrise e in couloirs[ic].elements) {
+        final double delta = deplacement != null && deplacement.$1 == e.cle
+            ? deplacement.$2
+            : 0;
+        final double xa = l + camera.versEcran(e.debut + delta);
+        final double xb = l + camera.versEcran(e.fin + 1 + delta);
+        if (xb < l - MesuresFrise.largeurEtiquetteMax) continue;
+        if (xa > taille.width) break;
+        final bool barre = xb - xa >= MesuresFrise.largeurPoint;
+        final double we = largeurEtiquette(e);
+        final double fin = barre
+            ? math.max(xb, xa + 6 + we)
+            : xa + MesuresFrise.rayonPoint + 4 + we;
+        int ligne = 0;
+        for (int k = 0; k < fins.length; k++) {
+          if (fins[k] + 6 <= xa) {
+            ligne = k;
+            break;
+          }
+          if (fins[k] < fins[ligne]) ligne = k;
+        }
+        final bool place = fins[ligne] + 6 <= xa;
+        fins[ligne] = math.max(fins[ligne], fin);
+        final double yc =
+            y0 + MesuresFrise.margeCouloir + (ligne + 0.5) * MesuresFrise.ligne;
+        r.add((
+          element: e,
+          couloir: ic,
+          zone: barre
+              ? Rect.fromLTRB(
+                  xa,
+                  yc - MesuresFrise.hauteurBarre / 2,
+                  math.max(xb, xa + 2),
+                  yc + MesuresFrise.hauteurBarre / 2,
+                )
+              : Rect.fromCircle(
+                  center: Offset(xa, yc),
+                  radius: MesuresFrise.rayonPoint,
+                ),
+          barre: barre,
+          yc: yc,
+          xEtiquette: barre && xb - xa > we + 10
+              ? xa + 5
+              : (barre ? xb + 4 : xa + MesuresFrise.rayonPoint + 4),
+          place: place,
+        ));
+      }
+    }
+    return r;
+  }
+}
+
 /// Dessin de la frise : ères en bandes de fond, axe gradué, couloirs,
 /// points (jour précis) et barres (périodes), étiquettes sans
 /// chevauchement.
@@ -197,118 +288,84 @@ class PeintreFrise extends CustomPainter {
     // 3. Couloirs et éléments.
     final int lignes = MesuresFrise.lignes(couloirs.length, taille.height);
     final double hc = MesuresFrise.hauteurCouloir(lignes);
-    final Set<String>? trouves = correspondances;
-    final (String, double)? glisse = deplacement;
-    int etiquettes = 0;
     for (int ic = 0; ic < couloirs.length; ic++) {
-      final Couloir co = couloirs[ic];
-      final double y0 = MesuresFrise.haut + ic * hc - decalageY;
-      if (y0 > taille.height || y0 + hc < MesuresFrise.haut) {
-        continue;
-      }
+      final double y = MesuresFrise.haut + (ic + 1) * hc - decalageY;
+      if (y < MesuresFrise.haut || y - hc > taille.height) continue;
       canvas.drawLine(
-        Offset(l, y0 + hc),
-        Offset(taille.width, y0 + hc),
+        Offset(l, y),
+        Offset(taille.width, y),
         Paint()..color = palette.traitDiscret,
       );
-      // Fin (en px) de chaque ligne du couloir : un élément prend la
-      // première ligne libre, sinon la moins occupée.
-      final List<double> fins = List<double>.filled(
-        lignes,
-        double.negativeInfinity,
+    }
+    final Set<String>? trouves = correspondances;
+    int etiquettes = 0;
+    for (final ElementPlace x in PlacementsFrise.calculer(
+      couloirs: couloirs,
+      camera: camera,
+      taille: taille,
+      largeurLibelles: l,
+      decalageY: decalageY,
+      deplacement: deplacement,
+      largeurEtiquette: (ElementFrise e) => cache
+          .texte(e.cle, e.titre, style, MesuresFrise.largeurEtiquetteMax)
+          .width,
+    )) {
+      final ElementFrise e = x.element;
+      final TextPainter t = cache.texte(
+        e.cle,
+        e.titre,
+        style,
+        MesuresFrise.largeurEtiquetteMax,
       );
-      for (final ElementFrise e in co.elements) {
-        final double delta = glisse != null && glisse.$1 == e.cle
-            ? glisse.$2
-            : 0;
-        final double xa = l + camera.versEcran(e.debut + delta);
-        final double xb = l + camera.versEcran(e.fin + 1 + delta);
-        if (xb < l - MesuresFrise.largeurEtiquetteMax) continue;
-        if (xa > taille.width) break;
-        final bool barre = xb - xa >= MesuresFrise.largeurPoint;
-        final TextPainter t = cache.texte(
-          e.cle,
-          e.titre,
-          style,
-          MesuresFrise.largeurEtiquetteMax,
+      final Color c = couleurDe(e);
+      final bool estompe = trouves != null && !trouves.contains(e.cle);
+      final Color cc = estompe ? c.withValues(alpha: 0.2) : c;
+      final Rect zoneElement = x.zone;
+      if (x.barre) {
+        final RRect r = RRect.fromRectAndRadius(
+          zoneElement,
+          const Radius.circular(4),
         );
-        final double fin = barre
-            ? math.max(xb, xa + 6 + t.width)
-            : xa + MesuresFrise.rayonPoint + 4 + t.width;
-        int ligne = 0;
-        for (int k = 0; k < fins.length; k++) {
-          if (fins[k] + 6 <= xa) {
-            ligne = k;
-            break;
-          }
-          if (fins[k] < fins[ligne]) ligne = k;
-        }
-        final bool place = fins[ligne] + 6 <= xa;
-        fins[ligne] = math.max(fins[ligne], fin);
-
-        final double yc =
-            y0 + MesuresFrise.margeCouloir + (ligne + 0.5) * MesuresFrise.ligne;
-        final Color c = couleurDe(e);
-        final bool estompe = trouves != null && !trouves.contains(e.cle);
-        final Color cc = estompe ? c.withValues(alpha: 0.2) : c;
-        final Rect zoneElement;
-        if (barre) {
-          final RRect r = RRect.fromRectAndRadius(
-            Rect.fromLTRB(
-              xa,
-              yc - MesuresFrise.hauteurBarre / 2,
-              math.max(xb, xa + 2),
-              yc + MesuresFrise.hauteurBarre / 2,
-            ),
-            const Radius.circular(4),
-          );
-          canvas
-            ..drawRRect(
-              r,
-              Paint()..color = cc.withValues(alpha: estompe ? 0.15 : 0.35),
-            )
-            ..drawRRect(
-              r,
-              Paint()
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1.2
-                ..color = cc,
-            );
-          zoneElement = r.outerRect;
-        } else {
-          canvas.drawCircle(
-            Offset(xa, yc),
-            MesuresFrise.rayonPoint,
-            Paint()..color = cc,
-          );
-          zoneElement = Rect.fromCircle(
-            center: Offset(xa, yc),
-            radius: MesuresFrise.rayonPoint + 2,
-          );
-        }
-        if (e.cle == selection) {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              zoneElement.inflate(3),
-              const Radius.circular(6),
-            ),
+        canvas
+          ..drawRRect(
+            r,
+            Paint()..color = cc.withValues(alpha: estompe ? 0.15 : 0.35),
+          )
+          ..drawRRect(
+            r,
             Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 2
-              ..color = palette.texte,
+              ..strokeWidth = 1.2
+              ..color = cc,
           );
-        }
-        // Étiquette : dans la barre si elle y tient, sinon à droite, si
-        // la place est libre (et dans la limite par image).
-        if ((place || e.cle == selection) && etiquettes < 400 && !estompe) {
-          final double xt = barre && xb - xa > t.width + 10
-              ? xa + 5
-              : (barre ? xb + 4 : xa + MesuresFrise.rayonPoint + 4);
-          t.paint(canvas, Offset(math.max(xt, l + 2), yc - t.height / 2));
-          etiquettes++;
-        }
-        placement.zones.add((zoneElement, e));
+      } else {
+        canvas.drawCircle(
+          zoneElement.center,
+          MesuresFrise.rayonPoint,
+          Paint()..color = cc,
+        );
       }
+      if (e.cle == selection) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            zoneElement.inflate(3),
+            const Radius.circular(6),
+          ),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = palette.texte,
+        );
+      }
+      // Étiquette, si sa place est libre (et dans la limite par image).
+      if ((x.place || e.cle == selection) && etiquettes < 400 && !estompe) {
+        t.paint(
+          canvas,
+          Offset(math.max(x.xEtiquette, l + 2), x.yc - t.height / 2),
+        );
+        etiquettes++;
+      }
+      placement.zones.add((zoneElement.inflate(x.barre ? 0 : 2), e));
     }
     // 4. Axe du temps (au-dessus de tout).
     canvas
