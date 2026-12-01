@@ -9,7 +9,6 @@
 library;
 
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,9 +22,7 @@ import 'package:projet_univers/features/coffres/application/coffres_providers.da
 import 'package:projet_univers/features/coffres/data/archive_coffre.dart';
 import 'package:projet_univers/features/coffres/data/coffre_repository.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
-import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
-import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 import 'package:projet_univers/features/espace/domain/section_espace.dart';
 import 'package:projet_univers/features/espace/presentation/coque_espace.dart';
@@ -36,6 +33,7 @@ import 'package:projet_univers/features/parametres/domain/mode_theme.dart';
 import '../helpers/pump_app.dart';
 
 const String demo = 'build/demo/Démo - One Piece';
+const String kalaba = 'build/demo/Démo - Les Terres de Kalaba';
 
 Future<void> chargerPolices() async {
   Future<void> famille(String nom, List<String> fichiers) async {
@@ -111,7 +109,11 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   }
 
-  Future<void> ouvrirDemo(WidgetTester tester, ProviderContainer c) async {
+  Future<void> ouvrirDemo(
+    WidgetTester tester,
+    ProviderContainer c, {
+    String demo = demo,
+  }) async {
     await tester.runAsync(() async {
       await c
           .read(coffreOuvertControleurProvider.notifier)
@@ -217,7 +219,7 @@ void main() {
           Uri(
             path: RouteApp.toile.chemin,
             queryParameters: <String, String>{
-              RouteApp.parametreChemin: 'Toiles/Équipage.canvas',
+              RouteApp.parametreChemin: 'Toiles/Alliances.canvas',
             },
           ).toString(),
         );
@@ -248,65 +250,7 @@ void main() {
       theme: ModeTheme.sombre,
       taille: const Size(1440, 900),
       scenario: (ProviderContainer c) async {
-        // Une copie du coffre de démonstration, avec des événements datés.
-        late String copie;
-        await tester.runAsync(() async {
-          final Directory d = Directory.systemTemp.createTempSync('chrono_');
-          copie = p.join(d.path, 'One Piece');
-          await Process.run('cp', <String>['-r', demo, copie]);
-          await c.read(coffreOuvertControleurProvider.notifier).ouvrir(copie);
-          await c.read(synchronisationFichesProvider.future);
-          final EntiteService s = c.read(entiteServiceProvider)!;
-          final TypeFiche ev = c.read(registreTypesProvider).type('evenement')!;
-          final math.Random r = math.Random(3);
-          const List<(String, int, int, List<String>)> faits =
-              <(String, int, int, List<String>)>[
-                ('Siècle oublié', -900, -800, <String>[]),
-                ('Royaume ancien', -1000, -900, <String>[]),
-                ('Exécution de Roger', 1498, 1498, <String>['Gol D. Roger']),
-                ('Départ de Luffy', 1520, 1520, <String>['Monkey D. Luffy']),
-                (
-                  'Arrivée à Arlong Park',
-                  1521,
-                  1521,
-                  <String>['Monkey D. Luffy', 'Nami', 'Arlong'],
-                ),
-                (
-                  'Guerre au sommet',
-                  1522,
-                  1522,
-                  <String>['Monkey D. Luffy', 'Portgas D. Ace'],
-                ),
-                (
-                  'Entraînement de deux ans',
-                  1522,
-                  1524,
-                  <String>['Monkey D. Luffy', 'Roronoa Zoro'],
-                ),
-                ('Grande ère de la piraterie', 1498, 1524, <String>[]),
-                (
-                  'Bataille de Wano',
-                  1524,
-                  1524,
-                  <String>['Monkey D. Luffy', 'Kaido'],
-                ),
-              ];
-          for (final (String t, int a, int b, List<String> qui) in faits) {
-            await s.creer(
-              type: ev,
-              titre: t,
-              champs: <String, Object?>{
-                'date_debut': <String, Object?>{
-                  'annee': a,
-                  'mois': 1 + r.nextInt(12),
-                },
-                if (b != a) 'date_fin': <String, Object?>{'annee': b},
-                'participants': <Object?>[for (final String q in qui) '[[$q]]'],
-              },
-            );
-          }
-        });
-        await tester.pump();
+        await ouvrirDemo(tester, c, demo: kalaba);
         await aller(tester, c, RouteApp.espace.chemin);
         await tester.tap(
           find.byKey(ClesCoque.section(SectionEspace.chronologie)),
@@ -320,6 +264,30 @@ void main() {
       },
     );
   });
+
+  for (final String toile in <String>['Alliances', 'Généalogie']) {
+    testWidgets('toile $toile (Kalaba)', (WidgetTester tester) async {
+      await capturer(
+        tester,
+        nom: 'toile_${toile.toLowerCase()}',
+        theme: ModeTheme.sombre,
+        taille: const Size(1440, 900),
+        scenario: (ProviderContainer c) async {
+          await ouvrirDemo(tester, c, demo: kalaba);
+          await aller(
+            tester,
+            c,
+            Uri(
+              path: RouteApp.toile.chemin,
+              queryParameters: <String, String>{
+                RouteApp.parametreChemin: 'Toiles/$toile.canvas',
+              },
+            ).toString(),
+          );
+        },
+      );
+    });
+  }
 
   testWidgets('graphe par faction', (WidgetTester tester) async {
     await capturer(

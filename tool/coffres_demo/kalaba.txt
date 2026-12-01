@@ -1,0 +1,314 @@
+coffre: Les Terres de Kalaba
+description: Un univers original pour découvrir Projet Univers : des griots, une éclipse rouge, un masque sans visage. Calendrier inventé, toiles et chronologie compris.
+calendrier: {"code": "kalaba", "nom": "Calendrier des Griots", "jours_par_semaine": 6, "mois": [{"nom": "Harmattan", "jours": 30}, {"nom": "Semailles", "jours": 30}, {"nom": "Grandes-Pluies", "jours": 30}, {"nom": "Crues", "jours": 30}, {"nom": "Baobab", "jours": 30}, {"nom": "Récoltes", "jours": 30}, {"nom": "Lune-Rouge", "jours": 30}, {"nom": "Brumes", "jours": 30}, {"nom": "Silence", "jours": 30}, {"nom": "Forges", "jours": 30}, {"nom": "Feux", "jours": 30}, {"nom": "Retour", "jours": 30}], "eres": [{"code": "ae", "nom": "Après l'Éclipse", "abreviation": "AE", "decalage_jours": 400000}, {"code": "ao", "nom": "Avant l'Ombre", "abreviation": "AO", "decalage_jours": 400000, "decroissante": true}]}
+relation: conjoint_de | Conjoint de | conjoint_de
+
+# personnage Awa Kanté
+alias: La Tisseuse d'ombres
+tags: djeliba, heroine
+statut: vivant
+age: 24 ans
+naissance: kalaba/ae/1498/7/3
+origine: Cité de Djéliba
+affiliation: Ordre du Baobab
+pouvoirs: Tissage d'ombres
+objectif: Retrouver la mémoire volée de son peuple.
+peur: Devenir ce que le Masque a fait de son grand-père.
+relations: enfant_de Fanta Djéliba; enfant_de Bakary Kanté; membre_de Ordre du Baobab; allie_de Sékou le Forgeron; ennemi_de Le Masque Sans Nom
+
+Née la nuit de l'[[Éclipse rouge]] du jubilé, Awa grandit parmi les griots de [[Cité de Djéliba|Djéliba]]. Sa grand-mère lui transmit les chants interdits qui permettent de tisser l'ombre.
+
+## Origines
+Quand [[Le Masque Sans Nom]] réduisit la cité au silence, elle rejoignit l'[[Ordre du Baobab]] pour retrouver la mémoire volée de son peuple.
+
+> Une ombre qu'on tisse ne ment jamais : elle garde la forme de ce qui l'a projetée.
+> — Maître Soumaoro
+
+# personnage Fanta Djéliba
+tags: djeliba
+statut: mort
+naissance: kalaba/ae/1470~
+mort: kalaba/ae/1521/9/14
+affiliation: Clan de Djéliba
+relations: conjoint_de Bakary Kanté; enfant_de Oumar Djéliba; membre_de Clan de Djéliba
+
+Griote du clan, gardienne des généalogies. Morte pendant le [[Siège de Djéliba]] en cachant les tambours.
+
+# personnage Bakary Kanté
+tags: forgeron
+statut: inconnu
+naissance: kalaba/ae/1468~
+affiliation: Guilde des Forgerons
+relations: conjoint_de Fanta Djéliba; membre_de Guilde des Forgerons; allie_de Sékou le Forgeron
+
+Forgeron de la [[Montagne des Forges]], père d'[[Awa Kanté]]. Disparu le soir du [[Retour du Masque]].
+
+# personnage Oumar Djéliba
+tags: djeliba, ancien
+statut: mort
+naissance: kalaba/ae/1430~
+mort: kalaba/ae/1505/4/1
+affiliation: Clan de Djéliba
+relations: membre_de Clan de Djéliba; parent_de Kadi la Prophétesse
+
+Grand-père d'[[Awa Kanté]]. On dit que le [[Le Masque Sans Nom|Masque]] porte encore sa voix.
+
+# personnage Kadi la Prophétesse
+tags: djeliba, oracle
+statut: vivant
+naissance: kalaba/ae/1475~
+affiliation: Clan de Djéliba
+relations: membre_de Clan de Djéliba; allie_de Reine Nyéléni
+
+Sœur de [[Fanta Djéliba]]. Elle voit les éclipses avant qu'elles n'arrivent.
+
+# personnage Sékou le Forgeron
+alias: Sékou
+tags: forgeron
+statut: vivant
+naissance: kalaba/ae/1490/2/20
+affiliation: Guilde des Forgerons, Ordre du Baobab
+pouvoirs: Forge des âmes
+relations: membre_de Guilde des Forgerons; membre_de Ordre du Baobab; allie_de Awa Kanté
+
+Il forge des lames qui se souviennent de leurs porteurs. C'est lui qui forgea la [[Lame de Sékou]].
+
+# personnage Reine Nyéléni
+alias: Nyéléni
+tags: royaute
+statut: vivant
+naissance: kalaba/ae/1471/6/12
+affiliation: Cour de Nyéléni
+relations: membre_de Cour de Nyéléni; allie_de Ordre du Baobab; ennemi_de Les Sans-Visage
+
+Souveraine de [[Niani-la-Neuve]], couronnée en [[Couronnement de Nyéléni|1490]]. Elle tient le pacte qui unit les clans.
+
+# personnage Le Masque Sans Nom
+alias: Le Masque
+tags: antagoniste
+statut: inconnu
+affiliation: Les Sans-Visage
+pouvoirs: Chant interdit
+relations: membre_de Les Sans-Visage; ennemi_de Awa Kanté; ennemi_de Reine Nyéléni
+
+Personne ne connaît son visage. Il vole les noms et les mémoires, et parle avec la voix des morts.
+
+# personnage Maître Soumaoro
+tags: griot, mentor
+statut: vivant
+naissance: kalaba/ae/1440~
+affiliation: Ordre du Baobab
+relations: membre_de Ordre du Baobab; allie_de Awa Kanté
+
+Le plus vieux griot de l'[[Ordre du Baobab]]. Il sait les mille noms du [[Fleuve Kalaba]].
+
+# personnage Ngoné la Pêcheuse
+tags: fleuve
+statut: vivant
+affiliation: Ordre du Baobab
+relations: membre_de Ordre du Baobab; allie_de Awa Kanté
+
+Elle lit les courants du [[Fleuve Kalaba]] comme d'autres lisent les étoiles.
+
+# personnage Tiéba le Chasseur
+tags: foret
+statut: vivant
+affiliation: Les Sans-Visage
+relations: membre_de Les Sans-Visage; ennemi_de Ngoné la Pêcheuse
+
+Chasseur de la [[Forêt des Murmures]], passé au service du Masque.
+
+# personnage Mansa Kalaba
+tags: fondateur, legende
+statut: mort
+naissance: kalaba/ao/20~
+mort: kalaba/ae/61~
+relations: allie_de Clan de Djéliba
+
+Le fondateur. Il traversa le [[Désert du Silence]] et nomma le fleuve d'après lui-même.
+
+# faction Ordre du Baobab
+categorie: organisation
+chef: Maître Soumaoro
+siege: Forêt des Murmures
+membres: Awa Kanté, Sékou le Forgeron, Maître Soumaoro, Ngoné la Pêcheuse
+relations: allie_de Cour de Nyéléni; ennemi_de Les Sans-Visage
+
+Des griots, des forgerons et des pêcheurs qui gardent la mémoire de Kalaba sous les racines d'un baobab millénaire.
+
+# faction Clan de Djéliba
+categorie: clan
+siege: Cité de Djéliba
+relations: allie_de Ordre du Baobab
+
+Le clan des griots, gardiens des généalogies et des chants.
+
+# faction Cour de Nyéléni
+categorie: royaume
+chef: Reine Nyéléni
+siege: Niani-la-Neuve
+relations: allie_de Ordre du Baobab
+
+La cour de la reine, à [[Niani-la-Neuve]].
+
+# faction Guilde des Forgerons
+categorie: guilde
+siege: Montagne des Forges
+relations: allie_de Ordre du Baobab
+
+Ils travaillent le fer d'étoile tombé de l'[[Éclipse rouge]].
+
+# faction Les Sans-Visage
+categorie: culte
+chef: Le Masque Sans Nom
+relations: ennemi_de Ordre du Baobab; ennemi_de Cour de Nyéléni
+
+Les fidèles du Masque, qui ont échangé leur nom contre son pouvoir.
+
+# lieu Cité de Djéliba
+categorie: ville
+situe_dans: Fleuve Kalaba
+
+La cité des griots, au bord du fleuve. Ses tambours se sont tus depuis le [[Siège de Djéliba]].
+
+# lieu Niani-la-Neuve
+categorie: ville
+
+Capitale de la [[Cour de Nyéléni]], bâtie sur les ruines de l'ancienne Niani.
+
+# lieu Forêt des Murmures
+categorie: nature
+
+Les arbres y répètent ce qu'on dit à voix basse. Le baobab de l'Ordre y pousse.
+
+# lieu Fleuve Kalaba
+categorie: nature
+
+Le fleuve qui donne son nom aux terres.
+
+# lieu Montagne des Forges
+categorie: region
+
+Ses volcans éteints abritent la [[Guilde des Forgerons]].
+
+# lieu Désert du Silence
+categorie: nature
+
+Aucun son ne le traverse. On dit que les mémoires volées y dorment.
+
+# pouvoir Tissage d'ombres
+rarete: rare
+source: Les chants des griots
+utilisateurs: Awa Kanté
+
+Tisser l'ombre d'un être pour retrouver ce qu'il a vécu.
+
+# pouvoir Chant interdit
+rarete: unique
+utilisateurs: Le Masque Sans Nom
+
+Le chant qui vole les noms.
+
+# pouvoir Forge des âmes
+rarete: rare
+utilisateurs: Sékou le Forgeron
+
+Forger une lame qui garde la mémoire de son porteur.
+
+# objet Lame de Sékou
+categorie: arme
+proprietaire: Awa Kanté
+
+Forgée dans le fer d'étoile. Elle se souvient de chaque ombre qu'elle a tranchée.
+
+# objet Tambour d'Éclipse
+categorie: artefact
+proprietaire: Maître Soumaoro
+
+Son battement annonce les éclipses.
+
+# evenement Éclipse rouge
+importance: cruciale
+date_debut: kalaba/ae/1/1/1
+lieu: Fleuve Kalaba
+participants: Mansa Kalaba
+
+Le jour où le soleil devint rouge. Les griots comptent les années depuis ce jour.
+
+# evenement Traversée du Désert
+importance: majeure
+date_debut: kalaba/ao/12~
+date_fin: kalaba/ao/2
+lieu: Désert du Silence
+participants: Mansa Kalaba
+
+Le long voyage du peuple de Mansa, avant l'Éclipse.
+
+# evenement Fondation de Kalaba
+importance: majeure
+date_debut: kalaba/ae/12/5/1
+lieu: Fleuve Kalaba
+participants: Mansa Kalaba, Clan de Djéliba
+
+# evenement Guerre des Masques
+importance: majeure
+date_debut: kalaba/ae/1210
+date_fin: kalaba/ae/1225
+participants: Clan de Djéliba, Les Sans-Visage
+
+Le premier soulèvement des Sans-Visage, quinze ans de guerre.
+
+# evenement Silence du fleuve
+importance: mineure
+date_debut: kalaba/ae/1400~
+lieu: Fleuve Kalaba
+
+Un été entier où le fleuve ne fit plus aucun bruit.
+
+# evenement Couronnement de Nyéléni
+importance: majeure
+date_debut: kalaba/ae/1490/6/12
+lieu: Niani-la-Neuve
+participants: Reine Nyéléni, Kadi la Prophétesse
+
+# evenement Pacte du Baobab
+importance: cruciale
+date_debut: kalaba/ae/1505/4/3
+lieu: Forêt des Murmures
+participants: Reine Nyéléni, Maître Soumaoro, Oumar Djéliba
+
+L'alliance des clans, de la cour et de l'Ordre contre les Sans-Visage.
+
+# evenement Retour du Masque
+importance: cruciale
+date_debut: kalaba/ae/1520/7/7
+lieu: Cité de Djéliba
+participants: Le Masque Sans Nom, Bakary Kanté
+
+# evenement Siège de Djéliba
+importance: cruciale
+date_debut: kalaba/ae/1521/8/1
+date_fin: kalaba/ae/1522/2/15
+lieu: Cité de Djéliba
+participants: Awa Kanté, Fanta Djéliba, Le Masque Sans Nom, Tiéba le Chasseur
+
+La cité tient six mois. Les tambours se taisent pour toujours.
+
+# evenement Éveil de la Tisseuse
+importance: majeure
+date_debut: kalaba/ae/1522/3/12
+lieu: Forêt des Murmures
+participants: Awa Kanté, Maître Soumaoro, Ngoné la Pêcheuse
+
+# note Bienvenue à Kalaba
+Ce coffre de démonstration montre tout ce que fait Projet Univers :
+
+- la toile [[Alliances]] et la [[Généalogie]] du clan ;
+- la chronologie, datée dans le calendrier des Griots (Paramètres → Calendriers) ;
+- le graphe, la liste des fiches et la santé de l'univers.
+
+# chapitre Le chant interdit
+Les tambours de [[Cité de Djéliba|Djéliba]] se taisaient depuis trois lunes quand [[Awa Kanté]] entendit pour la première fois le chant interdit.
+
+# chapitre La cité muette
+[[Sékou le Forgeron|Sékou]] l'attendait au pied de la [[Montagne des Forges]], la [[Lame de Sékou|lame]] encore tiède.
