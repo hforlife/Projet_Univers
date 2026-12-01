@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart' show SliverConstraints;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
@@ -19,6 +21,8 @@ abstract final class ClesVueFiches {
   static Key segment(String type) => Key('fiches.segment.$type');
   static Key carte(String chemin) => Key('fiches.carte.$chemin');
   static const Key tableau = Key('fiches.tableau');
+  static const Key grille = Key('fiches.grille');
+  static const Key voirPlus = Key('fiches.voirPlus');
   static const Key sante = Key('fiches.sante');
   static Key santeLigne(String quoi) => Key('fiches.sante.$quoi');
 }
@@ -396,31 +400,50 @@ class GrilleFiches extends StatelessWidget {
   static const double largeurMin = 230;
   static const double hauteur = 168;
 
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints c) {
-      const double ecart = Espacements.s + 2;
-      final int colonnes = ((c.maxWidth + ecart) / (largeurMin + ecart))
-          .floor()
-          .clamp(1, 6);
-      final double largeur = (c.maxWidth - ecart * (colonnes - 1)) / colonnes;
-      return Wrap(
-        spacing: ecart,
-        runSpacing: ecart,
-        children: <Widget>[
-          for (final FicheDetaillee f in fiches)
-            SizedBox(
-              width: largeur,
-              height: hauteur,
-              child: CarteFicheResume(
-                fiche: f,
-                type: typeDe(f),
-                calendriers: calendriers,
-              ),
-            ),
-        ],
+  static const double ecart = Espacements.s + 2;
+
+  /// Nombre de colonnes pour une largeur disponible.
+  static int colonnes(double largeur) =>
+      ((largeur + ecart) / (largeurMin + ecart)).floor().clamp(1, 6);
+
+  /// Grille paresseuse (seules les cartes visibles sont construites),
+  /// dans une [CustomScrollView]. Centrée dans [largeurMax].
+  static Widget sliver({
+    required List<FicheDetaillee> fiches,
+    required TypeFiche Function(FicheDetaillee f) typeDe,
+    required CatalogueCalendriers calendriers,
+    double largeurMax = Largeurs.pageMax,
+  }) => SliverLayoutBuilder(
+    builder: (BuildContext context, SliverConstraints c) {
+      final double marge = math.max(0, (c.crossAxisExtent - largeurMax) / 2);
+      return SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: marge),
+        sliver: SliverGrid.builder(
+          key: ClesVueFiches.grille,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: colonnes(c.crossAxisExtent - 2 * marge),
+            mainAxisSpacing: ecart,
+            crossAxisSpacing: ecart,
+            mainAxisExtent: hauteur,
+          ),
+          itemCount: fiches.length,
+          itemBuilder: (BuildContext context, int i) => CarteFicheResume(
+            key: ValueKey<String>(fiches[i].id),
+            fiche: fiches[i],
+            type: typeDe(fiches[i]),
+            calendriers: calendriers,
+          ),
+        ),
       );
     },
+  );
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+    shrinkWrap: true,
+    slivers: <Widget>[
+      sliver(fiches: fiches, typeDe: typeDe, calendriers: calendriers),
+    ],
   );
 }
 
@@ -429,10 +452,18 @@ enum ColonneTableau { titre, type, statut, liens, completude, modifiee }
 
 /// Tableau dense des fiches, colonnes triables.
 class TableauFiches extends StatefulWidget {
-  const new({required this.fiches, required this.typeDe, super.key});
+  const new({
+    required this.fiches,
+    required this.typeDe,
+    this.limite,
+    super.key,
+  });
 
   final List<FicheDetaillee> fiches;
   final TypeFiche Function(FicheDetaillee f) typeDe;
+
+  /// Nombre de lignes montrées (après tri) ; `null` : toutes.
+  final int? limite;
 
   @override
   State<TableauFiches> createState() => _TableauFichesState();
@@ -503,7 +534,9 @@ class _TableauFichesState extends State<TableauFiches> {
             colonne(l10n.tableauModifiee, ColonneTableau.modifiee),
           ],
           rows: <DataRow>[
-            for (final FicheDetaillee f in lignes)
+            for (final FicheDetaillee f in lignes.take(
+              widget.limite ?? lignes.length,
+            ))
               DataRow(
                 onSelectChanged: (_) =>
                     unawaited(ActionsFiches.ouvrir(context, f.chemin)),

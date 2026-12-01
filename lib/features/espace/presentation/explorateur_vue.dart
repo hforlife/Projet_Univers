@@ -49,6 +49,11 @@ class ExplorateurVue extends ConsumerStatefulWidget {
 class _ExplorateurVueState extends ConsumerState<ExplorateurVue> {
   VueFiches _vue = VueFiches.cartes;
 
+  /// Lignes montrées par les vues non paresseuses (tableau, par type) :
+  /// un grand coffre se déroule par paquets.
+  static const int paquet = 200;
+  int _limite = paquet;
+
   /// `null` : tri par complétude (les moins complètes d'abord).
   TriFiches? _tri = TriFiches.titre;
 
@@ -338,17 +343,15 @@ class _ExplorateurVueState extends ConsumerState<ExplorateurVue> {
               )
             else
               switch (_vue) {
-                VueFiches.cartes => GrilleFiches(
-                  fiches: detailsVisibles,
-                  typeDe: typeDetail,
-                  calendriers: calendriers,
-                ),
+                // Grille paresseuse : ajoutée après, en sliver.
+                VueFiches.cartes => const SizedBox.shrink(),
                 VueFiches.tableau => TableauFiches(
                   fiches: detailsVisibles,
                   typeDe: typeDetail,
+                  limite: _limite,
                 ),
                 VueFiches.parType => _VueTypes(
-                  fiches: visibles,
+                  fiches: visibles.take(_limite).toList(),
                   registre: registre,
                   typeDe: typeDe,
                 ),
@@ -371,20 +374,54 @@ class _ExplorateurVueState extends ConsumerState<ExplorateurVue> {
                   ],
                 ),
               },
+            if (visibles.length > _limite &&
+                (_vue == VueFiches.tableau || _vue == VueFiches.parType))
+              Padding(
+                padding: const EdgeInsets.only(top: Espacements.m),
+                child: Center(
+                  child: OutlinedButton(
+                    key: ClesVueFiches.voirPlus,
+                    onPressed: () => setState(() => _limite += paquet),
+                    child: Text(l10n.fichesVoirPlus(visibles.length - _limite)),
+                  ),
+                ),
+              ),
           ],
           // Place pour le bouton flottant (mobile).
           const SizedBox(height: Espacements.xxl * 2),
         ];
-        final Widget liste = ListView(
-          padding: EdgeInsets.all(large ? Espacements.l : Espacements.m),
-          children: <Widget>[
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: Largeurs.pageMax),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: contenu,
-                ),
+        // Place pour le bouton flottant (mobile), toujours en bas.
+        final Widget fin = contenu.removeLast();
+        final bool grille =
+            _vue == VueFiches.cartes &&
+            visibles.isNotEmpty &&
+            toutes.isNotEmpty;
+        Widget boite(List<Widget> enfants) => SliverToBoxAdapter(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: Largeurs.pageMax),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: enfants,
+              ),
+            ),
+          ),
+        );
+        final Widget liste = CustomScrollView(
+          slivers: <Widget>[
+            SliverPadding(
+              padding: EdgeInsets.all(large ? Espacements.l : Espacements.m),
+              sliver: SliverMainAxisGroup(
+                slivers: <Widget>[
+                  boite(contenu),
+                  if (grille)
+                    GrilleFiches.sliver(
+                      fiches: detailsVisibles,
+                      typeDe: typeDetail,
+                      calendriers: calendriers,
+                    ),
+                  boite(<Widget>[fin]),
+                ],
               ),
             ),
           ],
@@ -440,8 +477,10 @@ class _ExplorateurVueState extends ConsumerState<ExplorateurVue> {
           ),
         ],
         selected: <VueFiches>{_vue},
-        onSelectionChanged: (Set<VueFiches> s) =>
-            setState(() => _vue = s.single),
+        onSelectionChanged: (Set<VueFiches> s) => setState(() {
+          _vue = s.single;
+          _limite = paquet;
+        }),
       ),
       SizedBox(
         width: 220,

@@ -135,7 +135,7 @@ void main() {
     ) async {
       await monter(tester);
       // Par défaut : les cartes, et la barre de répartition par type.
-      expect(find.byType(GrilleFiches), findsOneWidget);
+      expect(find.byKey(ClesVueFiches.grille), findsOneWidget);
       expect(find.byKey(ClesVueFiches.segment('personnage')), findsOneWidget);
       expect(find.byKey(ClesVueFiches.carte('Lieux/Niani.md')), findsOneWidget);
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
@@ -16,6 +17,65 @@ import 'package:projet_univers/features/entites/domain/relation.dart';
 
 /// Fiche à indexer : son contenu lu et le texte exact du fichier.
 typedef FicheAIndexer = ({Entite entite, String texte, DateTime? modifieLe});
+
+/// Résultat de la lecture des fichiers d'un coffre ([lireFiches]).
+typedef LectureFiches = ({
+  List<FicheAIndexer> aIndexer,
+  List<String> inchangees,
+  int sansId,
+  int illisibles,
+});
+
+/// Lit les fiches [chemins] (relatifs à [racine]) : celles dont
+/// l'empreinte diffère de [empreintes] sont analysées. Fonction pure,
+/// exécutée dans un isolat pendant la synchronisation.
+LectureFiches lireFiches(
+  String racine,
+  List<String> chemins,
+  Map<String, String> empreintes,
+) {
+  final List<FicheAIndexer> aIndexer = <FicheAIndexer>[];
+  final List<String> inchangees = <String>[];
+  int sansId = 0;
+  int illisibles = 0;
+  for (final String chemin in chemins) {
+    final File fichier = File(
+      p.joinAll(<String>[racine, ...p.posix.split(chemin)]),
+    );
+    final String texte;
+    try {
+      texte = fichier.readAsStringSync();
+    } on FileSystemException {
+      illisibles++;
+      continue;
+    } on FormatException {
+      illisibles++; // Fichier non UTF-8.
+      continue;
+    }
+    if (empreintes[chemin] == IndexeurFiches.empreinte(texte)) {
+      inchangees.add(chemin);
+      continue;
+    }
+    switch (SerialiseurFiche.lire(texte, chemin: chemin)) {
+      case Succes<Entite>(valeur: final Entite e) when e.id != null:
+        aIndexer.add((
+          entite: e,
+          texte: texte,
+          modifieLe: fichier.lastModifiedSync(),
+        ));
+      case Succes<Entite>():
+        sansId++;
+      case Echec<Entite>():
+        illisibles++;
+    }
+  }
+  return (
+    aIndexer: aIndexer,
+    inchangees: inchangees,
+    sansId: sansId,
+    illisibles: illisibles,
+  );
+}
 
 /// Bilan d'une synchronisation fichiers → index.
 typedef BilanSynchronisation = ({
@@ -397,45 +457,24 @@ class IndexeurFiches {
     final Map<String, EntiteIndexee> parChemin = <String, EntiteIndexee>{
       for (final EntiteIndexee l in lignes) l.chemin: l,
     };
-    final Set<String> vues = <String>{};
-    int indexees = 0;
-    int inchangees = 0;
-    int sansId = 0;
-    int illisibles = 0;
-    final List<FicheAIndexer> aIndexer = <FicheAIndexer>[];
-
-    for (final String chemin in depot.listerFiches()) {
-      final String texte;
-      try {
-        texte = await File(depot.absolu(chemin)).readAsString();
-      } on FileSystemException {
-        illisibles++;
-        continue;
-      } on FormatException {
-        illisibles++; // Fichier non UTF-8.
-        continue;
-      }
-      final EntiteIndexee? ligne = parChemin[chemin];
-      if (ligne != null && ligne.hashContenu == empreinte(texte)) {
-        vues.add(ligne.id);
-        inchangees++;
-        continue;
-      }
-      switch (SerialiseurFiche.lire(texte, chemin: chemin)) {
-        case Succes<Entite>(valeur: final Entite e) when e.id != null:
-          aIndexer.add((
-            entite: e,
-            texte: texte,
-            modifieLe: File(depot.absolu(chemin)).lastModifiedSync(),
-          ));
-          vues.add(e.id!);
-          indexees++;
-        case Succes<Entite>():
-          sansId++;
-        case Echec<Entite>():
-          illisibles++;
-      }
-    }
+    // Lecture, empreintes et analyse hors du fil de l'interface.
+    final Map<String, String> empreintes = <String, String>{
+      for (final EntiteIndexee l in lignes) l.chemin: l.hashContenu,
+    };
+    final String racine = depot.racine;
+    final List<String> chemins = depot.listerFiches();
+    final LectureFiches lu = await Isolate.run(
+      () => lireFiches(racine, chemins, empreintes),
+    );
+    final List<FicheAIndexer> aIndexer = lu.aIndexer;
+    final Set<String> vues = <String>{
+      for (final String c in lu.inchangees) parChemin[c]!.id,
+      for (final FicheAIndexer f in aIndexer) f.entite.id!,
+    };
+    final int indexees = aIndexer.length;
+    final int inchangees = lu.inchangees.length;
+    final int sansId = lu.sansId;
+    final int illisibles = lu.illisibles;
 
     await indexerLot(aIndexer, resoudre: false);
 

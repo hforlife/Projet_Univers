@@ -122,6 +122,8 @@
   },
   "accueilExemple": "Découvrir l'univers d'exemple",
   "@accueilExemple": {"description": "Bouton : ouvrir une copie du coffre d'exemple livré (Les Terres de Kalaba)."},
+  "fichesVoirPlus": "Voir plus ({reste} restantes)",
+  "@fichesVoirPlus": {"description": "Bouton : afficher le paquet suivant de fiches (grands coffres).", "placeholders": {"reste": {"type": "int"}}},
   "accueilImporterZip": "Importer un coffre (.zip)",
   "@accueilImporterZip": {
     "description": "Bouton d'import d'un coffre archivé."
