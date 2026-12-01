@@ -1,8 +1,16 @@
 # Projet Univers (nom provisoire)
 
 Atelier **gratuit, léger et 100 % local** pour construire des univers de
-fiction : fiches guidées, rédaction, liens et graphe. Windows, Linux, macOS
-et Android.
+fiction : fiches guidées, rédaction, liens, graphe, toiles, calendriers
+inventés et chronologie. Windows, Linux, macOS et Android.
+
+- **Installer** : page [Releases](../../releases) (`.exe`, `.dmg`, `.deb`,
+  AppImage, APK), voir [docs/installation_release.md](docs/installation_release.md).
+- **Utiliser** : [GUIDE.md](GUIDE.md). Pour découvrir, « Découvrir
+  l'univers d'exemple » à l'accueil.
+- **Nouveautés** : [CHANGELOG.md](CHANGELOG.md).
+- **Exigences vérifiées** (démarrage, mémoire, tailles, accessibilité) :
+  [docs/EXIGENCES.md](docs/EXIGENCES.md).
 
 > Règle d'or : les fichiers `.md` (avec en-tête YAML) sont la source de vérité ;
 > SQLite n'est qu'un index reconstructible.
@@ -65,6 +73,19 @@ flutter drive -d linux --profile \
   --driver=test_driver/integration_test.dart \
   --target=integration_test/graphe_images_test.dart
 ```
+
+## Installateurs
+
+```bash
+tool/paquet_linux.sh                       # .deb  (build/paquets/)
+tool/appimage_linux.sh                     # AppImage (télécharge appimagetool)
+flutter build apk --release --split-per-abi
+iscc /DVersion=2.0.0 windows\installateur.iss   # Windows, Inno Setup 6
+tool/coffre_exemple.sh                     # régénère le coffre d'exemple livré
+```
+
+En CI, chaque poussée construit tous les installateurs ; une étiquette
+`v*` publie la version (job `publication`, notes tirées du CHANGELOG).
 
 ## Raccourcis
 

@@ -1,7 +1,7 @@
 name: projet_univers
 description: "Projet Univers — atelier local pour construire des univers de fiction."
 publish_to: 'none'
-version: 0.1.0+1
+version: 2.0.0+20
 
 environment:
   sdk: ^3.14.0

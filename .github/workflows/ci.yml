@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: ["**"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -54,23 +55,39 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Paquet .deb (Debian, Ubuntu, Mint) et AppImage (toutes).
           - cible: linux
             os: ubuntu-latest
-            # Build release, puis paquet .deb (Debian, Ubuntu, Mint).
-            commande: tool/paquet_linux.sh
-            artefact: build/paquets/*.deb
+            commande: tool/paquet_linux.sh && tool/appimage_linux.sh
+          # Un APK par architecture (téléphones : arm64).
           - cible: apk
             os: ubuntu-latest
-            commande: flutter build apk --release
-            artefact: build/app/outputs/flutter-apk/app-release.apk
+            commande: |
+              flutter build apk --release --split-per-abi
+              mkdir -p build/paquets
+              for abi in arm64-v8a armeabi-v7a x86_64; do
+                cp "build/app/outputs/flutter-apk/app-$abi-release.apk" \
+                  "build/paquets/Projet_Univers-$VERSION-android-$abi.apk"
+              done
+          # Installateur Inno Setup (.exe).
           - cible: windows
             os: windows-latest
-            commande: flutter build windows --release
-            artefact: build/windows/x64/runner/Release
+            commande: |
+              flutter build windows --release
+              choco install innosetup -y --no-progress
+              MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
+                /DVersion=$VERSION windows/installateur.iss
+          # Image disque (.dmg), appli non signée.
           - cible: macos
             os: macos-latest
-            commande: flutter build macos --release
-            artefact: build/macos/Build/Products/Release/projet_univers.app
+            commande: |
+              flutter build macos --release
+              mkdir -p build/dmg build/paquets
+              cp -R build/macos/Build/Products/Release/projet_univers.app \
+                "build/dmg/Projet Univers.app"
+              ln -s /Applications build/dmg/Applications
+              hdiutil create -volname "Projet Univers" -srcfolder build/dmg \
+                -ov -format UDZO "build/paquets/Projet_Univers-$VERSION-macos.dmg"
     steps:
       - uses: actions/checkout@v4
       - name: Dépendances système Linux
@@ -95,13 +112,20 @@ jobs:
           flutter pub get
           flutter gen-l10n
           dart run build_runner build --delete-conflicting-outputs --force-jit
-      - name: Build
+      - name: Version
+        shell: bash
+        run: |
+          echo "VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')" >> "$GITHUB_ENV"
+      - name: Build et installateur
         shell: bash
         run: ${{ matrix.commande }}
+      - name: Tailles
+        shell: bash
+        run: ls -l build/paquets | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: projet-univers-${{ matrix.cible }}
-          path: ${{ matrix.artefact }}
+          path: build/paquets/*
           retention-days: 7
 
   # L'appli démarre-t-elle vraiment ? Parcours des écrans principaux sur
@@ -181,3 +205,31 @@ jobs:
           target: google_apis
           disable-animations: true
           script: flutter test integration_test/demarrage_test.dart -d emulator-5554
+
+  # Sur une étiquette v*, publie la version avec tous les installateurs.
+  publication:
+    name: Publication
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, lancement, lancement-android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Sommes de contrôle
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Notes (section du CHANGELOG)
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '/^## / { f = (index($0, v) > 0); next } f' CHANGELOG.md > notes.md
+          cat docs/installation_release.md >> notes.md
+      - name: Release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Projet Univers $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
