@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/features/coffres/data/index/flux_index.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
 import 'package:projet_univers/features/toiles/data/serialiseur_toile.dart';
@@ -218,7 +219,8 @@ class IndexeurToiles {
           cartesFiches: r.read<int>('cartes'),
         ),
       )
-      .watch();
+      .watch()
+      .sansPause();
 
   /// Toiles où figure la fiche [entiteId] (rétroliens), en direct.
   Stream<List<ResumeToile>> toilesDeFiche(String entiteId) => index
@@ -239,7 +241,8 @@ class IndexeurToiles {
           modifieLe: r.read<DateTime>('modifie_le'),
         ),
       )
-      .watch();
+      .watch()
+      .sansPause();
 
   /// Données de toutes les fiches, pour leurs cartes, en direct.
   Stream<List<DonneesCarteFiche>> donneesFiches() => index
@@ -265,7 +268,8 @@ class IndexeurToiles {
           champs: champs,
         );
       })
-      .watch();
+      .watch()
+      .sansPause();
 
   /// Relations de l'index entre deux fiches existantes.
   Future<List<RelationEntreFiches>> relationsResolues() => index

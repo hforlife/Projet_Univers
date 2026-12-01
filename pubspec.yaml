@@ -13,6 +13,7 @@ dependencies:
   # Index SQLite (Drift + FTS5).
   collection: ^1.19.1
   crypto: ^3.0.8
+  cupertino_icons: ^2.0.0
   drift: ^2.35.4
   drift_flutter: ^0.3.1
   # Dialogues natifs : dossier du coffre, couverture, ZIP.

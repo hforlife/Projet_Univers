@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Projet Univers
+GenericName=Atelier d'univers de fiction
+Comment=Construis ton univers de fiction, fiche après fiche. Tout reste sur ton appareil.
+Exec=projet-univers
+Icon=projet-univers
+Terminal=false
+Categories=Office;TextEditor;
+Keywords=fiction;écriture;worldbuilding;roman;fiches;
+StartupWMClass=dev.projetunivers.projet_univers

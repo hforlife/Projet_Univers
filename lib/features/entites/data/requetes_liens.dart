@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:projet_univers/features/coffres/data/index/flux_index.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/entites/domain/retroliens.dart';
@@ -30,6 +31,7 @@ class RequetesLiens {
         },
       )
       .watch()
+      .sansPause()
       .map(
         (List<QueryRow> lignes) => <Retrolien>[
           for (final QueryRow r in lignes)
@@ -60,6 +62,7 @@ class RequetesLiens {
         },
       )
       .watch()
+      .sansPause()
       .map(
         (List<QueryRow> lignes) => <RelationEntrante>[
           for (final QueryRow r in lignes)
@@ -94,6 +97,7 @@ class RequetesLiens {
         },
       )
       .watch()
+      .sansPause()
       .map(
         (List<QueryRow> lignes) => <ResumeFiche>[
           for (final QueryRow r in lignes)
@@ -141,6 +145,7 @@ class RequetesLiens {
         },
       )
       .watch()
+      .sansPause()
       .map(
         (List<QueryRow> lignes) => <FicheDetaillee>[
           for (final QueryRow r in lignes)
@@ -179,6 +184,7 @@ class RequetesLiens {
         },
       )
       .watchSingle()
+      .sansPause()
       .map((QueryRow r) => r.read<int>('n'));
 
   /// Titres et alias de toutes les fiches (autocomplétion, liens cassés).
@@ -194,6 +200,7 @@ class RequetesLiens {
         },
       )
       .watch()
+      .sansPause()
       .map(
         (List<QueryRow> lignes) => <NomFiche>[
           for (final QueryRow r in lignes)

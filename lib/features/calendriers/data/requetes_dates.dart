@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
+import 'package:projet_univers/features/coffres/data/index/flux_index.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 
 /// Une date de la chronologie : la fiche, le champ, et ses bornes sur
@@ -44,6 +45,7 @@ class RequetesDates {
         },
       )
       .watch()
+      .sansPause()
       .map(
         (List<QueryRow> lignes) => <DateChronologie>[
           for (final QueryRow r in lignes)
