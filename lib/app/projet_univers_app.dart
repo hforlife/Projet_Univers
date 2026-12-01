@@ -40,10 +40,23 @@ class ProjetUniversApp extends ConsumerWidget {
       // transmet notre thème et nos traductions Material. Utilitaire
       // temporaire par conception (d'où la dépréciation) : à retirer quand
       // ces paquets auront migré vers package:material_ui.
-      builder: (BuildContext context, Widget? enfant) =>
+      builder: (BuildContext context, Widget? enfant) {
+        // Taille du texte choisie dans les Paramètres, en plus de celle du
+        // système (accessibilité).
+        final MediaQueryData mq = MediaQuery.of(context);
+        return MediaQuery(
+          data: mq.copyWith(
+            textScaler: TextScaler.linear(
+              mq.textScaler.scale(1) * ref.watch(tailleTexteProvider),
+            ),
+          ),
           // Dépréciation assumée : pont temporaire (voir ci-dessus).
           // ignore: deprecated_member_use
-          MaterialUiCompatibilityBridge(child: enfant ?? const SizedBox()),
+          child: MaterialUiCompatibilityBridge(
+            child: enfant ?? const SizedBox(),
+          ),
+        );
+      },
     );
   }
 }

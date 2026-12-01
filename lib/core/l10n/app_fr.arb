@@ -2376,5 +2376,13 @@
   "exportVisuelMenu": "Exporter (PNG, SVG, PDF)…",
   "@exportVisuelMenu": {
     "description": "Export visuel."
+  },
+  "parametresTailleTexte": "Taille du texte",
+  "@parametresTailleTexte": {
+    "description": "Paramètres."
+  },
+  "parametresTailleTexteAide": "S’ajoute à la taille choisie dans les réglages du système.",
+  "@parametresTailleTexteAide": {
+    "description": "Paramètres."
   }
 }

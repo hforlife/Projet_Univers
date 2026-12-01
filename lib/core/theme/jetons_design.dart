@@ -194,7 +194,7 @@ class PaletteUnivers {
     texteDiscret: Color(0xFF5E606B),
     trait: Color(0xFFA9AAB3),
     traitDiscret: Color(0xFFE2E1DC),
-    or: Color(0xFFC2551A),
+    or: Color(0xFFB04A12),
     surOr: Color(0xFFFFFFFF),
     conteneurOr: Color(0xFFFBE2D2),
     surConteneurOr: Color(0xFF4A1D03),

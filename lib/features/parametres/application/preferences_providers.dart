@@ -53,3 +53,33 @@ class PreferencesControleur extends _$PreferencesControleur {
     return resultat;
   }
 }
+
+/// Taille du texte de l'interface (accessibilité), en plus de celle du
+/// système : 90 %, 100 %, 115 % ou 130 %.
+@Riverpod(keepAlive: true)
+class TailleTexte extends _$TailleTexte {
+  static const String cle = 'interface.tailleTexte';
+  static const List<double> valeurs = <double>[0.9, 1, 1.15, 1.3];
+
+  @override
+  double build() {
+    final double? v = ref.watch(sharedPreferencesProvider).getDouble(cle);
+    return v != null && valeurs.contains(v) ? v : 1;
+  }
+
+  Future<void> changer(double v) async {
+    state = v;
+    try {
+      await ref.read(sharedPreferencesProvider).setDouble(cle, v);
+    } on Object catch (erreur, pile) {
+      JournalErreurs.consigner(
+        EchecPreferences(
+          message: 'Taille du texte non enregistrée.',
+          cle: cle,
+          cause: erreur,
+          pileAppels: pile,
+        ),
+      );
+    }
+  }
+}
