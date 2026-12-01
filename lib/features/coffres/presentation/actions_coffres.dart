@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +55,30 @@ abstract final class ActionsCoffres {
         .read(coffreOuvertControleurProvider.notifier)
         .importerZip(zip: zip, dossierParent: parent);
     if (context.mounted) _apresOuverture(context, r);
+  }
+
+  /// Archive du coffre d'exemple livré avec l'appli.
+  static const String archiveExemple = 'assets/exemples/terres-de-kalaba.zip';
+
+  /// Installe une copie du coffre d'exemple dans le dossier des coffres
+  /// et l'ouvre (une nouvelle copie à chaque fois : l'auteur peut la
+  /// modifier librement).
+  static Future<void> ouvrirExemple(BuildContext context, WidgetRef ref) async {
+    final PlateformeCoffres plateforme = ref.read(plateformeCoffresProvider);
+    final AssetBundle bundle = DefaultAssetBundle.of(context);
+    final Directory tmp = await Directory.systemTemp.createTemp('univers');
+    try {
+      final ByteData octets = await bundle.load(archiveExemple);
+      final File zip = File('${tmp.path}/Les Terres de Kalaba.zip');
+      await zip.writeAsBytes(octets.buffer.asUint8List(), flush: true);
+      final String parent = await plateforme.dossierCoffresParDefaut();
+      final Result<CoffreOuvert> r = await ref
+          .read(coffreOuvertControleurProvider.notifier)
+          .importerZip(zip: zip.path, dossierParent: parent);
+      if (context.mounted) _apresOuverture(context, r);
+    } finally {
+      await tmp.delete(recursive: true).catchError((_) => tmp);
+    }
   }
 
   /// Demande un coffre Obsidian (dossier), le COPIE dans le dossier des

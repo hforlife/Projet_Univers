@@ -13,6 +13,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -26,6 +27,7 @@ import 'package:projet_univers/core/routing/routeur_provider.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/domain/modele_depart.dart';
+import 'package:projet_univers/features/coffres/presentation/actions_coffres.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
@@ -145,6 +147,27 @@ void main() {
     // Fermeture DEPUIS les Paramètres : l'espace, masqué, a mis ses flux
     // en pause (voir FluxSansPause) ; la fermeture doit aboutir.
     etape('fermeture du coffre');
+    await c
+        .read(coffreOuvertControleurProvider.notifier)
+        .fermer()
+        .timeout(const Duration(seconds: 30));
+    await attendre(tester);
+
+    // Coffre d'exemple livré dans l'appli (ressource du paquet).
+    etape("coffre d'exemple");
+    final ByteData octets = await rootBundle.load(
+      ActionsCoffres.archiveExemple,
+    );
+    final File zip = File(p.join(dossier.path, 'exemple.zip'))
+      ..writeAsBytesSync(octets.buffer.asUint8List());
+    final Result<CoffreOuvert> exemple = await c
+        .read(coffreOuvertControleurProvider.notifier)
+        .importerZip(zip: zip.path, dossierParent: dossier.path);
+    expect(exemple.failureOuNull, isNull, reason: '${exemple.failureOuNull}');
+    await c.read(synchronisationFichesProvider.future);
+    c.read(routeurProvider).go(RouteApp.espace.chemin);
+    await attendre(tester);
+    expect(find.text('Les Terres de Kalaba'), findsWidgets);
     await c
         .read(coffreOuvertControleurProvider.notifier)
         .fermer()

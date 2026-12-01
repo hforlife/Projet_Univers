@@ -60,6 +60,8 @@ flutter:
     # Polices de l'export PDF (Noto Sans, licence SIL OFL 1.1 : voir
     # assets/polices/LICENCE-OFL.txt).
     - assets/polices/
+    # Coffre d'exemple (univers original, voir tool/coffre_exemple.sh).
+    - assets/exemples/
   # Polices de l'interface (licence SIL OFL 1.1, livrées avec l'appli :
   # aucun téléchargement, l'appli reste 100 % locale).
   fonts:

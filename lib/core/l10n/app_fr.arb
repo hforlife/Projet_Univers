@@ -120,6 +120,8 @@
   "@erreurPageIntrouvable": {
     "description": "Titre de l'écran affiché pour une route inconnue."
   },
+  "accueilExemple": "Découvrir l'univers d'exemple",
+  "@accueilExemple": {"description": "Bouton : ouvrir une copie du coffre d'exemple livré (Les Terres de Kalaba)."},
   "accueilImporterZip": "Importer un coffre (.zip)",
   "@accueilImporterZip": {
     "description": "Bouton d'import d'un coffre archivé."

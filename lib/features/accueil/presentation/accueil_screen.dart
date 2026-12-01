@@ -90,6 +90,12 @@ class AccueilScreen extends ConsumerWidget {
           spacing: Espacements.s,
           children: <Widget>[
             TextButton.icon(
+              key: const Key('accueil.exemple'),
+              onPressed: () => ActionsCoffres.ouvrirExemple(context, ref),
+              icon: const Icon(Icons.travel_explore_outlined),
+              label: Text(l10n.accueilExemple),
+            ),
+            TextButton.icon(
               onPressed: () => ActionsCoffres.importerZip(context, ref),
               icon: const Icon(Icons.unarchive_outlined),
               label: Text(l10n.accueilImporterZip),
