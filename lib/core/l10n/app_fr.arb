@@ -2168,5 +2168,156 @@
   "grapheEpoque": "Époque",
   "@grapheEpoque": {
     "description": "Graphe."
+  },
+  "friseCouloirs": "Couloirs",
+  "@friseCouloirs": {
+    "description": "Frise chronologique."
+  },
+  "friseCouloirUnique": "Un seul couloir",
+  "@friseCouloirUnique": {
+    "description": "Frise chronologique."
+  },
+  "friseParPersonnage": "Par personnage",
+  "@friseParPersonnage": {
+    "description": "Frise chronologique."
+  },
+  "friseParFaction": "Par faction",
+  "@friseParFaction": {
+    "description": "Frise chronologique."
+  },
+  "friseParLieu": "Par lieu",
+  "@friseParLieu": {
+    "description": "Frise chronologique."
+  },
+  "friseParTag": "Par tag",
+  "@friseParTag": {
+    "description": "Frise chronologique."
+  },
+  "friseCouleur": "Couleurs",
+  "@friseCouleur": {
+    "description": "Frise chronologique."
+  },
+  "friseCouleurType": "Par type",
+  "@friseCouleurType": {
+    "description": "Frise chronologique."
+  },
+  "friseCouleurTag": "Par tag",
+  "@friseCouleurTag": {
+    "description": "Frise chronologique."
+  },
+  "friseRechercher": "Rechercher un événement…",
+  "@friseRechercher": {
+    "description": "Frise chronologique."
+  },
+  "friseAllerA": "Aller à…",
+  "@friseAllerA": {
+    "description": "Frise chronologique."
+  },
+  "friseAllerDate": "Une date…",
+  "@friseAllerDate": {
+    "description": "Frise chronologique."
+  },
+  "friseToutVoir": "Tout voir",
+  "@friseToutVoir": {
+    "description": "Frise chronologique."
+  },
+  "friseAllerEre": "Ère : {nom}",
+  "@friseAllerEre": {
+    "description": "Frise chronologique.",
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "friseCalendrier": "Calendrier",
+  "@friseCalendrier": {
+    "description": "Frise chronologique."
+  },
+  "friseVueFrise": "Frise",
+  "@friseVueFrise": {
+    "description": "Frise chronologique."
+  },
+  "friseVueListe": "Liste",
+  "@friseVueListe": {
+    "description": "Frise chronologique."
+  },
+  "friseTout": "Toute l’histoire",
+  "@friseTout": {
+    "description": "Frise chronologique."
+  },
+  "friseAutres": "Autres",
+  "@friseAutres": {
+    "description": "Frise chronologique."
+  },
+  "friseNouvelEvenement": "Nouvel événement",
+  "@friseNouvelEvenement": {
+    "description": "Frise chronologique."
+  },
+  "friseNouvelEvenementDate": "Le {date}",
+  "@friseNouvelEvenementDate": {
+    "description": "Frise chronologique.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "friseTitreEvenement": "Titre de l’événement",
+  "@friseTitreEvenement": {
+    "description": "Frise chronologique."
+  },
+  "friseCreer": "Créer",
+  "@friseCreer": {
+    "description": "Frise chronologique."
+  },
+  "friseCree": "Événement « {titre} » créé.",
+  "@friseCree": {
+    "description": "Frise chronologique.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "friseDeplacerTitre": "Changer la date ?",
+  "@friseDeplacerTitre": {
+    "description": "Frise chronologique."
+  },
+  "friseDeplacerMessage": "« {titre} » : {avant} → {apres}",
+  "@friseDeplacerMessage": {
+    "description": "Frise chronologique.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      },
+      "avant": {
+        "type": "String"
+      },
+      "apres": {
+        "type": "String"
+      }
+    }
+  },
+  "friseDeplacer": "Changer la date",
+  "@friseDeplacer": {
+    "description": "Frise chronologique."
+  },
+  "friseDeplace": "Date de « {titre} » modifiée.",
+  "@friseDeplace": {
+    "description": "Frise chronologique.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "friseAide": "Molette ou pincement : zoom · glisser : se déplacer · double-clic : nouvel événement · glisser un événement : changer sa date",
+  "@friseAide": {
+    "description": "Frise chronologique."
+  },
+  "friseTypes": "Types",
+  "@friseTypes": {
+    "description": "Frise chronologique."
   }
 }

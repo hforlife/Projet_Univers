@@ -24,9 +24,13 @@ class EntiteService {
   final ToilesService? toiles;
 
   /// Crée une fiche de [type] intitulée [titre] dans le dossier du type.
+  ///
+  /// [champs] : valeurs initiales du front-matter (une date d'événement
+  /// créé depuis la frise…), écrites dès la création.
   Future<Result<Entite>> creer({
     required TypeFiche type,
     required String titre,
+    Map<String, Object?> champs = const <String, Object?>{},
   }) async {
     final String t = titre.trim();
     if (t.isEmpty) {
@@ -39,6 +43,7 @@ class EntiteService {
         ClesFiche.id: Ulid().toBase32(),
         ClesFiche.type: type.code,
         ClesFiche.titre: t,
+        ...champs,
       },
       chemin: depot.cheminLibre(type.dossier, t),
     );

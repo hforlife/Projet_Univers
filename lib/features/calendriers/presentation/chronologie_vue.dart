@@ -7,6 +7,7 @@ import 'package:projet_univers/features/calendriers/application/calendriers_prov
 import 'package:projet_univers/features/calendriers/data/requetes_dates.dart';
 import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
 import 'package:projet_univers/features/calendriers/domain/date_univers.dart';
+import 'package:projet_univers/features/chronologie/presentation/frise_vue.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/domain/definition_champ.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
@@ -16,12 +17,55 @@ import 'package:projet_univers/features/entites/presentation/apparence_fiche.dar
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesChronologie {
+  static const Key vue = Key('chronologie.vue');
   static Key ligne(String id, String champ) => Key('chronologie.$id.$champ');
 }
 
-/// Chronologie : toutes les dates des fiches (événements, naissances,
-/// morts…), tous calendriers confondus, dans l'ordre du temps.
-class ChronologieVue extends ConsumerWidget {
+/// Section « Chronologie » : la frise (par défaut) ou la liste.
+class ChronologieVue extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<ChronologieVue> createState() => _ChronologieVueState();
+}
+
+class _ChronologieVueState extends State<ChronologieVue> {
+  bool _liste = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Widget bascule = SegmentedButton<bool>(
+      key: ClesChronologie.vue,
+      showSelectedIcon: false,
+      segments: <ButtonSegment<bool>>[
+        ButtonSegment<bool>(
+          value: false,
+          icon: const Icon(Icons.view_timeline_outlined, size: 16),
+          label: Text(l10n.friseVueFrise),
+        ),
+        ButtonSegment<bool>(
+          value: true,
+          icon: const Icon(Icons.list, size: 16),
+          label: Text(l10n.friseVueListe),
+        ),
+      ],
+      selected: <bool>{_liste},
+      onSelectionChanged: (Set<bool> s) => setState(() => _liste = s.single),
+    );
+    if (!_liste) return FriseVue(actions: <Widget>[bascule]);
+    return Stack(
+      children: <Widget>[
+        const Positioned.fill(child: ListeChronologie()),
+        Positioned(right: Espacements.s, top: Espacements.s, child: bascule),
+      ],
+    );
+  }
+}
+
+/// Liste chronologique : toutes les dates des fiches (événements,
+/// naissances, morts…), tous calendriers confondus, dans l'ordre du temps.
+class ListeChronologie extends ConsumerWidget {
   const new({super.key});
 
   /// Texte de la date d'une ligne, dans son propre calendrier.
