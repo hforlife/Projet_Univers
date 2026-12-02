@@ -23,6 +23,25 @@ AAAA-MM-JJ.
   en indice gris dans le champ, plus sous le champ.
 - Paramètres : la section du dossier ouvert s'appelle « Univers ».
 
+### Performances (univers de test : 10 000 fiches, 30 000 liens)
+
+- Vue d'ensemble des fiches : 88 s → 1 s (requête réécrite).
+- Synchronisation des toiles à l'ouverture : 4 s → 0,3 s (index sans
+  casse sur les chemins, seules les cartes qui changent sont réécrites ;
+  index du coffre en version 4).
+- Frappe dans le texte d'une fiche : 70 ms → 5 ms par frappe (liens de
+  l'aperçu résolus par un index, aperçu masqué non construit, écran non
+  reconstruit à chaque frappe).
+- Ouverture d'une fiche plus rapide : petite fiche lue sans attente,
+  graphe local lu autour de la fiche seulement, panneaux de droite
+  affichés juste après le texte, transitions sans « instantané » sur
+  ordinateur.
+- Graphe global à 5 000 nœuds : environ 3 fois plus fluide (étiquettes
+  des halos qui n'étaient plus mises en cache, caméra qui ne reconstruit
+  plus tout l'écran, couleurs et groupes calculés une fois).
+- Benchmark automatique : `tool/benchmark.sh` (mode profile), rapport
+  JSON dans `build/perf/`, échec si une mesure régresse de plus de 10 %.
+
 ## [2.0.0] — 2026-12-01
 
 La version « atelier » : toiles, calendriers, chronologie et un nouveau

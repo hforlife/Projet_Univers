@@ -27,6 +27,10 @@ Future<void> monter(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         grapheCoffreProvider.overrideWith((Ref ref) async => graphe),
+        // Le voisinage lu dans l'index : ici, le graphe entier suffit.
+        grapheLocalProvider.overrideWith(
+          (Ref ref, (String, int) _) async => graphe,
+        ),
       ],
       child: MaterialApp(
         locale: const Locale('fr'),

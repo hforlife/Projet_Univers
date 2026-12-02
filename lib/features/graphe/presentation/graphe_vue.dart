@@ -92,7 +92,13 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
   int _profondeur = 1;
   FiltreGraphe _filtre = const FiltreGraphe();
 
-  CameraGraphe _camera = const CameraGraphe();
+  /// Caméra : un zoom ou un déplacement ne reconstruit que le canevas,
+  /// pas la barre d'outils ni les panneaux (lot V3-1).
+  final ValueNotifier<CameraGraphe> _cameraVue = ValueNotifier<CameraGraphe>(
+    const CameraGraphe(),
+  );
+  CameraGraphe get _camera => _cameraVue.value;
+  set _camera(CameraGraphe c) => _cameraVue.value = c;
   bool _cameraManuelle = false;
   Size _taille = Size.zero;
   double _echelleGeste = 1;
@@ -148,6 +154,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
     unawaited(_moteur.fermer());
     _cache.dispose();
     _positions.dispose();
+    _cameraVue.dispose();
     super.dispose();
   }
 
@@ -507,96 +514,109 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
     ThemeData theme,
     RegistreTypes registre,
     List<Color> palette,
-  ) => Listener(
-    onPointerSignal: (PointerSignalEvent e) {
-      if (e is PointerScrollEvent) {
-        setState(() {
+  ) {
+    // Calculés une fois par construction, pas à chaque mouvement de la
+    // caméra.
+    final Set<String> stylesPointilles = <String>{
+      for (final String t in _affiche.typesRelation)
+        if (estOpposition(t)) t,
+    };
+    final Map<String, Color> couleursAretes = <String, Color>{
+      for (final String t in _affiche.typesRelation)
+        t: couleurRelation(t, palette),
+    };
+    final Map<String, Color> couleursTypes = _couleursTypes(registre);
+    final TextStyle styleEtiquette =
+        theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurface,
+        ) ??
+        const TextStyle(fontSize: 11);
+    return Listener(
+      onPointerSignal: (PointerSignalEvent e) {
+        if (e is PointerScrollEvent) {
           _cameraManuelle = true;
           _camera = _camera.zoomer(
             math.exp(-e.scrollDelta.dy / 400),
             e.localPosition,
           );
-        });
-      }
-    },
-    child: MouseRegion(
-      onHover: (PointerHoverEvent e) {
-        final int? i = noeudSous(
-          e.localPosition,
-          _affiche,
-          _positions.value,
-          _camera,
-        );
-        if (i != _survol) setState(() => _survol = i);
+        }
       },
-      onExit: (_) {
-        if (_survol != null) setState(() => _survol = null);
-      },
-      child: GestureDetector(
-        key: ClesGraphe.canevas,
-        behavior: HitTestBehavior.opaque,
-        onScaleStart: (ScaleStartDetails _) => _echelleGeste = _camera.echelle,
-        onScaleUpdate: (ScaleUpdateDetails d) => setState(() {
-          _cameraManuelle = true;
-          CameraGraphe c = _camera.deplacer(d.focalPointDelta);
-          if (d.scale != 1) {
-            c = c.zoomer(
-              _echelleGeste * d.scale / c.echelle,
-              d.localFocalPoint,
-            );
-          }
-          _camera = c;
-        }),
-        onTapUp: (TapUpDetails d) => setState(
-          () => _selection = noeudSous(
-            d.localPosition,
+      child: MouseRegion(
+        onHover: (PointerHoverEvent e) {
+          final int? i = noeudSous(
+            e.localPosition,
             _affiche,
             _positions.value,
             _camera,
-          ),
-        ),
-        onDoubleTapDown: (TapDownDetails d) => _doubleTap = d.localPosition,
-        onDoubleTap: () {
-          final Offset? o = _doubleTap;
-          if (o == null) return;
-          final int? i = noeudSous(o, _affiche, _positions.value, _camera);
-          if (i != null) _ouvrir(i);
+          );
+          if (i != _survol) setState(() => _survol = i);
         },
-        child: CustomPaint(
-          painter: PeintreGraphe(
-            groupes: _halos ? _groupes : const <(int, List<int>)>[],
-            couleursHalos: palette,
-            tailleSelonLiens: _tailleLiens,
-            stylesPointilles: <String>{
-              for (final String t in _affiche.typesRelation)
-                if (estOpposition(t)) t,
-            },
-            chemin: _chemin,
-            graphe: _affiche,
-            positions: _positions,
-            camera: _camera,
-            couleursTypes: _couleursTypes(registre),
-            couleurDefaut: theme.colorScheme.outline,
-            couleursAretes: <String, Color>{
-              for (final String t in _affiche.typesRelation)
-                t: couleurRelation(t, palette),
-            },
-            couleurLien: theme.colorScheme.outline.withValues(alpha: 0.5),
-            couleurSelection: theme.colorScheme.onSurface,
-            styleEtiquette:
-                theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                ) ??
-                const TextStyle(fontSize: 11),
-            cache: _cache,
-            selection: _selection,
-            survol: _survol,
+        onExit: (_) {
+          if (_survol != null) setState(() => _survol = null);
+        },
+        child: GestureDetector(
+          key: ClesGraphe.canevas,
+          behavior: HitTestBehavior.opaque,
+          onScaleStart: (ScaleStartDetails _) =>
+              _echelleGeste = _camera.echelle,
+          onScaleUpdate: (ScaleUpdateDetails d) {
+            _cameraManuelle = true;
+            CameraGraphe c = _camera.deplacer(d.focalPointDelta);
+            if (d.scale != 1) {
+              c = c.zoomer(
+                _echelleGeste * d.scale / c.echelle,
+                d.localFocalPoint,
+              );
+            }
+            _camera = c;
+          },
+          onTapUp: (TapUpDetails d) => setState(
+            () => _selection = noeudSous(
+              d.localPosition,
+              _affiche,
+              _positions.value,
+              _camera,
+            ),
           ),
-          child: const SizedBox.expand(),
+          onDoubleTapDown: (TapDownDetails d) => _doubleTap = d.localPosition,
+          onDoubleTap: () {
+            final Offset? o = _doubleTap;
+            if (o == null) return;
+            final int? i = noeudSous(o, _affiche, _positions.value, _camera);
+            if (i != null) _ouvrir(i);
+          },
+          child: ValueListenableBuilder<CameraGraphe>(
+            valueListenable: _cameraVue,
+            builder: (BuildContext context, CameraGraphe camera, Widget? _) =>
+                CustomPaint(
+                  painter: PeintreGraphe(
+                    groupes: _halos ? _groupes : const <(int, List<int>)>[],
+                    couleursHalos: palette,
+                    tailleSelonLiens: _tailleLiens,
+                    stylesPointilles: stylesPointilles,
+                    chemin: _chemin,
+                    graphe: _affiche,
+                    positions: _positions,
+                    camera: camera,
+                    couleursTypes: couleursTypes,
+                    couleurDefaut: theme.colorScheme.outline,
+                    couleursAretes: couleursAretes,
+                    couleurLien: theme.colorScheme.outline.withValues(
+                      alpha: 0.5,
+                    ),
+                    couleurSelection: theme.colorScheme.onSurface,
+                    styleEtiquette: styleEtiquette,
+                    cache: _cache,
+                    selection: _selection,
+                    survol: _survol,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   /// « Tout », puis un type à la fois (raccourci des filtres).
   Widget _pastillesTypes(

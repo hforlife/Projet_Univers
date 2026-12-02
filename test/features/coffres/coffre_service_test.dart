@@ -83,7 +83,7 @@ void main() {
       final QueryRow v = await second.index
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(v.read<int>('user_version'), 3);
+      expect(v.read<int>('user_version'), IndexCoffre.memoire().schemaVersion);
       await second.fermer();
     });
 

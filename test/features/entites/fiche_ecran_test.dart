@@ -97,6 +97,8 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    // La colonne de droite arrive une image après le texte.
+    await tester.pump();
   }
 
   /// Démonte l'écran sans minuteur restant.
@@ -235,6 +237,7 @@ void main() {
 
     await tester.tap(find.byKey(ClesFicheEcran.concentration));
     await tester.pump();
+    await tester.pump(); // Colonne de droite : une image plus tard.
     expect(find.text('Rétroliens'), findsOneWidget);
     await demonter(tester);
   });

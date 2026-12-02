@@ -134,7 +134,7 @@ void main() {
       final QueryRow version = await second
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.read<int>('user_version'), 3);
+      expect(version.read<int>('user_version'), 4);
       await second.close();
     });
 

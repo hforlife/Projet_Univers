@@ -32,6 +32,20 @@ Future<GrapheDonnees> grapheCoffre(Ref ref) async {
   return await GrapheRepository(index).charger(fiches, avecToiles: avecToiles);
 }
 
+/// Voisinage d'une fiche (graphe miniature), relu quand l'index change.
+@riverpod
+Future<GrapheDonnees> grapheLocal(Ref ref, String id, int profondeur) async {
+  // Signal de changement de l'index (liste déjà tenue par l'espace).
+  ref.watch(fichesIndexeesProvider);
+  final IndexCoffre? index = ref.watch(
+    coffreOuvertControleurProvider.select((CoffreOuvert? o) => o?.index),
+  );
+  if (index == null) return GrapheDonnees.vide();
+  return await GrapheRepository(
+    index,
+  ).chargerVoisinage(id, profondeur: profondeur);
+}
+
 /// Afficher les toiles comme des nœuds du graphe (préférence locale).
 @Riverpod(keepAlive: true)
 class ToilesDansGraphe extends _$ToilesDansGraphe {

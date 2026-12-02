@@ -134,13 +134,21 @@ class IndexeurToiles {
   /// Relie chaque carte à sa fiche : par le chemin écrit dans la toile
   /// (insensible à la casse, comme Obsidian), sinon par l'id déclaré
   /// (`univers_entite_id`), sinon aucune.
+  ///
+  /// Seules les lignes dont la fiche change sont réécrites ; la
+  /// comparaison sans casse passe par `idx_entites_chemin`.
   Future<void> resoudreFiches() => index.customStatement('''
-    UPDATE toile_elements SET entite_id = COALESCE(
-      (SELECT e.id FROM entites e
-        WHERE e.chemin = toile_elements.fichier COLLATE NOCASE),
-      (SELECT e.id FROM entites e
-        WHERE e.id = toile_elements.entite_id_declare)
-    )''');
+    WITH resolus AS MATERIALIZED (
+      SELECT te.rowid AS ligne, COALESCE(
+        (SELECT e.id FROM entites e
+          WHERE e.chemin = te.fichier COLLATE NOCASE),
+        (SELECT e.id FROM entites e WHERE e.id = te.entite_id_declare)
+      ) AS id, te.entite_id AS avant
+      FROM toile_elements te
+    )
+    UPDATE toile_elements SET entite_id = r.id
+    FROM resolus r
+    WHERE toile_elements.rowid = r.ligne AND r.avant IS NOT r.id''');
 
   /// Met l'index en accord avec les `.canvas` du coffre (empreintes).
   Future<BilanToiles> synchroniser(ToileRepository depot) async {

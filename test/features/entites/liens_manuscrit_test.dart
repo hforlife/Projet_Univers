@@ -13,6 +13,7 @@ import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/relation.dart';
 import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
+import 'package:projet_univers/features/espace/domain/vue_ensemble.dart';
 
 void main() {
   late Directory coffre;
@@ -46,6 +47,39 @@ void main() {
     )..where(($LiensTable t) => t.sourceId.equals(id))).get())
       l.cibleTexte: l.cibleId,
   };
+
+  test('vue d’ensemble : liens dans les deux sens, tags, taille', () async {
+    final Entite a = await creer(personnage, 'Alpha');
+    final Entite b = await creer(personnage, 'Beta');
+    final Entite c = await creer(lieu, 'Gamma');
+    // Alpha → Beta (deux fois), Alpha → lui-même (ignoré), Alpha → absent
+    // (cassé, ignoré) ; relation Alpha → Gamma ; Beta → Alpha.
+    await service.enregistrer(
+      a
+          .avecCorps('[[Beta]], [[Beta]], [[Alpha]] et [[Absente]].')
+          .avecTags(<String>['arc/un', 'brouillon'])
+          .avecRelations(<RelationFiche>[
+            const RelationFiche(type: 'allie_de', cible: '[[Gamma]]'),
+          ]),
+    );
+    await service.enregistrer(b.avecCorps('Voir [[Alpha]].'));
+    final Map<String, FicheDetaillee> parTitre = <String, FicheDetaillee>{
+      for (final FicheDetaillee f in await requetes.fichesDetaillees().first)
+        f.resume.titre: f,
+    };
+    // Alpha : 2 sortants vers Beta + 1 entrant de Beta + la relation vers
+    // Gamma, comptée comme relation ET comme lien (`[[Gamma]]` dans le
+    // front-matter).
+    expect(parTitre['Alpha']!.liens, 5);
+    // Beta : 2 entrants d'Alpha + 1 sortant.
+    expect(parTitre['Beta']!.liens, 3);
+    // Gamma : la relation entrante et son lien.
+    expect(parTitre['Gamma']!.liens, 2);
+    expect(parTitre['Alpha']!.resume.tags, <String>['arc/un', 'brouillon']);
+    expect(parTitre['Gamma']!.resume.tags, isEmpty);
+    expect(parTitre['Alpha']!.taille, greaterThan(parTitre['Gamma']!.taille));
+    expect(c.id, isNotNull);
+  });
 
   group('Index des liens', () {
     test('liens résolus par titre, alias et casse ; cassés à null', () async {

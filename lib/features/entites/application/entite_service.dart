@@ -51,6 +51,10 @@ class EntiteService {
   }
 
   /// Lit une fiche du coffre.
+  /// Lecture synchrone d'une petite fiche, ou `null` : voir
+  /// [EntiteRepository.lireImmediat].
+  Entite? lireImmediat(String chemin) => depot.lireImmediat(chemin)?.$1;
+
   Future<Result<Entite>> lire(String chemin) async =>
       (await depot.lire(chemin)).map(((Entite, String) r) => r.$1);
 

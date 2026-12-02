@@ -46,23 +46,19 @@ class GrapheLocalMini extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final GrapheDonnees? g = ref.watch(grapheCoffreProvider).value;
+    // Toiles affichées comme nœuds : il faut le graphe complet ; sinon le
+    // voisinage de la fiche suffit (quelques lignes de l'index).
+    final GrapheDonnees? g = ref.watch(toilesDansGrapheProvider)
+        ? ref.watch(grapheCoffreProvider).value
+        : ref.watch(grapheLocalProvider(id, profondeur)).value;
     final RegistreTypes registre = ref.watch(registreTypesProvider);
     final PaletteUnivers p = StyleUnivers.de(context).palette;
     final int? centre = g?.indiceDe(id);
     if (g == null || centre == null) return SizedBox(height: hauteur);
 
-    final Map<int, Set<int>> voisins = <int, Set<int>>{};
-    final Map<(int, int), AreteGraphe> aretes = <(int, int), AreteGraphe>{};
-    for (final AreteGraphe a in g.aretes) {
-      (voisins[a.source] ??= <int>{}).add(a.cible);
-      (voisins[a.cible] ??= <int>{}).add(a.source);
-      final (int, int) k = a.source < a.cible
-          ? (a.source, a.cible)
-          : (a.cible, a.source);
-      // Une relation typée l'emporte sur un simple lien.
-      if (aretes[k] == null || a.genre == GenreArete.relation) aretes[k] = a;
-    }
+    final _Adjacence adj = _Adjacence.de(g);
+    final Map<int, Set<int>> voisins = adj.voisins;
+    final Map<(int, int), AreteGraphe> aretes = adj.aretes;
     int degre(int i) => voisins[i]?.length ?? 0;
     final List<int> niveau1 = (voisins[centre]?.toList() ?? <int>[])
       ..sort((int a, int b) => degre(b).compareTo(degre(a)));
@@ -135,6 +131,29 @@ class GrapheLocalMini extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Voisins et arêtes (non orientées) d'un graphe, calculés une fois par
+/// instance de [GrapheDonnees].
+class _Adjacence {
+  new _(GrapheDonnees g) {
+    for (final AreteGraphe a in g.aretes) {
+      (voisins[a.source] ??= <int>{}).add(a.cible);
+      (voisins[a.cible] ??= <int>{}).add(a.source);
+      final (int, int) k = a.source < a.cible
+          ? (a.source, a.cible)
+          : (a.cible, a.source);
+      // Une relation typée l'emporte sur un simple lien.
+      if (aretes[k] == null || a.genre == GenreArete.relation) aretes[k] = a;
+    }
+  }
+
+  factory de(GrapheDonnees g) => _caches[g] ??= _Adjacence._(g);
+
+  static final Expando<_Adjacence> _caches = Expando<_Adjacence>();
+
+  final Map<int, Set<int>> voisins = <int, Set<int>>{};
+  final Map<(int, int), AreteGraphe> aretes = <(int, int), AreteGraphe>{};
 }
 
 class _PeintreGrapheLocal extends CustomPainter {

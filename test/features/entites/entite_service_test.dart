@@ -53,6 +53,33 @@ void main() {
       '${r.data.values.first}',
   ];
 
+  group('Lecture immédiate', () {
+    test('petite fiche : lue sans attendre, comme lire()', () async {
+      final Entite f = (await service.creer(
+        type: personnage,
+        titre: 'Soundiata Keïta',
+      )).valeurOuNull!;
+      final Entite? immediate = service.lireImmediat(f.chemin!);
+      expect(immediate, isNotNull);
+      final Entite lue = (await service.lire(f.chemin!)).valeurOuNull!;
+      expect(immediate!.id, lue.id);
+      expect(immediate.titre, lue.titre);
+      expect(immediate.corps, lue.corps);
+      expect(immediate.estModifiee, isFalse);
+    });
+
+    test('absente ou trop grosse : null, lire() prend le relais', () {
+      expect(service.lireImmediat('Personnages/Absente.md'), isNull);
+      fichier('Notes/Grosse.md')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+          '---\nid: 01JD3Q8Z5K7M2N4P6R8T0V2X99\ntype: note\ntitre: G\n'
+          '---\n${'x' * (EntiteRepository.tailleLectureImmediate + 1)}',
+        );
+      expect(service.lireImmediat('Notes/Grosse.md'), isNull);
+    });
+  });
+
   group('CRUD et indexation', () {
     test('créer écrit Personnages/Titre.md et indexe la fiche', () async {
       final Entite f = (await service.creer(

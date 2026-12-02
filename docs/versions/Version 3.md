@@ -337,8 +337,8 @@ et des objectifs de la section 3.
 
 | Lot | Statut | Début | Fin |
 | --- | --- | --- | --- |
-| 0 — Reprise et stabilisation V2 | En cours | 2026-12-02 | |
-| 1 — Performances et fluidité | À faire | | |
+| 0 — Reprise et stabilisation V2 | Fait | 2026-12-02 | 2026-12-02 |
+| 1 — Performances et fluidité | En pause (objectifs restants : fiche, graphe, toile, mémoire) | 2026-12-02 | |
 | 2 — Simple pour tout le monde | À faire | | |
 | 3 — Liste des fiches et graphe global | À faire | | |
 | 4 — Cartes simples | À faire | | |

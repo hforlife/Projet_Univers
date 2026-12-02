@@ -13,6 +13,23 @@ import 'package:projet_univers/core/theme/style_univers.dart';
 ///
 /// Les thèmes sont construits une seule fois (champs `final` statiques).
 abstract final class ThemeApp {
+  /// Transitions entre écrans. Sur ordinateur, sans « instantané » : la
+  /// transition par zoom photographiait le nouvel écran à sa première
+  /// image, et le fil de l'interface attendait ce rendu (ouverture d'une
+  /// fiche plus lente, lot V3-1). Le GPU d'un ordinateur dessine les deux
+  /// écrans sans peine. Ailleurs : les transitions par défaut.
+  static final PageTransitionsTheme transitions = PageTransitionsTheme(
+    builders: <TargetPlatform, PageTransitionsBuilder>{
+      ...const PageTransitionsTheme().builders,
+      TargetPlatform.windows: const ZoomPageTransitionsBuilder(
+        allowSnapshotting: false,
+      ),
+      TargetPlatform.linux: const ZoomPageTransitionsBuilder(
+        allowSnapshotting: false,
+      ),
+    },
+  );
+
   /// Thème sombre (thème par défaut).
   static final ThemeData sombre = _construire(Brightness.dark);
 
@@ -135,6 +152,7 @@ abstract final class ThemeApp {
       scaffoldBackgroundColor: p.fond,
       canvasColor: p.fond,
       visualDensity: VisualDensity.adaptivePlatformDensity,
+      pageTransitionsTheme: transitions,
       extensions: <ThemeExtension<dynamic>>[
         couleursEntite,
         StyleUnivers.pour(p, parchemin: !sombre),

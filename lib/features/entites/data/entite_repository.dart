@@ -48,6 +48,31 @@ class EntiteRepository {
     ).map((Entite e) => (e, texte));
   }
 
+  /// Taille au-delà de laquelle [lireImmediat] laisse la main à [lire].
+  static const int tailleLectureImmediate = 64 * 1024;
+
+  /// Lecture synchrone d'une PETITE fiche (moins de
+  /// [tailleLectureImmediate] octets, moins d'une milliseconde) : l'écran
+  /// s'affiche dès sa première image, sans indicateur d'attente.
+  ///
+  /// `null` si le fichier est gros, absent ou illisible : [lire] (asynchrone)
+  /// prend alors le relais et rapporte l'éventuelle erreur.
+  (Entite, String)? lireImmediat(String chemin) {
+    try {
+      final File fichier = File(absolu(chemin));
+      if (fichier.lengthSync() > tailleLectureImmediate) return null;
+      final String texte = fichier.readAsStringSync();
+      return switch (SerialiseurFiche.lire(texte, chemin: chemin)) {
+        Succes<Entite>(valeur: final Entite e) => (e, texte),
+        Echec<Entite>() => null,
+      };
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
   /// Écrit la fiche (atomiquement) à son [Entite.chemin] et renvoie la
   /// fiche relue avec sa nouvelle version de référence, et le texte écrit.
   Future<Result<(Entite, String)>> enregistrer(Entite entite) async {

@@ -48,7 +48,7 @@ class IndexCoffre extends _$IndexCoffre {
       relationsNatives;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -81,6 +81,9 @@ class IndexCoffre extends _$IndexCoffre {
     // v3 (V2, lot 5) : dates des fiches (calendriers). Remplie à la
     // synchronisation suivante, à partir des champs déjà indexés.
     3 => await _creerTableDates(m),
+    // v4 (V3, lot 1) : chemins et titres comparés sans casse (résolution
+    // des toiles, tri des fiches).
+    4 => await _creerIndexSansCasse(),
     _ => throw StateError('Migration vers la version $cible non écrite.'),
   };
 
@@ -94,6 +97,23 @@ class IndexCoffre extends _$IndexCoffre {
     await m.createTable(evenementsDates);
     await customStatement(_indexDates);
   }
+
+  Future<void> _creerIndexSansCasse() async {
+    for (final String sql in _indexSansCasse) {
+      await customStatement(sql);
+    }
+  }
+
+  static const String _indexChemin =
+      'CREATE INDEX IF NOT EXISTS idx_entites_chemin '
+      'ON entites (chemin COLLATE NOCASE)';
+  static const String _indexTitre =
+      'CREATE INDEX IF NOT EXISTS idx_entites_titre '
+      'ON entites (titre COLLATE NOCASE)';
+  static const List<String> _indexSansCasse = <String>[
+    _indexChemin,
+    _indexTitre,
+  ];
 
   static const String _indexDates =
       'CREATE INDEX idx_evenements_dates_debut ON evenements_dates '
@@ -113,6 +133,7 @@ class IndexCoffre extends _$IndexCoffre {
       'CREATE INDEX idx_entite_tags_tag ON entite_tags (tag_id)',
       _indexToileElements,
       _indexDates,
+      ..._indexSansCasse,
     ];
     for (final String sql in instructions) {
       await customStatement(sql);

@@ -177,10 +177,14 @@ class _EditeurMarkdownState extends State<EditeurMarkdown> {
             ),
           ),
           Expanded(
-            // L'éditeur reste monté (curseur et historique conservés).
+            // L'éditeur reste monté (curseur et historique conservés) ;
+            // l'aperçu masqué n'est pas construit (frappe fluide).
             child: IndexedStack(
               index: _apercu ? 1 : 0,
-              children: <Widget>[editeur, apercu],
+              children: <Widget>[
+                editeur,
+                if (_apercu) apercu else const SizedBox.shrink(),
+              ],
             ),
           ),
           pied,

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' show PointMode;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/features/graphe/domain/camera_graphe.dart';
 import 'package:projet_univers/features/graphe/domain/dispositions_graphe.dart';
@@ -54,12 +55,34 @@ class TamponPoints {
     _donnees[longueur++] = b;
   }
 
-  void ajouter4(double a, double b, double c, double d) {
-    if (longueur + 4 > _donnees.length) _agrandir();
-    _donnees[longueur++] = a;
-    _donnees[longueur++] = b;
-    _donnees[longueur++] = c;
-    _donnees[longueur++] = d;
+  /// Deux triangles : le segment (ax, ay) → (bx, by) épaissi de
+  /// (nx, ny) de chaque côté.
+  void ajouterSegment(
+    double ax,
+    double ay,
+    double bx,
+    double by,
+    double nx,
+    double ny,
+  ) {
+    while (longueur + 12 > _donnees.length) {
+      _agrandir();
+    }
+    final Float32List d = _donnees;
+    int k = longueur;
+    d[k++] = ax + nx;
+    d[k++] = ay + ny;
+    d[k++] = bx + nx;
+    d[k++] = by + ny;
+    d[k++] = bx - nx;
+    d[k++] = by - ny;
+    d[k++] = bx - nx;
+    d[k++] = by - ny;
+    d[k++] = ax + nx;
+    d[k++] = ay + ny;
+    d[k++] = ax - nx;
+    d[k++] = ay - ny;
+    longueur = k;
   }
 
   void _agrandir() {
@@ -86,9 +109,118 @@ class TamponEntiers {
   Int32List get vue => Int32List.sublistView(_donnees, 0, longueur);
 }
 
+/// Ce qui ne dépend que du graphe et des couleurs, calculé une fois et
+/// non à chaque image : extrémités et couleurs des arêtes, groupe de
+/// dessin (type, taille) de chaque nœud (lot V3-1).
+class PrecalculGraphe {
+  new _({
+    required this.sources,
+    required this.cibles,
+    required this.liens,
+    required this.couleurs,
+    required this.couleursEstompees,
+    required this.groupeDe,
+    required this.groupes,
+  }) : tampons = <TamponPoints>[
+         for (int k = 0; k < 2 * groupes.length; k++) TamponPoints(),
+       ];
+
+  factory calculer(
+    GrapheDonnees g, {
+    required Color couleurLien,
+    required Map<String, Color> couleursAretes,
+    required double Function(int i) rayon,
+  }) {
+    final int m = g.aretes.length;
+    final Int32List sources = Int32List(m);
+    final Int32List cibles = Int32List(m);
+    final Uint8List liens = Uint8List(m);
+    final Int32List couleurs = Int32List(m);
+    final Int32List estompees = Int32List(m);
+    for (int k = 0; k < m; k++) {
+      final AreteGraphe a = g.aretes[k];
+      sources[k] = a.source;
+      cibles[k] = a.cible;
+      final bool lien = a.genre == GenreArete.lien;
+      liens[k] = lien ? 1 : 0;
+      final Color base = lien
+          ? couleurLien
+          : (couleursAretes[a.style] ?? couleurLien);
+      couleurs[k] = base.toARGB32();
+      estompees[k] = base.withValues(alpha: 0.12).toARGB32();
+    }
+    final Map<(String, double), int> indices = <(String, double), int>{};
+    final Int32List groupeDe = Int32List(g.noeuds.length);
+    for (int i = 0; i < g.noeuds.length; i++) {
+      groupeDe[i] = indices.putIfAbsent((
+        g.noeuds[i].type,
+        rayon(i),
+      ), () => indices.length);
+    }
+    return PrecalculGraphe._(
+      sources: sources,
+      cibles: cibles,
+      liens: liens,
+      couleurs: couleurs,
+      couleursEstompees: estompees,
+      groupeDe: groupeDe,
+      groupes: indices.keys.toList(),
+    );
+  }
+
+  final Int32List sources;
+  final Int32List cibles;
+
+  /// 1 pour un simple lien, 0 pour une relation.
+  final Uint8List liens;
+
+  /// Couleur ARGB de chaque arête, normale et estompée.
+  final Int32List couleurs;
+  final Int32List couleursEstompees;
+
+  /// Groupe de dessin de chaque nœud (indice dans [groupes]).
+  final Int32List groupeDe;
+  final List<(String, double)> groupes;
+
+  /// Points de chaque groupe : [groupes] normaux, puis estompés.
+  final List<TamponPoints> tampons;
+}
+
 /// Cache du dessin : étiquettes (mise en page du texte faite une fois)
 /// et tampons de coordonnées, réutilisés d'une image à l'autre.
 class CacheEtiquettes {
+  PrecalculGraphe? _precalcul;
+  (GrapheDonnees, Color, Map<String, Color>, bool)? _clePrecalcul;
+
+  /// Précalcul pour ce graphe et ces couleurs (recalculé s'ils changent).
+  PrecalculGraphe precalcul(
+    GrapheDonnees g, {
+    required Color couleurLien,
+    required Map<String, Color> couleursAretes,
+    required bool tailleSelonLiens,
+    required double Function(int i) rayon,
+  }) {
+    final PrecalculGraphe? actuel = _precalcul;
+    final (GrapheDonnees, Color, Map<String, Color>, bool)? ancienne =
+        _clePrecalcul;
+    // La taille des nœuds (selon leurs liens ou non) change les groupes.
+    if (actuel != null &&
+        ancienne != null &&
+        identical(ancienne.$1, g) &&
+        ancienne.$2 == couleurLien &&
+        mapEquals(ancienne.$3, couleursAretes) &&
+        ancienne.$4 == tailleSelonLiens) {
+      return actuel;
+    }
+    _clePrecalcul = (g, couleurLien, couleursAretes, tailleSelonLiens);
+    return _precalcul = PrecalculGraphe.calculer(
+      g,
+      couleurLien: couleurLien,
+      couleursAretes: couleursAretes,
+      rayon: rayon,
+    );
+  }
+
   final Map<Object, TamponPoints> _tampons = <Object, TamponPoints>{};
 
   /// Couleurs des sommets des arêtes.
@@ -98,33 +230,23 @@ class CacheEtiquettes {
   TamponPoints tampon(Object cle) =>
       (_tampons[cle] ??= TamponPoints())..longueur = 0;
 
-  /// Tampon pour [cle], SANS le vider (accumulation pendant un dessin).
-  TamponPoints tampon2(Object cle) => _tampons[cle] ??= TamponPoints();
-
-  /// Tampons remplis pendant le dessin en cours.
-  Iterable<MapEntry<Object, TamponPoints>> get tamponsRemplis => _tampons
-      .entries
-      .where((MapEntry<Object, TamponPoints> e) => e.value.longueur > 0);
-
-  void viderTampons() {
-    for (final TamponPoints t in _tampons.values) {
-      t.longueur = 0;
-    }
-  }
-
-  final Map<String, TextPainter> _cache = <String, TextPainter>{};
+  /// Étiquettes mises en page, avec leur style (les nœuds et les halos
+  /// n'ont pas le même) : un changement de style ne refait que l'entrée
+  /// concernée. Vider tout le cache à chaque changement de style
+  /// recalculait chaque image toutes les étiquettes quand nœuds et halos
+  /// alternaient (~55 ms par image à 5 000 nœuds, lot V3-1).
+  final Map<String, (TextStyle, TextPainter)> _cache =
+      <String, (TextStyle, TextPainter)>{};
   static const int _maximum = 800;
-  TextStyle? _style;
 
   TextPainter obtenir(String cle, String texte, TextStyle style) {
-    if (style != _style) {
-      _vider();
-      _style = style;
-    }
-    final TextPainter? existant = _cache.remove(cle);
+    final (TextStyle, TextPainter)? existant = _cache.remove(cle);
     if (existant != null) {
-      _cache[cle] = existant; // plus récent en fin
-      return existant;
+      if (existant.$1 == style) {
+        _cache[cle] = existant; // plus récent en fin
+        return existant.$2;
+      }
+      existant.$2.dispose();
     }
     final TextPainter tp = TextPainter(
       text: TextSpan(text: texte, style: style),
@@ -132,15 +254,15 @@ class CacheEtiquettes {
       maxLines: 1,
       ellipsis: '…',
     )..layout(maxWidth: 220);
-    _cache[cle] = tp;
+    _cache[cle] = (style, tp);
     if (_cache.length > _maximum) {
-      _cache.remove(_cache.keys.first)?.dispose();
+      _cache.remove(_cache.keys.first)?.$2.dispose();
     }
     return tp;
   }
 
   void _vider() {
-    for (final TextPainter tp in _cache.values) {
+    for (final (TextStyle _, TextPainter tp) in _cache.values) {
       tp.dispose();
     }
     _cache.clear();
@@ -220,6 +342,11 @@ class PeintreGraphe extends CustomPainter {
   static const double seuilEtiquettes = 0.9;
   static const int maxEtiquettes = 200;
 
+  /// Étiquettes de halos au plus, et rayon minimal (px à l'écran) d'un
+  /// halo étiqueté.
+  static const int maxEtiquettesHalos = 60;
+  static const double rayonEtiquetteHalo = 30;
+
   /// Nœuds mis en évidence (survol ou sélection, et leurs voisins).
   Set<int>? _focus() {
     final List<int>? c = chemin;
@@ -276,9 +403,12 @@ class PeintreGraphe extends CustomPainter {
         maxY = math.max(maxY, p[2 * i + 1]);
       }
       final double limite = 0.3 * math.max(maxX - minX, maxY - minY);
+      // Hors de l'écran : ni cercle ni étiquette.
       halos = <HaloGraphe>[
         for (final HaloGraphe h in halos)
-          if (h.rayon <= limite) h,
+          if (h.rayon <= limite &&
+              vue.overlaps(Rect.fromCircle(center: h.centre, radius: h.rayon)))
+            h,
       ];
     }
     for (final HaloGraphe h in halos) {
@@ -298,62 +428,68 @@ class PeintreGraphe extends CustomPainter {
         );
     }
 
+    final PrecalculGraphe pre = cache.precalcul(
+      graphe,
+      couleurLien: couleurLien,
+      couleursAretes: couleursAretes,
+      tailleSelonLiens: tailleSelonLiens,
+      rayon: _rayon,
+    );
     final TamponPoints sommets = cache.tampon('sommets');
     final TamponEntiers couleurs = cache.couleursSommets..longueur = 0;
-    for (final AreteGraphe a in graphe.aretes) {
-      final double x1 = p[2 * a.source];
-      final double y1 = p[2 * a.source + 1];
-      final double x2 = p[2 * a.cible];
-      final double y2 = p[2 * a.cible + 1];
-      if (!(x1 >= vue.left &&
-              x1 <= vue.right &&
-              y1 >= vue.top &&
-              y1 <= vue.bottom) &&
-          !(x2 >= vue.left &&
-              x2 <= vue.right &&
-              y2 >= vue.top &&
-              y2 <= vue.bottom) &&
-          (math.max(x1, x2) < vue.left ||
-              math.min(x1, x2) > vue.right ||
-              math.max(y1, y2) < vue.top ||
-              math.min(y1, y2) > vue.bottom)) {
+    final List<AreteGraphe> aretes = graphe.aretes;
+    final double demiLien = 0.6 / e;
+    final double demiRelation = 1.0 / e;
+    final double gauche = vue.left;
+    final double droite = vue.right;
+    final double haut = vue.top;
+    final double bas = vue.bottom;
+    for (int k = 0; k < aretes.length; k++) {
+      final int s = pre.sources[k];
+      final int t = pre.cibles[k];
+      final double x1 = p[2 * s];
+      final double y1 = p[2 * s + 1];
+      final double x2 = p[2 * t];
+      final double y2 = p[2 * t + 1];
+      // Rectangle englobant hors de l'écran : rien à tracer.
+      if ((x1 > x2 ? x1 : x2) < gauche ||
+          (x1 < x2 ? x1 : x2) > droite ||
+          (y1 > y2 ? y1 : y2) < haut ||
+          (y1 < y2 ? y1 : y2) > bas) {
         continue;
       }
       final double dx = x2 - x1;
       final double dy = y2 - y1;
       final double longueur = math.sqrt(dx * dx + dy * dy);
       if (longueur == 0) continue;
-      final bool lien = a.genre == GenreArete.lien;
+      final bool lien = pre.liens[k] == 1;
       // Demi-épaisseur, constante à l'écran.
-      final double demi = (lien ? 0.6 : 1.0) / e;
+      final double demi = lien ? demiLien : demiRelation;
       final double nx = -dy / longueur * demi;
       final double ny = dx / longueur * demi;
-      final Color base = lien
-          ? couleurLien
-          : (couleursAretes[a.style] ?? couleurLien);
-      final bool estompee =
-          foyer != null && a.source != foyer && a.cible != foyer;
-      final int c = (estompee ? base.withValues(alpha: 0.12) : base).toARGB32();
-      void segment(double ax, double ay, double bx, double by) {
-        sommets
-          ..ajouter4(ax + nx, ay + ny, bx + nx, by + ny)
-          ..ajouter4(bx - nx, by - ny, ax + nx, ay + ny)
-          ..ajouter4(bx - nx, by - ny, ax - nx, ay - ny);
-        couleurs.ajouterRepete(c, 6);
-      }
-
-      if (!lien && stylesPointilles.contains(a.style)) {
+      final bool estompee = foyer != null && s != foyer && t != foyer;
+      final int c = estompee ? pre.couleursEstompees[k] : pre.couleurs[k];
+      if (!lien && stylesPointilles.contains(aretes[k].style)) {
         // Pointillés : traits de 6 px, espaces de 4 px, à l'écran.
         final double trait = 6 / e;
         final double pas = 10 / e;
         final double ux = dx / longueur;
         final double uy = dy / longueur;
-        for (double t = 0; t < longueur; t += pas) {
-          final double f = math.min(t + trait, longueur);
-          segment(x1 + ux * t, y1 + uy * t, x1 + ux * f, y1 + uy * f);
+        for (double d = 0; d < longueur; d += pas) {
+          final double f = math.min(d + trait, longueur);
+          sommets.ajouterSegment(
+            x1 + ux * d,
+            y1 + uy * d,
+            x1 + ux * f,
+            y1 + uy * f,
+            nx,
+            ny,
+          );
+          couleurs.ajouterRepete(c, 6);
         }
       } else {
-        segment(x1, y1, x2, y2);
+        sommets.ajouterSegment(x1, y1, x2, y2, nx, ny);
+        couleurs.ajouterRepete(c, 6);
       }
       stats?.aretes++;
     }
@@ -383,41 +519,36 @@ class PeintreGraphe extends CustomPainter {
       );
     }
 
-    // Nœuds : points ronds, UN appel par (couleur, taille, estompé).
-    // Mesuré sur un GPU intégré (Intel UHD 620) : c'est la méthode la
-    // moins chère ; une image de cercle teintée par nœud (drawAtlas)
-    // coûtait près de trois fois plus.
+    // Nœuds : points ronds, UN appel par (type, taille, estompé), groupes
+    // calculés une fois par graphe. Mesuré sur un GPU intégré (Intel UHD
+    // 620) : c'est la méthode la moins chère ; une image de cercle teintée
+    // par nœud (drawAtlas) coûtait près de trois fois plus.
     final List<int> visibles = <int>[];
+    final int nbGroupes = pre.groupes.length;
+    for (final TamponPoints t in pre.tampons) {
+      t.longueur = 0;
+    }
     for (int i = 0; i < n; i++) {
       final double x = p[2 * i];
       final double y = p[2 * i + 1];
-      if (x < vue.left || x > vue.right || y < vue.top || y > vue.bottom) {
-        continue;
-      }
+      if (x < gauche || x > droite || y < haut || y > bas) continue;
       visibles.add(i);
       final bool estompe = focus != null && !focus.contains(i);
-      cache
-          .tampon2(('n', graphe.noeuds[i].type, _rayon(i), estompe))
-          .ajouter2(x, y);
+      pre.tampons[pre.groupeDe[i] + (estompe ? nbGroupes : 0)].ajouter2(x, y);
     }
     stats?.noeuds = visibles.length;
     final Paint point = Paint()..strokeCap = StrokeCap.round;
-    for (final MapEntry<Object, TamponPoints> g
-        in cache.tamponsRemplis.toList()) {
-      if (g.key case (
-        'n',
-        final String type,
-        final double rayon,
-        final bool estompe,
-      )) {
-        final Color c = couleursTypes[type] ?? couleurDefaut;
-        point
-          ..color = estompe ? c.withValues(alpha: 0.25) : c
-          ..strokeWidth = rayon * 2;
-        canvas.drawRawPoints(PointMode.points, g.value.vue, point);
-      }
+    // Les estompés d'abord : les nœuds en évidence passent dessus.
+    for (int g = 2 * nbGroupes - 1; g >= 0; g--) {
+      final TamponPoints t = pre.tampons[g];
+      if (t.longueur == 0) continue;
+      final (String type, double rayon) = pre.groupes[g % nbGroupes];
+      final Color couleur = couleursTypes[type] ?? couleurDefaut;
+      point
+        ..color = g >= nbGroupes ? couleur.withValues(alpha: 0.25) : couleur
+        ..strokeWidth = rayon * 2;
+      canvas.drawRawPoints(PointMode.points, t.vue, point);
     }
-    cache.viderTampons();
     final int? sel = selection;
     if (sel != null && sel < n) {
       canvas.drawCircle(
@@ -459,7 +590,12 @@ class PeintreGraphe extends CustomPainter {
       tp.paint(canvas, coin);
     }
     stats?.etiquettes = posees.length;
+    // Étiquettes des halos : seulement les halos assez grands à l'écran,
+    // sans chevauchement, et au plus [maxEtiquettesHalos].
+    int etiquettesHalos = 0;
     for (final HaloGraphe h in halos) {
+      if (etiquettesHalos >= maxEtiquettesHalos) break;
+      if (h.rayon * e < rayonEtiquetteHalo) continue;
       final TextPainter tp = cache.obtenir(
         'halo:${h.libelle}',
         h.libelle.toUpperCase(),
@@ -470,7 +606,12 @@ class PeintreGraphe extends CustomPainter {
         ),
       );
       final Offset haut = camera.versEcran(h.centre - Offset(0, h.rayon));
-      tp.paint(canvas, haut + Offset(-tp.width / 2, -tp.height - 2));
+      final Offset coin = haut + Offset(-tp.width / 2, -tp.height - 2);
+      final Rect r = (coin & tp.size).inflate(2);
+      if (posees.any(r.overlaps)) continue;
+      posees.add(r);
+      tp.paint(canvas, coin);
+      etiquettesHalos++;
     }
   }
 

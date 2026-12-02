@@ -121,21 +121,36 @@ class RequetesLiens {
   /// les deux sens) et la taille de leur texte : la vue d'ensemble.
   Stream<List<FicheDetaillee>> fichesDetaillees() => index
       .customSelect(
+        // Agrégats calculés UNE fois chacun (CTE matérialisées), puis
+        // joints : des sous-requêtes par fiche relisaient toute la table
+        // `recherche` (FTS5, `entite_id` non indexé) pour chaque fiche,
+        // soit 88 s sur 10 000 fiches.
+        'WITH '
+        'tailles AS MATERIALIZED (SELECT entite_id AS id, '
+        'length(contenu) AS taille FROM ${IndexCoffre.tableRecherche}), '
+        'degres AS MATERIALIZED (SELECT id, SUM(n) AS n FROM ( '
+        'SELECT source_id AS id, COUNT(*) AS n FROM liens '
+        'WHERE cible_id IS NOT NULL AND cible_id <> source_id '
+        'GROUP BY source_id '
+        'UNION ALL SELECT cible_id, COUNT(*) FROM liens '
+        'WHERE cible_id IS NOT NULL AND source_id <> cible_id '
+        'GROUP BY cible_id '
+        'UNION ALL SELECT source_id, COUNT(*) FROM relations '
+        'WHERE cible_id IS NOT NULL GROUP BY source_id '
+        'UNION ALL SELECT cible_id, COUNT(*) FROM relations '
+        'WHERE cible_id IS NOT NULL GROUP BY cible_id '
+        ') GROUP BY id), '
+        'etiquettes AS MATERIALIZED (SELECT et.entite_id AS id, '
+        "group_concat(t.chemin, '$_sep') AS tags FROM entite_tags et "
+        'JOIN tags t ON t.id = et.tag_id GROUP BY et.entite_id) '
         'SELECT e.id AS id, e.type AS type, e.titre AS titre, '
         'e.chemin AS chemin, e.modifie_le AS modifie_le, e.champs AS champs, '
-        "(SELECT group_concat(t.chemin, '$_sep') FROM entite_tags et "
-        'JOIN tags t ON t.id = et.tag_id WHERE et.entite_id = e.id) AS tags, '
-        '(SELECT COUNT(*) FROM liens l WHERE l.source_id = e.id '
-        'AND l.cible_id IS NOT NULL AND l.cible_id <> e.id) + '
-        '(SELECT COUNT(*) FROM liens l WHERE l.cible_id = e.id '
-        'AND l.source_id <> e.id) + '
-        '(SELECT COUNT(*) FROM relations r WHERE r.source_id = e.id '
-        'AND r.cible_id IS NOT NULL) + '
-        '(SELECT COUNT(*) FROM relations r WHERE r.cible_id = e.id) '
-        'AS liens, '
-        '(SELECT length(contenu) FROM recherche WHERE entite_id = e.id) '
-        'AS taille '
-        'FROM entites e ORDER BY e.titre COLLATE NOCASE',
+        'g.tags AS tags, COALESCE(d.n, 0) AS liens, ta.taille AS taille '
+        'FROM entites e '
+        'LEFT JOIN etiquettes g ON g.id = e.id '
+        'LEFT JOIN degres d ON d.id = e.id '
+        'LEFT JOIN tailles ta ON ta.id = e.id '
+        'ORDER BY e.titre COLLATE NOCASE',
         readsFrom: <ResultSetImplementation<Object, Object?>>{
           index.entites,
           index.entiteTags,

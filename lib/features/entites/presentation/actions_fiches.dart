@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:projet_univers/core/domain/wikilien.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
@@ -14,6 +13,7 @@ import 'package:projet_univers/features/entites/application/entite_service.dart'
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/domain/definition_champ.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
+import 'package:projet_univers/features/entites/domain/index_noms.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
@@ -59,32 +59,8 @@ abstract final class ActionsFiches {
 
   /// Chemin de la fiche qui répond au nom [nom] (titre ou alias, sans
   /// tenir compte de la casse), ou `null`.
-  static String? cheminPourNom(List<NomFiche> noms, String nom) {
-    final String n = Wikilien.cleCible(nom);
-    String? parAlias;
-    for (final NomFiche f in noms) {
-      if (Wikilien.normaliser(f.nom) != n) continue;
-      if (!f.estAlias) return f.chemin;
-      parAlias ??= f.chemin;
-    }
-    for (final NomFiche f in noms) {
-      final String fichier = Wikilien.normaliser(
-        f.chemin.split('/').last.replaceFirst(RegExp(r'\.md$'), ''),
-      );
-      if (fichier == n) return f.chemin;
-    }
-    if (parAlias != null || !n.contains('/')) return parAlias;
-    // Lien par chemin (`[[Lieux/Niani]]`) : la fiche la moins profonde.
-    String? parChemin;
-    for (final NomFiche f in noms) {
-      if (f.estAlias || !Wikilien.clesChemin(f.chemin).contains(n)) continue;
-      if (parChemin == null ||
-          '/'.allMatches(f.chemin).length < '/'.allMatches(parChemin).length) {
-        parChemin = f.chemin;
-      }
-    }
-    return parChemin;
-  }
+  static String? cheminPourNom(List<NomFiche> noms, String nom) =>
+      IndexNoms.de(noms).chemin(nom);
 
   /// Clic sur un lien `[[nom]]` : ouvre la fiche, ou propose de la créer
   /// si elle n'existe pas (lien cassé).

@@ -118,7 +118,17 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_charger());
+    // Petite fiche : lue tout de suite, affichée dès la première image.
+    final EntiteService? service = _service;
+    final Entite? immediate = service?.lireImmediat(widget.chemin);
+    if (immediate != null) {
+      _serviceCapture = service;
+      _fiche = immediate;
+      _generation++;
+      _cleEditeur = GlobalKey(debugLabel: 'editeur-$_generation');
+    } else {
+      unawaited(_charger());
+    }
   }
 
   @override
@@ -193,7 +203,26 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     final Entite? f = _fiche;
     if (f == null) return;
     setState(() => _fiche = modification(f));
-    // Sauvegarde automatique 2 s après la dernière modification.
+    _planifierSauvegarde();
+  }
+
+  /// Frappe dans le texte : l'éditeur affiche déjà le texte, l'écran
+  /// n'est reconstruit que si l'état « modifiée » change (sinon chaque
+  /// frappe reconstruisait tout l'écran, lot V3-1).
+  void _modifierCorps(String corps) {
+    final Entite? f = _fiche;
+    if (f == null) return;
+    final Entite nouvelle = f.avecCorps(corps);
+    if (nouvelle.estModifiee != f.estModifiee) {
+      setState(() => _fiche = nouvelle);
+    } else {
+      _fiche = nouvelle;
+    }
+    _planifierSauvegarde();
+  }
+
+  /// Sauvegarde automatique 2 s après la dernière modification.
+  void _planifierSauvegarde() {
     _minuteur?.cancel();
     _minuteur = Timer(delaiSauvegarde, () => unawaited(_enregistrer()));
   }
@@ -532,7 +561,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       existe: existe,
       surLien: (String nom) => unawaited(_ouvrirLien(nom)),
       disposition: disposition,
-      surChangement: (String v) => _modifier((Entite f) => f.avecCorps(v)),
+      surChangement: _modifierCorps,
     );
 
     final List<Widget> actions = <Widget>[
@@ -726,9 +755,12 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
                   Expanded(child: centre),
                   SizedBox(
                     width: largeurColonneDroite,
-                    child: _ColonneDroite(
-                      fiche: fiche,
-                      surModification: _modifier,
+                    // Une image plus tard : le texte s'affiche d'abord.
+                    child: _Differe(
+                      child: _ColonneDroite(
+                        fiche: fiche,
+                        surModification: _modifier,
+                      ),
                     ),
                   ),
                 ],
@@ -1108,6 +1140,35 @@ class _CarteOngletsState extends State<_CarteOnglets>
       ),
     );
   }
+}
+
+/// Construit [child] à l'image suivante : l'ouverture d'une fiche
+/// affiche d'abord l'en-tête et le texte, puis les panneaux secondaires
+/// (graphe local, relations, rétroliens), ce qui coupe en deux la
+/// première image (lot V3-1).
+class _Differe extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Differe> createState() => _DiffereState();
+}
+
+class _DiffereState extends State<_Differe> {
+  bool _pret = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _pret = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _pret ? widget.child : const SizedBox.shrink();
 }
 
 /// Garde une page d'onglet montée quand on en change.
