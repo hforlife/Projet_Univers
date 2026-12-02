@@ -318,6 +318,7 @@ class _DialogueNouveauChampState extends State<_DialogueNouveauChamp> {
                 controller: _options,
                 decoration: InputDecoration(
                   labelText: l10n.champNouveauOptions,
+                  hintText: l10n.champNouveauOptionsIndice,
                 ),
               ),
             ],

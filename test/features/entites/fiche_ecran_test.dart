@@ -17,6 +17,7 @@ import 'package:projet_univers/features/entites/domain/entite.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/presentation/editeur/editeur_markdown.dart';
 import 'package:projet_univers/features/entites/presentation/fiche_screen.dart';
+import 'package:projet_univers/features/parametres/data/preferences_repository.dart';
 import 'package:re_editor/re_editor.dart';
 
 import '../../helpers/pump_app.dart';
@@ -69,12 +70,14 @@ void main() {
   Future<void> ouvrirFiche(
     WidgetTester tester, {
     Size taille = const Size(1400, 900),
+    Map<String, Object> preferences = const <String, Object>{},
   }) async {
     tester.view.physicalSize = taille;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final ProviderContainer c = await monterApp(
       tester,
+      preferencesInitiales: preferences,
       overrides: [
         entiteServiceProvider.overrideWithValue(service),
         changementsExternesProvider.overrideWith((Ref ref) => externes.stream),
@@ -116,11 +119,11 @@ void main() {
     await ouvrirFiche(tester);
     expect(find.byType(FicheScreen), findsOneWidget);
     expect(find.byType(CodeEditor), findsOneWidget);
+    // Mode Simple (par défaut) : l'aperçu est masqué.
     expect(
       tester.widget<EditeurMarkdown>(find.byType(EditeurMarkdown)).disposition,
-      DispositionEditeur.coteACote,
+      DispositionEditeur.onglets,
     );
-    expect(find.textContaining('Mali', findRichText: true), findsWidgets);
     // Colonne de droite : graphe local, relations, rétroliens.
     expect(find.text('Rétroliens'), findsOneWidget);
     expect(find.text('Graphe local'), findsOneWidget);
@@ -131,7 +134,7 @@ void main() {
     }
     expect(find.widgetWithText(Tab, 'Relations'), findsNothing);
 
-    // L'aperçu se masque et revient. (Sans focus : re_editor laisse
+    // L'aperçu s'affiche et se masque. (Sans focus : re_editor laisse
     // tourner le clignotement du curseur d'un éditeur détruit.)
     await tester.pump(const Duration(milliseconds: 200));
     FocusManager.instance.primaryFocus?.unfocus();
@@ -140,13 +143,14 @@ void main() {
     await tester.pump();
     expect(
       tester.widget<EditeurMarkdown>(find.byType(EditeurMarkdown)).disposition,
-      DispositionEditeur.onglets,
+      DispositionEditeur.coteACote,
     );
+    expect(find.textContaining('Mali', findRichText: true), findsWidgets);
     await tester.tap(find.byKey(ClesFicheEcran.apercu));
     await tester.pump();
     expect(
       tester.widget<EditeurMarkdown>(find.byType(EditeurMarkdown)).disposition,
-      DispositionEditeur.coteACote,
+      DispositionEditeur.onglets,
     );
 
     // Des champs vides : « Compléter » mène à l'onglet « Fiche ».
@@ -157,6 +161,22 @@ void main() {
     final TabBar barre = tester.widget<TabBar>(find.byType(TabBar));
     expect(barre.controller!.index, barre.tabs.length - 1);
     expect(find.byKey(ClesFicheEcran.champ('statut')), findsOneWidget);
+    await demonter(tester);
+  });
+
+  testWidgets('Mode Avancé : aperçu affiché par défaut', (
+    WidgetTester tester,
+  ) async {
+    await ouvrirFiche(
+      tester,
+      preferences: <String, Object>{ClesPreferences.modeInterface: 'avance'},
+    );
+    expect(
+      tester.widget<EditeurMarkdown>(find.byType(EditeurMarkdown)).disposition,
+      DispositionEditeur.coteACote,
+    );
+    // L'en-tête « Graphe local » garde son sélecteur de profondeur.
+    expect(find.byKey(ClesFicheEcran.profondeurGraphe), findsOneWidget);
     await demonter(tester);
   });
 

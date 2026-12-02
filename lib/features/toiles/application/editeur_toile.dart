@@ -661,6 +661,27 @@ class EditeurToile extends ChangeNotifier {
     return e.id;
   }
 
+  /// Ajuste la hauteur des cartes de fiche à leur contenu : [ideale]
+  /// donne la hauteur voulue (ou `null` si la fiche est inconnue).
+  ///
+  /// Ce n'est pas un geste de l'utilisateur : hors de l'historique, mais
+  /// enregistré comme une modification. Rien ne change pendant un geste,
+  /// ni si les hauteurs sont déjà bonnes.
+  void ajusterHauteursFiches(int? Function(ElementFichier e) ideale) {
+    if (_geste != GesteToile.aucun) return;
+    final List<ElementToile> avant = <ElementToile>[];
+    final List<ElementToile> apres = <ElementToile>[];
+    for (final ElementToile e in _toile.elements) {
+      if (e is! ElementFichier) continue;
+      final int? h = ideale(e);
+      if (h == null || (h - e.hauteur).abs() <= 1) continue;
+      avant.add(e);
+      apres.add(e.avecGeometrie(hauteur: h));
+    }
+    if (apres.isEmpty) return;
+    _changer(ModifierElements(avant: avant, apres: apres).appliquer(_toile));
+  }
+
   void annuler() {
     if (!historique.peutAnnuler) return;
     _changer(historique.annuler(_toile));

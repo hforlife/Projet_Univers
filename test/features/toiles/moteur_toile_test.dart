@@ -385,5 +385,37 @@ void main() {
       expect(ecrites, hasLength(1));
       expect(ecrites.single.element('a'), isNull);
     });
+
+    test('hauteur automatique des cartes de fiche : hors historique, '
+        'enregistrée', () {
+      fakeAsync((FakeAsync temps) {
+        final EditeurToile e = editeur(
+          toile: exemple().avecElement(
+            const ElementFichier(
+              id: 'f',
+              x: 0,
+              y: 300,
+              largeur: 320,
+              hauteur: 400,
+              fichier: 'Personnages/Soundiata.md',
+            ),
+          ),
+        );
+        int? ideale(ElementFichier f) => f.id == 'f' ? 150 : null;
+        e.ajusterHauteursFiches(ideale);
+        expect(e.element('f')!.hauteur, 150);
+        expect(e.element('a')!.hauteur, 60, reason: 'cartes de texte intactes');
+        expect(e.historique.peutAnnuler, isFalse);
+        expect(e.modifiee, isTrue);
+        temps.elapse(const Duration(seconds: 3));
+        expect(ecrites.single.element('f')!.hauteur, 150);
+
+        // Déjà à la bonne hauteur : rien ne change, rien n'est réécrit.
+        e.ajusterHauteursFiches(ideale);
+        temps.elapse(const Duration(seconds: 3));
+        expect(ecrites, hasLength(1));
+        e.dispose();
+      });
+    });
   });
 }

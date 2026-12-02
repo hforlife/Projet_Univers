@@ -179,21 +179,74 @@ class EditeurToileVueState extends State<EditeurToileVue> {
   @override
   void initState() {
     super.initState();
-    _e.addListener(_elaguer);
+    _e
+      ..addListener(_elaguer)
+      ..addListener(_planifierHauteurs);
+    widget.ressources?.addListener(_planifierHauteurs);
+    _planifierHauteurs();
   }
 
   @override
   void didUpdateWidget(EditeurToileVue oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.editeur != widget.editeur) {
-      oldWidget.editeur.removeListener(_elaguer);
-      widget.editeur.addListener(_elaguer);
+      oldWidget.editeur
+        ..removeListener(_elaguer)
+        ..removeListener(_planifierHauteurs);
+      widget.editeur
+        ..addListener(_elaguer)
+        ..addListener(_planifierHauteurs);
     }
+    if (oldWidget.ressources != widget.ressources) {
+      oldWidget.ressources?.removeListener(_planifierHauteurs);
+      widget.ressources?.addListener(_planifierHauteurs);
+    }
+    _planifierHauteurs();
+  }
+
+  // --- Hauteur automatique des cartes de fiche ----------------------------
+
+  /// Hauteurs déjà calculées, par aperçu de fiche et largeur de carte.
+  final Map<String, int> _hauteurs = <String, int>{};
+  bool _hauteursPlanifiees = false;
+
+  /// Après l'image en cours (jamais pendant un dessin ni un build).
+  void _planifierHauteurs() {
+    if (_hauteursPlanifiees) return;
+    _hauteursPlanifiees = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _hauteursPlanifiees = false;
+      if (mounted) _ajusterHauteurs();
+    });
+  }
+
+  void _ajusterHauteurs() {
+    final RessourcesToile? r = widget.ressources;
+    if (r == null) return;
+    final StyleUnivers style = StyleUnivers.de(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    if (_hauteurs.length > 4096) _hauteurs.clear();
+    _e.ajusterHauteursFiches((ElementFichier e) {
+      final ApercuCarteFiche? a = r.fiche(e.fichier);
+      if (a == null) return null;
+      return _hauteurs.putIfAbsent(
+        '${a.cle}|${e.largeur}',
+        () => PeintreToile.hauteurCarteFiche(
+          a,
+          largeur: e.largeur.toDouble(),
+          style: style,
+          textes: textes,
+        ),
+      );
+    });
   }
 
   @override
   void dispose() {
-    _e.removeListener(_elaguer);
+    _e
+      ..removeListener(_elaguer)
+      ..removeListener(_planifierHauteurs);
+    widget.ressources?.removeListener(_planifierHauteurs);
     camera.dispose();
     _cache
       ..vider()

@@ -4,6 +4,7 @@ import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/parametres/data/preferences_repository.dart';
 import 'package:projet_univers/features/parametres/domain/langue_app.dart';
+import 'package:projet_univers/features/parametres/domain/mode_interface.dart';
 import 'package:projet_univers/features/parametres/domain/mode_theme.dart';
 import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,10 +39,24 @@ void main() {
       );
     });
 
+    test('Mode Simple par défaut ; le Mode Avancé est relu', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final PreferencesRepository depot = PreferencesRepository(
+        await SharedPreferences.getInstance(),
+      );
+      expect(depot.lire().modeInterface, ModeInterface.simple);
+      expect(
+        await depot.enregistrerModeInterface(ModeInterface.avance),
+        succesVide,
+      );
+      expect(depot.lire().modeInterface, ModeInterface.avance);
+    });
+
     test('une valeur inconnue retombe sur la valeur par défaut', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         ClesPreferences.langue: 'klingon',
         ClesPreferences.modeTheme: 'fluo',
+        ClesPreferences.modeInterface: 'expert',
       });
       final PreferencesRepository depot = PreferencesRepository(
         await SharedPreferences.getInstance(),

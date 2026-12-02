@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:projet_univers/features/entites/domain/entite.dart';
 import 'package:projet_univers/features/toiles/domain/connexion_toile.dart';
 import 'package:projet_univers/features/toiles/domain/disposition.dart';
 import 'package:projet_univers/features/toiles/domain/donnees_carte_fiche.dart';
@@ -89,6 +90,18 @@ abstract final class GenerationToile {
   static const double hauteurCarte = 130;
   static const double ecart = 60;
 
+  /// Hauteur réservée à une carte : plus grande si la fiche a une image
+  /// (bandeau en haut de la carte, dont la hauteur s'ajuste ensuite au
+  /// contenu sans recouvrir ses voisines).
+  static double hauteurDe(DonneesCarteFiche? f) =>
+      switch (f?.champs[ClesFiche.image]) {
+        final String i when i.isNotEmpty => hauteurCarte + hauteurImage,
+        _ => hauteurCarte,
+      };
+
+  /// Bandeau d'image d'une carte de fiche, marge comprise.
+  static const double hauteurImage = 150;
+
   static bool estManuel(Map<String, Object?> brut) => brut[cleManuel] == true;
 
   static ParametresGeneration? parametres(Toile t) =>
@@ -151,7 +164,7 @@ abstract final class GenerationToile {
       parametres.disposition,
       <NoeudDispo>[
         for (final String id in ordre)
-          NoeudDispo(id, largeurCarte, hauteurCarte),
+          NoeudDispo(id, largeurCarte, hauteurDe(fiches[id])),
       ],
       <LienDispo>[
         for (final RelationEntreFiches r in retenues)
@@ -206,7 +219,7 @@ abstract final class GenerationToile {
         positions[id]!.dx + ancrage.dx,
         positions[id]!.dy + ancrage.dy,
         largeurCarte,
-        hauteurCarte,
+        hauteurDe(fiches[id]),
       );
       // Place libre (les nouvelles cartes ne recouvrent rien).
       for (
@@ -223,7 +236,7 @@ abstract final class GenerationToile {
         x: r.left.round(),
         y: r.top.round(),
         largeur: largeurCarte.round(),
-        hauteur: hauteurCarte.round(),
+        hauteur: hauteurDe(f).round(),
         fichier: f.chemin,
         entiteId: f.id,
       );

@@ -3,6 +3,26 @@
 Toutes les versions notables de Projet Univers. Dates au format
 AAAA-MM-JJ.
 
+## [Non publié]
+
+### Nouveautés
+
+- **Mode Simple / Mode Avancé** (Paramètres › Interface). Le Mode Simple,
+  par défaut, n'affiche que l'essentiel : l'aperçu à côté du texte de la
+  fiche est masqué (il reste à un clic).
+
+### Améliorations
+
+- Graphe local d'une fiche : profondeur 1 ou 2 au choix, en-tête qui
+  passe à la ligne au lieu d'être coupé.
+- Une fiche sans lien montre « Relier à une autre fiche » dans son
+  graphe local, au lieu d'un simple message.
+- Cartes de fiche des toiles : la hauteur suit le contenu (titre, champs,
+  image), sans vide en bas ni texte coupé.
+- Consignes de saisie (tags, listes de fiches, choix possibles) affichées
+  en indice gris dans le champ, plus sous le champ.
+- Paramètres : la section du dossier ouvert s'appelle « Univers ».
+
 ## [2.0.0] — 2026-12-01
 
 La version « atelier » : toiles, calendriers, chronologie et un nouveau

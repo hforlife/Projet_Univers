@@ -41,6 +41,9 @@ import 'package:projet_univers/features/entites/presentation/widgets/panneaux_li
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 import 'package:projet_univers/features/export/application/preparation_pdf.dart';
 import 'package:projet_univers/features/export/presentation/actions_export.dart';
+import 'package:projet_univers/features/parametres/application/preferences_providers.dart';
+import 'package:projet_univers/features/parametres/domain/mode_interface.dart';
+import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
 import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
 import 'package:projet_univers/features/toiles/domain/resume_toile.dart';
 import 'package:projet_univers/features/toiles/presentation/toiles_vue.dart';
@@ -56,6 +59,7 @@ abstract final class ClesFicheEcran {
   static const Key exporterPdf = Key('fiche.exporterPdf');
   static const Key toiles = Key('fiche.toiles');
   static const Key apercu = Key('fiche.apercu');
+  static const Key profondeurGraphe = Key('fiche.profondeurGraphe');
   static const Key completer = Key('fiche.completer');
   static Key champ(String cle) => Key('fiche.champ.$cle');
 }
@@ -464,7 +468,18 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
   int _ongletDemande = 0;
 
   /// Aperçu du texte à côté de l'éditeur (grand écran), masquable.
-  bool _apercu = true;
+  /// `null` tant que l'utilisateur n'a rien choisi : masqué en Mode
+  /// Simple, affiché en Mode Avancé.
+  bool? _apercuChoisi;
+
+  bool get _apercu =>
+      _apercuChoisi ??
+      ref.watch(
+            preferencesControleurProvider.select(
+              (PreferencesApp p) => p.modeInterface,
+            ),
+          ) ==
+          ModeInterface.avance;
 
   void _allerOnglet(int i) => setState(() {
     _ongletDemande = i;
@@ -690,8 +705,9 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
                                       Icons.vertical_split_outlined,
                                       size: 18,
                                     ),
-                                    onPressed: () =>
-                                        setState(() => _apercu = !_apercu),
+                                    onPressed: () => setState(
+                                      () => _apercuChoisi = !_apercu,
+                                    ),
                                   ),
                                 _etatSauvegarde(l10n, fiche),
                               ],
@@ -767,11 +783,15 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
 }
 
 /// Carte à titre en petites capitales (colonne de droite, panneaux).
+///
+/// L'en-tête n'est jamais tronqué : quand la place manque, la suite et
+/// le complément passent à la ligne sous le titre.
 class CarteSection extends StatelessWidget {
   const new({
     required this.titre,
     required this.child,
     this.suite,
+    this.complement,
     this.action,
     super.key,
   });
@@ -779,14 +799,18 @@ class CarteSection extends StatelessWidget {
   final String titre;
   final Widget child;
 
-  /// Texte discret après le titre (« Profondeur 2 », « 12 »).
+  /// Texte discret après le titre (« 12 »).
   final String? suite;
+
+  /// Petit contrôle après le titre (sélecteur de profondeur…).
+  final Widget? complement;
   final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final StyleUnivers style = StyleUnivers.de(context);
+    final String? texteSuite = suite;
     return Card(
       margin: const EdgeInsets.only(bottom: Espacements.m),
       child: Padding(
@@ -801,21 +825,25 @@ class CarteSection extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                // Le titre passe en premier ; la suite cède la place.
-                Text(
-                  titre,
-                  maxLines: 1,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(width: Espacements.s),
                 Expanded(
-                  child: Text(
-                    suite ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: style.titreSection.copyWith(letterSpacing: 0),
+                  child: Wrap(
+                    spacing: Espacements.s,
+                    runSpacing: Espacements.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        titre,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (texteSuite != null)
+                        Text(
+                          texteSuite,
+                          style: style.titreSection.copyWith(letterSpacing: 0),
+                        ),
+                      ?complement,
+                    ],
                   ),
                 ),
                 ?action,
@@ -825,6 +853,76 @@ class CarteSection extends StatelessWidget {
             child,
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Carte « Graphe local » : miniature, profondeur 1 ou 2, et bouton
+/// « Relier à une autre fiche » quand la fiche n'a aucun voisin.
+class _CarteGrapheLocal extends StatefulWidget {
+  const new({required this.id, required this.surModification});
+
+  final String id;
+  final void Function(Entite Function(Entite f) modification) surModification;
+
+  @override
+  State<_CarteGrapheLocal> createState() => _CarteGrapheLocalState();
+}
+
+class _CarteGrapheLocalState extends State<_CarteGrapheLocal> {
+  int _profondeur = GrapheLocalMini.profondeurMax;
+
+  Future<void> _relier() async {
+    final RelationFiche? r = await demanderRelation(context);
+    if (r == null) return;
+    widget.surModification(
+      (Entite f) => f.avecRelations(<RelationFiche>[...f.relations, r]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return CarteSection(
+      titre: l10n.ficheGrapheLocal,
+      complement: SegmentedButton<int>(
+        key: ClesFicheEcran.profondeurGraphe,
+        showSelectedIcon: false,
+        style: const ButtonStyle(
+          visualDensity: VisualDensity.compact,
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+        segments: <ButtonSegment<int>>[
+          for (int p = 1; p <= GrapheLocalMini.profondeurMax; p++)
+            ButtonSegment<int>(
+              value: p,
+              label: Text('$p'),
+              tooltip: l10n.ficheProfondeur(p),
+            ),
+        ],
+        selected: <int>{_profondeur},
+        onSelectionChanged: (Set<int> s) =>
+            setState(() => _profondeur = s.single),
+      ),
+      action: IconButton(
+        tooltip: l10n.grapheVoirDans,
+        icon: const Icon(Icons.open_in_full, size: 18),
+        onPressed: () => unawaited(
+          context.push(
+            Uri(
+              path: RouteApp.graphe.chemin,
+              queryParameters: <String, String>{
+                RouteApp.parametreCentre: widget.id,
+              },
+            ).toString(),
+          ),
+        ),
+      ),
+      child: GrapheLocalMini(
+        id: widget.id,
+        profondeur: _profondeur,
+        surRelier: () => unawaited(_relier()),
       ),
     );
   }
@@ -854,26 +952,7 @@ class _ColonneDroite extends ConsumerWidget {
       ),
       children: <Widget>[
         if (id != null)
-          CarteSection(
-            titre: l10n.ficheGrapheLocal,
-            suite: l10n.ficheProfondeur(2),
-            action: IconButton(
-              tooltip: l10n.grapheVoirDans,
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.open_in_full, size: 16),
-              onPressed: () => unawaited(
-                context.push(
-                  Uri(
-                    path: RouteApp.graphe.chemin,
-                    queryParameters: <String, String>{
-                      RouteApp.parametreCentre: id,
-                    },
-                  ).toString(),
-                ),
-              ),
-            ),
-            child: GrapheLocalMini(id: id),
-          ),
+          _CarteGrapheLocal(id: id, surModification: surModification),
         CarteSection(
           titre: l10n.relationsTitre,
           child: PanneauRelations(
@@ -1290,7 +1369,7 @@ class _Formulaire extends StatelessWidget {
           initialValue: fiche.tags.join(', '),
           decoration: InputDecoration(
             labelText: l10n.ficheTags,
-            helperText: l10n.ficheTagsAide,
+            hintText: l10n.ficheTagsAide,
             prefixIcon: const Icon(Icons.sell_outlined),
           ),
           onChanged: (String v) =>

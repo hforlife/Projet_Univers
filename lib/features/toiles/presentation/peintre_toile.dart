@@ -194,6 +194,65 @@ class PeintreToile extends CustomPainter {
     };
   }
 
+  /// Hauteur d'image en bandeau en haut d'une carte de fiche.
+  static const double bandeauImage = 140;
+
+  /// Hauteur d'une carte de fiche de [largeur] ajustée à son contenu :
+  /// même mise en page que le dessin (image, type, titre sur deux lignes
+  /// au plus, champs clés), sans vide en bas.
+  static int hauteurCarteFiche(
+    ApercuCarteFiche a, {
+    required double largeur,
+    required StyleUnivers style,
+    required TextTheme textes,
+  }) {
+    final double l = math.max(largeur - 32, 10);
+    double hauteurDe(TextSpan t, int lignes) {
+      final TextPainter p = TextPainter(
+        text: t,
+        textDirection: TextDirection.ltr,
+        maxLines: lignes,
+        ellipsis: '…',
+      )..layout(maxWidth: l);
+      final double h = p.height;
+      p.dispose();
+      return h;
+    }
+
+    double h = 14;
+    if (a.image != null) h += bandeauImage + 10;
+    h +=
+        hauteurDe(
+          TextSpan(
+            text: a.libelleType,
+            style: style.titreSection.copyWith(fontSize: 12),
+          ),
+          1,
+        ) +
+        4;
+    h +=
+        hauteurDe(
+          TextSpan(
+            text: a.titre,
+            style: textes.titleLarge!.copyWith(fontSize: 21),
+          ),
+          2,
+        ) +
+        6;
+    if (a.champs.isNotEmpty) {
+      h += hauteurDe(
+        TextSpan(
+          text: a.champs
+              .map(((String, String) c) => '${c.$1} : ${c.$2}')
+              .join('\n'),
+          style: textes.bodyMedium,
+        ),
+        a.champs.length,
+      );
+    }
+    return math.max(h + 16, GeometrieToile.hauteurMin).ceil();
+  }
+
   /// Nombre d'éléments dessinés à la dernière image (mesures).
   int dessines = 0;
 
@@ -557,7 +616,7 @@ class PeintreToile extends CustomPainter {
       ..save()
       ..clipRRect(RRect.fromRectAndRadius(r, const Radius.circular(12)));
     if (img != null) {
-      final double h = math.min(r.height * 0.42, 140);
+      final double h = math.min(r.height * 0.42, bandeauImage);
       _dessinerImage(canvas, img, Rect.fromLTWH(r.left, r.top, r.width, h));
       y = r.top + h + 10;
     }

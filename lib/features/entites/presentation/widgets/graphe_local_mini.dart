@@ -13,12 +13,32 @@ import 'package:projet_univers/features/graphe/application/graphe_providers.dart
 import 'package:projet_univers/features/graphe/domain/graphe_donnees.dart';
 
 /// Graphe local d'une fiche, en miniature : la fiche au centre, ses
-/// voisines en cercle, puis les voisines de celles-ci (profondeur 2).
+/// voisines en cercle, puis (profondeur 2) les voisines de celles-ci.
 class GrapheLocalMini extends ConsumerWidget {
-  const new({required this.id, this.hauteur = 190, super.key});
+  const new({
+    required this.id,
+    this.profondeur = profondeurMax,
+    this.surRelier,
+    this.hauteur = 190,
+    super.key,
+  });
 
   final String id;
+
+  /// 1 : voisines directes seulement ; 2 : plus leurs voisines.
+  final int profondeur;
+
+  /// Action de l'état vide « Relier à une autre fiche » (aucun bouton si
+  /// `null`).
+  final VoidCallback? surRelier;
   final double hauteur;
+
+  /// Profondeurs proposées : au-delà, la miniature devient illisible
+  /// (le graphe complet va jusqu'à 3).
+  static const int profondeurMax = 2;
+
+  /// Clé du bouton de l'état vide.
+  static const Key cleRelier = Key('grapheLocalMini.relier');
 
   /// Voisins au plus de 8 + 12, pour rester lisible.
   static const int maxNiveau1 = 8;
@@ -48,27 +68,13 @@ class GrapheLocalMini extends ConsumerWidget {
       ..sort((int a, int b) => degre(b).compareTo(degre(a)));
     final List<int> n1 = niveau1.take(maxNiveau1).toList();
     final List<int> n2 = <int>[];
-    for (final int v in n1) {
+    for (final int v in profondeur >= 2 ? n1 : const <int>[]) {
       for (final int w in voisins[v] ?? const <int>{}) {
         if (w != centre && !n1.contains(w) && !n2.contains(w)) n2.add(w);
       }
     }
     final List<int> n2r = n2.take(maxNiveau2).toList();
-    if (n1.isEmpty) {
-      final ThemeData theme = Theme.of(context);
-      return SizedBox(
-        height: hauteur * 0.6,
-        child: Center(
-          child: Text(
-            AppLocalizations.of(context).ficheGrapheVide,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      );
-    }
+    if (n1.isEmpty) return _vide(context);
 
     Color couleur(int i) {
       final NoeudGraphe n = g.noeuds[i];
@@ -93,6 +99,39 @@ class GrapheLocalMini extends ConsumerWidget {
           palette: p,
           style: Theme.of(context).textTheme.labelSmall!,
         ),
+      ),
+    );
+  }
+
+  /// État vide : une phrase et, si possible, l'action pour relier.
+  Widget _vide(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final VoidCallback? relier = surRelier;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Espacements.m),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(Icons.hub_outlined, size: 32, color: theme.colorScheme.outline),
+          const SizedBox(height: Espacements.s),
+          Text(
+            l10n.ficheGrapheVide,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (relier != null) ...<Widget>[
+            const SizedBox(height: Espacements.s),
+            FilledButton.tonalIcon(
+              key: cleRelier,
+              onPressed: relier,
+              icon: const Icon(Icons.add_link),
+              label: Text(l10n.relationsAjouter),
+            ),
+          ],
+        ],
       ),
     );
   }

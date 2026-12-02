@@ -155,7 +155,7 @@ class _ChampFormulaireState extends State<ChampFormulaire> {
       },
       decoration: InputDecoration(
         labelText: libelle,
-        helperText: switch (d.type) {
+        hintText: switch (d.type) {
           TypeChamp.lien => l10n.ficheLienAide,
           TypeChamp.listeLiens || TypeChamp.liste => l10n.ficheLiensAide,
           _ => null,

@@ -4,6 +4,7 @@ import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/parametres/data/preferences_repository.dart';
 import 'package:projet_univers/features/parametres/domain/langue_app.dart';
+import 'package:projet_univers/features/parametres/domain/mode_interface.dart';
 import 'package:projet_univers/features/parametres/domain/mode_theme.dart';
 import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -15,7 +16,7 @@ part 'preferences_providers.g.dart';
 PreferencesRepository preferencesRepository(Ref ref) =>
     PreferencesRepository(ref.watch(sharedPreferencesProvider));
 
-/// Préférences d'interface courantes (langue, thème).
+/// Préférences d'interface courantes (langue, thème, mode).
 ///
 /// Les changements sont appliqués immédiatement puis enregistrés. Si
 /// l'enregistrement échoue, l'état revient à la valeur précédente et
@@ -35,6 +36,12 @@ class PreferencesControleur extends _$PreferencesControleur {
   Future<Result<void>> changerModeTheme(ModeTheme mode) => _appliquer(
     state.copyWith(modeTheme: mode),
     (PreferencesRepository depot) => depot.enregistrerModeTheme(mode),
+  );
+
+  /// Passe en Mode Simple ou en Mode Avancé.
+  Future<Result<void>> changerModeInterface(ModeInterface mode) => _appliquer(
+    state.copyWith(modeInterface: mode),
+    (PreferencesRepository depot) => depot.enregistrerModeInterface(mode),
   );
 
   Future<Result<void>> _appliquer(

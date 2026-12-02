@@ -88,6 +88,26 @@
   "@parametresLangueAvertissement": {
     "description": "Avertissement affiché sous le choix de la langue."
   },
+  "parametresModeInterface": "Interface",
+  "@parametresModeInterface": {
+    "description": "Paramètres : titre du choix Mode Simple / Mode Avancé."
+  },
+  "parametresModeSimple": "Simple",
+  "@parametresModeSimple": {
+    "description": "Paramètres : Mode Simple."
+  },
+  "parametresModeAvance": "Avancé",
+  "@parametresModeAvance": {
+    "description": "Paramètres : Mode Avancé."
+  },
+  "parametresModeSimpleAide": "Seul l’essentiel est affiché. Passe en Avancé pour tout voir.",
+  "@parametresModeSimpleAide": {
+    "description": "Paramètres : explication du Mode Simple."
+  },
+  "parametresModeAvanceAide": "Toutes les options sont affichées, dont l’aperçu à côté du texte.",
+  "@parametresModeAvanceAide": {
+    "description": "Paramètres : explication du Mode Avancé."
+  },
   "parametresTheme": "Thème",
   "@parametresTheme": {
     "description": "Section du choix du thème."
@@ -355,15 +375,15 @@
   "@ficheTags": {
     "description": "Champ des tags d'une fiche."
   },
-  "ficheTagsAide": "Séparés par des virgules ; « arc/elbaph » crée une hiérarchie.",
+  "ficheTagsAide": "ex. héros, arc/elbaph (virgules entre les tags)",
   "@ficheTagsAide": {
     "description": "Aide du champ tags."
   },
-  "ficheLiensAide": "Noms de fiches séparés par des virgules.",
+  "ficheLiensAide": "Noms de fiches, séparés par des virgules",
   "@ficheLiensAide": {
     "description": "Aide des champs de liens multiples."
   },
-  "ficheLienAide": "Nom d'une fiche.",
+  "ficheLienAide": "Nom d'une fiche",
   "@ficheLienAide": {
     "description": "Aide d'un champ de lien."
   },
@@ -479,9 +499,13 @@
   "@champNouveauType": {
     "description": "Choix du type d'un champ personnalisé."
   },
-  "champNouveauOptions": "Choix possibles (séparés par des virgules)",
+  "champNouveauOptions": "Choix possibles",
   "@champNouveauOptions": {
     "description": "Options d'un champ à choix."
+  },
+  "champNouveauOptionsIndice": "Sépare les choix par des virgules",
+  "@champNouveauOptionsIndice": {
+    "description": "Indice gris dans le champ des choix possibles."
   },
   "champNouveauInvalide": "Ce nom est déjà pris ou réservé.",
   "@champNouveauInvalide": {
@@ -601,7 +625,7 @@
   "@ficheRenommerTitre": {
     "description": "Titre du dialogue de renommage."
   },
-  "ficheRenommerAide": "Tous les liens du coffre vers cette fiche seront mis à jour.",
+  "ficheRenommerAide": "Tous les liens de l’univers vers cette fiche seront mis à jour.",
   "@ficheRenommerAide": {
     "description": "Explication du renommage sûr."
   },
@@ -621,7 +645,7 @@
   "@relationsAucune": {
     "description": "Panneau des relations vide."
   },
-  "relationsAjouter": "Ajouter une relation",
+  "relationsAjouter": "Relier à une autre fiche",
   "@relationsAjouter": {
     "description": "Bouton d'ajout de relation."
   },
@@ -1978,11 +2002,11 @@
   "@ficheMasquerApercu": {
     "description": "Fiche."
   },
-  "ficheGrapheVide": "Aucune relation pour l’instant : ajoute-en une pour voir le graphe.",
+  "ficheGrapheVide": "Cette fiche n’est reliée à aucune autre. Relie-la pour la voir apparaître dans le graphe.",
   "@ficheGrapheVide": {
     "description": "Fiche."
   },
-  "parametresCoffre": "Coffre « {nom} »",
+  "parametresCoffre": "Univers « {nom} »",
   "@parametresCoffre": {
     "description": "Paramètres.",
     "placeholders": {

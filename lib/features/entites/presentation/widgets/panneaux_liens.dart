@@ -27,6 +27,13 @@ String libelleRelation(
   return traduit.startsWith('r_') ? code : traduit;
 }
 
+/// Ouvre le dialogue « Relier à une autre fiche » ; `null` si annulé.
+Future<RelationFiche?> demanderRelation(BuildContext context) =>
+    showDialog<RelationFiche>(
+      context: context,
+      builder: (BuildContext context) => const _DialogueRelation(),
+    );
+
 /// Relations typées déclarées par la fiche (clé `relations`).
 class PanneauRelations extends ConsumerWidget {
   const new({required this.relations, required this.surChangement, super.key});
@@ -62,10 +69,7 @@ class PanneauRelations extends ConsumerWidget {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: () async {
-              final RelationFiche? r = await showDialog<RelationFiche>(
-                context: context,
-                builder: (BuildContext context) => const _DialogueRelation(),
-              );
+              final RelationFiche? r = await demanderRelation(context);
               if (r != null) surChangement(<RelationFiche>[...relations, r]);
             },
             icon: const Icon(Icons.add),
