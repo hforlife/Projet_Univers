@@ -412,15 +412,12 @@ class PeintreGraphe extends CustomPainter {
       ];
     }
     for (final HaloGraphe h in halos) {
+      // Enveloppe convexe lissée des membres.
+      final Path contour = h.contour();
       canvas
-        ..drawCircle(
-          h.centre,
-          h.rayon,
-          Paint()..color = h.couleur.withValues(alpha: 0.07),
-        )
-        ..drawCircle(
-          h.centre,
-          h.rayon,
+        ..drawPath(contour, Paint()..color = h.couleur.withValues(alpha: 0.07))
+        ..drawPath(
+          contour,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.2 / e
@@ -605,7 +602,7 @@ class PeintreGraphe extends CustomPainter {
           letterSpacing: 0.8,
         ),
       );
-      final Offset haut = camera.versEcran(h.centre - Offset(0, h.rayon));
+      final Offset haut = camera.versEcran(Offset(h.centre.dx, h.haut));
       final Offset coin = haut + Offset(-tp.width / 2, -tp.height - 2);
       final Rect r = (coin & tp.size).inflate(2);
       if (posees.any(r.overlaps)) continue;

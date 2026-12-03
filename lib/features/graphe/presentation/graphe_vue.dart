@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -204,12 +205,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
       _positions.value = null;
       _moteur.demarrer(g, precedentes: connues);
     } else {
-      _positions.value = DispositionsGraphe.calculer(
-        g,
-        _disposition,
-        racine: _selection,
-      );
-      _cadrer();
+      unawaited(_disposer(g, _disposition));
     }
   }
 
@@ -234,14 +230,43 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
     } else {
       // La simulation s'arrête : un graphe vide ne calcule rien.
       _moteur.demarrer(GrapheDonnees.vide());
-      _positions.value = DispositionsGraphe.calculer(
-        _affiche,
-        d,
-        racine: _selection,
-      );
-      _cadrer();
+      unawaited(_disposer(_affiche, d));
     }
   });
+
+  /// Au-delà, une disposition calculée l'est dans un isolat : l'interface
+  /// ne se fige pas sur un grand graphe.
+  static const int seuilIsolat = 400;
+
+  /// Numéro du dernier calcul demandé : un résultat périmé est ignoré.
+  int _calcul = 0;
+
+  /// Fonction statique : la fermeture envoyée à l'isolat ne capture que
+  /// ses arguments.
+  static Future<Float32List> _calculerIsole(
+    GrapheDonnees g,
+    DispositionGraphe d,
+    int? racine,
+  ) => Isolate.run(
+    () => DispositionsGraphe.calculer(g, d, racine: racine),
+    debugName: 'disposition du graphe',
+  );
+
+  Future<void> _disposer(GrapheDonnees g, DispositionGraphe d) async {
+    final int numero = ++_calcul;
+    final int? racine = _selection;
+    final Float32List p;
+    if (g.noeuds.length < seuilIsolat) {
+      p = DispositionsGraphe.calculer(g, d, racine: racine);
+    } else {
+      // Pendant le calcul : pas d'anciennes positions d'un autre graphe.
+      _positions.value = null;
+      p = await _calculerIsole(g, d, racine);
+    }
+    if (!mounted || numero != _calcul || g != _affiche) return;
+    _positions.value = p;
+    _cadrer();
+  }
 
   void _cheminVers(NoeudGraphe cible) {
     final int? de = _selection;

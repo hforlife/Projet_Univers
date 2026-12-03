@@ -207,6 +207,28 @@ class RequetesLiens {
       .sansPause()
       .map((QueryRow r) => r.read<int>('n'));
 
+  /// Fiches qui contiennent au moins un lien ou une relation vers une
+  /// fiche absente (panneau « Santé de l'univers »).
+  Stream<Set<String>> fichesAvecLiensCasses() => index
+      .customSelect(
+        'SELECT source_id AS id FROM liens WHERE cible_id IS NULL '
+        'AND lower(cible_texte) NOT IN (SELECT lower(titre) FROM toiles '
+        "UNION SELECT lower(titre) || '.canvas' FROM toiles) "
+        'UNION SELECT source_id FROM relations WHERE cible_id IS NULL',
+        readsFrom: <ResultSetImplementation<Object, Object?>>{
+          index.liens,
+          index.relations,
+          index.toiles,
+        },
+      )
+      .watch()
+      .sansPause()
+      .map(
+        (List<QueryRow> l) => <String>{
+          for (final QueryRow r in l) r.read<String>('id'),
+        },
+      );
+
   /// Titres et alias de toutes les fiches (autocomplétion, liens cassés).
   Stream<List<NomFiche>> noms() => index
       .customSelect(

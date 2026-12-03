@@ -190,6 +190,52 @@ void main() {
       expect(find.text('Notes (0)'), findsOneWidget);
     });
 
+    testWidgets('tableau : cocher des lignes, colonnes du type filtré', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester);
+      await tester.tap(find.text('Tableau'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ClesExplorateur.barreSelection), findsNothing);
+
+      // Cocher une ligne : la barre de modification groupée apparaît.
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(DataTable),
+              matching: find.byType(Checkbox),
+            )
+            .at(1),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(ClesExplorateur.barreSelection), findsOneWidget);
+      expect(find.text('1 fiche sélectionnée'), findsOneWidget);
+      // « Tout sélectionner » (case de l'en-tête).
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(DataTable),
+              matching: find.byType(Checkbox),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('2 fiches sélectionnées'), findsOneWidget);
+
+      // Un seul type : ses champs deviennent des colonnes ; la fiche
+      // cachée n'est plus cochée.
+      await tester.tap(find.byKey(ClesVueFiches.segment('personnage')));
+      await tester.pumpAndSettle();
+      expect(find.text('1 fiche sélectionnée'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(DataTable), matching: find.text('Âge')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Tout désélectionner'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ClesExplorateur.barreSelection), findsNothing);
+    });
+
     testWidgets('glisser une fiche sur un dossier la déplace', (
       WidgetTester tester,
     ) async {

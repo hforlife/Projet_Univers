@@ -447,15 +447,21 @@ class GrilleFiches extends StatelessWidget {
   );
 }
 
-/// Colonnes triables du tableau.
+/// Colonnes fixes du tableau (les champs du type suivent).
 enum ColonneTableau { titre, type, statut, liens, completude, modifiee }
 
-/// Tableau dense des fiches, colonnes triables.
+/// Tableau dense des fiches, colonnes triables. Avec [surSelection], les
+/// lignes se cochent (modification groupée) et un clic sur le titre
+/// ouvre la fiche.
 class TableauFiches extends StatefulWidget {
   const new({
     required this.fiches,
     required this.typeDe,
     this.limite,
+    this.champs = const <DefinitionChamp>[],
+    this.texteChamp,
+    this.selection = const <String>{},
+    this.surSelection,
     super.key,
   });
 
@@ -465,19 +471,43 @@ class TableauFiches extends StatefulWidget {
   /// Nombre de lignes montrées (après tri) ; `null` : toutes.
   final int? limite;
 
+  /// Colonnes en plus : champs du type affiché (un seul type filtré).
+  final List<DefinitionChamp> champs;
+
+  /// Texte d'une valeur de champ (choix traduits, dates lisibles).
+  final String Function(DefinitionChamp c, Object? v)? texteChamp;
+
+  /// Chemins des fiches cochées.
+  final Set<String> selection;
+  final ValueChanged<Set<String>>? surSelection;
+
+  static LocalKey ligne(String chemin) =>
+      ValueKey<String>('fiches.tableau.ligne.$chemin');
+  static Key titre(String chemin) => Key('fiches.tableau.titre.$chemin');
+
   @override
   State<TableauFiches> createState() => _TableauFichesState();
 }
 
 class _TableauFichesState extends State<TableauFiches> {
-  ColonneTableau _colonne = ColonneTableau.titre;
+  /// Colonne triée : d'abord les colonnes fixes, puis les champs.
+  int _colonne = ColonneTableau.titre.index;
   bool _croissant = true;
+
+  @override
+  void didUpdateWidget(TableauFiches ancien) {
+    super.didUpdateWidget(ancien);
+    if (_colonne >= ColonneTableau.values.length + widget.champs.length) {
+      _colonne = ColonneTableau.titre.index;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final DateFormat format = DateFormat.yMMMd('fr');
+    final int fixes = ColonneTableau.values.length;
     String statut(FicheDetaillee f) => switch (f.champs['statut']) {
       final String s when s.trim().isNotEmpty => ApparenceFiche.libelleOption(
         l10n,
@@ -485,30 +515,60 @@ class _TableauFichesState extends State<TableauFiches> {
       ),
       _ => '',
     };
-    Comparable<Object> cle(FicheDetaillee f) => switch (_colonne) {
-      ColonneTableau.titre => f.titre.toLowerCase(),
-      ColonneTableau.type => ApparenceFiche.libelleType(l10n, widget.typeDe(f)),
-      ColonneTableau.statut => statut(f),
-      ColonneTableau.liens => f.liens,
-      ColonneTableau.completude => VueEnsemble.completude(f, widget.typeDe(f)),
-      ColonneTableau.modifiee =>
-        f.resume.modifieLe?.millisecondsSinceEpoch ?? 0,
-    };
+    String champ(FicheDetaillee f, DefinitionChamp c) {
+      final Object? v = f.champs[c.cle];
+      if (v == null) return '';
+      return widget.texteChamp?.call(c, v) ?? '$v';
+    }
+
+    Comparable<Object> cle(FicheDetaillee f) {
+      if (_colonne >= fixes) {
+        return champ(f, widget.champs[_colonne - fixes]).toLowerCase();
+      }
+      return switch (ColonneTableau.values[_colonne]) {
+        ColonneTableau.titre => f.titre.toLowerCase(),
+        ColonneTableau.type => ApparenceFiche.libelleType(
+          l10n,
+          widget.typeDe(f),
+        ),
+        ColonneTableau.statut => statut(f),
+        ColonneTableau.liens => f.liens,
+        ColonneTableau.completude => VueEnsemble.completude(
+          f,
+          widget.typeDe(f),
+        ),
+        ColonneTableau.modifiee =>
+          f.resume.modifieLe?.millisecondsSinceEpoch ?? 0,
+      };
+    }
+
     final List<FicheDetaillee> lignes = <FicheDetaillee>[...widget.fiches]
       ..sort((FicheDetaillee a, FicheDetaillee b) {
         final int c = cle(a).compareTo(cle(b));
         return _croissant ? c : -c;
       });
 
-    DataColumn colonne(String nom, ColonneTableau c, {bool nombre = false}) =>
+    DataColumn colonne(String nom, int indice, {bool nombre = false}) =>
         DataColumn(
           label: Text(nom),
           numeric: nombre,
           onSort: (int _, bool croissant) => setState(() {
-            _colonne = c;
+            _colonne = indice;
             _croissant = croissant;
           }),
         );
+
+    final ValueChanged<Set<String>>? surSelection = widget.surSelection;
+    void basculer(String chemin, bool? coche) {
+      if (surSelection == null) return;
+      final Set<String> s = <String>{...widget.selection};
+      (coche ?? false) ? s.add(chemin) : s.remove(chemin);
+      surSelection(s);
+    }
+
+    final List<FicheDetaillee> montrees = lignes
+        .take(widget.limite ?? lignes.length)
+        .toList();
 
     return Card(
       key: ClesVueFiches.tableau,
@@ -517,29 +577,45 @@ class _TableauFichesState extends State<TableauFiches> {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
-          sortColumnIndex: _colonne.index,
+          sortColumnIndex: _colonne,
           sortAscending: _croissant,
           headingTextStyle: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
-          dataRowMinHeight: 40,
-          dataRowMaxHeight: 44,
-          showCheckboxColumn: false,
+          dataRowMinHeight: 44,
+          dataRowMaxHeight: 48,
+          showCheckboxColumn: surSelection != null,
+          onSelectAll: surSelection == null
+              ? null
+              : (bool? tout) => surSelection(
+                  (tout ?? false)
+                      ? <String>{
+                          for (final FicheDetaillee f in montrees) f.chemin,
+                        }
+                      : <String>{},
+                ),
           columns: <DataColumn>[
-            colonne(l10n.tableauTitre, ColonneTableau.titre),
-            colonne(l10n.tableauType, ColonneTableau.type),
-            colonne(l10n.tableauStatut, ColonneTableau.statut),
-            colonne(l10n.tableauLiens, ColonneTableau.liens, nombre: true),
-            colonne(l10n.tableauCompletude, ColonneTableau.completude),
-            colonne(l10n.tableauModifiee, ColonneTableau.modifiee),
+            colonne(l10n.tableauTitre, ColonneTableau.titre.index),
+            colonne(l10n.tableauType, ColonneTableau.type.index),
+            colonne(l10n.tableauStatut, ColonneTableau.statut.index),
+            colonne(
+              l10n.tableauLiens,
+              ColonneTableau.liens.index,
+              nombre: true,
+            ),
+            colonne(l10n.tableauCompletude, ColonneTableau.completude.index),
+            colonne(l10n.tableauModifiee, ColonneTableau.modifiee.index),
+            for (final (int i, DefinitionChamp c) in widget.champs.indexed)
+              colonne(ApparenceFiche.libelleChamp(l10n, c), fixes + i),
           ],
           rows: <DataRow>[
-            for (final FicheDetaillee f in lignes.take(
-              widget.limite ?? lignes.length,
-            ))
+            for (final FicheDetaillee f in montrees)
               DataRow(
-                onSelectChanged: (_) =>
-                    unawaited(ActionsFiches.ouvrir(context, f.chemin)),
+                key: TableauFiches.ligne(f.chemin),
+                selected: widget.selection.contains(f.chemin),
+                onSelectChanged: surSelection == null
+                    ? (_) => unawaited(ActionsFiches.ouvrir(context, f.chemin))
+                    : (bool? coche) => basculer(f.chemin, coche),
                 cells: <DataCell>[
                   DataCell(
                     Row(
@@ -557,9 +633,24 @@ class _TableauFichesState extends State<TableauFiches> {
                           ),
                         ),
                         const SizedBox(width: Espacements.s),
-                        Text(f.titre, style: theme.textTheme.labelLarge),
+                        Text(
+                          f.titre,
+                          key: TableauFiches.titre(f.chemin),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            decoration: surSelection == null
+                                ? null
+                                : TextDecoration.underline,
+                            decorationColor: theme.colorScheme.outline,
+                          ),
+                        ),
                       ],
                     ),
+                    // En mode sélection, le titre ouvre la fiche.
+                    onTap: surSelection == null
+                        ? null
+                        : () => unawaited(
+                            ActionsFiches.ouvrir(context, f.chemin),
+                          ),
                   ),
                   DataCell(
                     Text(ApparenceFiche.libelleType(l10n, widget.typeDe(f))),
@@ -579,6 +670,16 @@ class _TableauFichesState extends State<TableauFiches> {
                           : format.format(f.resume.modifieLe!.toLocal()),
                     ),
                   ),
+                  for (final DefinitionChamp c in widget.champs)
+                    DataCell(
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 220),
+                        child: Text(
+                          champ(f, c),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
                 ],
               ),
           ],
@@ -589,7 +690,7 @@ class _TableauFichesState extends State<TableauFiches> {
 }
 
 /// Ce que montre un clic sur une ligne de « Santé de l'univers ».
-enum FiltreSante { orphelines, sansObjectif, aCompleter }
+enum FiltreSante { orphelines, liensCasses, sansObjectif, aCompleter }
 
 /// Panneau latéral : fiches récemment modifiées et santé de l'univers.
 class PanneauSante extends StatelessWidget {
@@ -724,7 +825,7 @@ class PanneauSante extends StatelessWidget {
             sante.liensCasses,
             l10n.santeLiensCasses(sante.liensCasses),
             Icons.broken_image_outlined,
-            null,
+            FiltreSante.liensCasses,
           ),
           ligne(
             'objectif',

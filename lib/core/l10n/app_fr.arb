@@ -256,6 +256,89 @@
       }
     }
   },
+  "actionEditionGroupee": "modification de {n, plural, =1{1 fiche} other{{n} fiches}}",
+  "@actionEditionGroupee": {
+    "description": "Nom d'une action annulable : édition groupée.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tableauSelection": "{n, plural, =1{1 fiche sélectionnée} other{{n} fiches sélectionnées}}",
+  "@tableauSelection": {
+    "description": "Barre d'édition du tableau.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tableauChangerStatut": "Statut…",
+  "@tableauChangerStatut": {
+    "description": "Bouton : changer le statut des fiches sélectionnées."
+  },
+  "tableauAjouterAffiliation": "Affiliation…",
+  "@tableauAjouterAffiliation": {
+    "description": "Bouton : ajouter une affiliation aux fiches sélectionnées."
+  },
+  "tableauAjouterTag": "Ajouter un tag…",
+  "@tableauAjouterTag": {
+    "description": "Bouton : ajouter un tag aux fiches sélectionnées."
+  },
+  "tableauRetirerTag": "Retirer un tag…",
+  "@tableauRetirerTag": {
+    "description": "Bouton : retirer un tag des fiches sélectionnées."
+  },
+  "tableauDeselectionner": "Tout désélectionner",
+  "@tableauDeselectionner": {
+    "description": "Bouton : vider la sélection du tableau."
+  },
+  "tableauToutSelectionner": "Tout sélectionner",
+  "@tableauToutSelectionner": {
+    "description": "Bouton : sélectionner toutes les lignes visibles."
+  },
+  "tableauStatutTitre": "Statut des fiches sélectionnées",
+  "@tableauStatutTitre": {
+    "description": "Titre du choix de statut."
+  },
+  "tableauStatutAucun": "Sans statut",
+  "@tableauStatutAucun": {
+    "description": "Choix : vider le statut."
+  },
+  "tableauAffiliationTitre": "Ajouter une affiliation",
+  "@tableauAffiliationTitre": {
+    "description": "Titre du dialogue d'affiliation."
+  },
+  "tableauAffiliationChamp": "Faction ou groupe (ex. : Empire du Mali)",
+  "@tableauAffiliationChamp": {
+    "description": "Champ du dialogue d'affiliation."
+  },
+  "tableauTagChamp": "Tag (ex. : arc/guerre)",
+  "@tableauTagChamp": {
+    "description": "Champ du dialogue de tag."
+  },
+  "tableauModifiees": "{n, plural, =0{Aucune fiche à changer.} =1{1 fiche modifiée.} other{{n} fiches modifiées.}}",
+  "@tableauModifiees": {
+    "description": "Message après une modification groupée.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tableauAucunStatut": "Ces fiches n’ont pas de champ « statut ».",
+  "@tableauAucunStatut": {
+    "description": "Les types sélectionnés n'ont pas de statut."
+  },
+  "tableauOuvrir": "Ouvrir la fiche",
+  "@tableauOuvrir": {
+    "description": "Infobulle du titre d'une ligne."
+  },
+  "tableauValeurVide": "Écris une valeur.",
+  "@tableauValeurVide": {
+    "description": "Dialogue d'édition groupée : valeur vide."
+  },
   "ficheMiseCorbeille": "« {titre} » est dans la corbeille.",
   "@ficheMiseCorbeille": {
     "description": "Message après la suppression d'une fiche.",

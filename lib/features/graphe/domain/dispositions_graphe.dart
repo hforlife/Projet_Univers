@@ -132,15 +132,102 @@ class HaloGraphe {
     required this.rayon,
     required this.couleur,
     required this.libelle,
+    this.enveloppe = const <Offset>[],
   });
 
+  /// Marge entre les membres et le bord du halo.
+  static const double marge = 26;
+
+  /// Centre et rayon d'un cercle qui englobe le halo (tri, étiquette,
+  /// test « hors de l'écran »).
   final Offset centre;
   final double rayon;
   final Color couleur;
   final String libelle;
 
+  /// Enveloppe convexe des membres (sens trigonométrique) ; le halo
+  /// dessiné l'entoure à [marge], coins arrondis.
+  final List<Offset> enveloppe;
+
+  /// Haut du halo (pour l'étiquette).
+  double get haut => enveloppe.isEmpty
+      ? centre.dy - rayon
+      : enveloppe.map((Offset o) => o.dy).reduce(math.min) - marge;
+
+  /// Contour lissé : l'enveloppe gonflée de [marge] (segments décalés,
+  /// arcs de cercle aux sommets). Un seul membre : un cercle.
+  Path contour() {
+    final List<Offset> v = enveloppe;
+    if (v.length < 2) {
+      return Path()..addOval(
+        Rect.fromCircle(center: v.isEmpty ? centre : v.first, radius: marge),
+      );
+    }
+    final int n = v.length;
+    Offset normale(int i) {
+      final Offset d = v[(i + 1) % n] - v[i];
+      final double l = d.distance;
+      return l == 0 ? const Offset(0, -1) : Offset(d.dy / l, -d.dx / l);
+    }
+
+    final Path chemin = Path();
+    for (int i = 0; i < n; i++) {
+      final Offset avant = normale((i - 1 + n) % n);
+      final Offset apres = normale(i);
+      final double a0 = math.atan2(avant.dy, avant.dx);
+      double balayage = math.atan2(apres.dy, apres.dx) - a0;
+      // Polygone convexe parcouru dans un sens : on tourne toujours du
+      // même côté, d'au plus un demi-tour (deux points : demi-tour).
+      while (balayage < 0) {
+        balayage += 2 * math.pi;
+      }
+      while (balayage > 2 * math.pi) {
+        balayage -= 2 * math.pi;
+      }
+      final Rect cercle = Rect.fromCircle(center: v[i], radius: marge);
+      if (i == 0) {
+        chemin.arcTo(cercle, a0, balayage, true);
+      } else {
+        chemin.arcTo(cercle, a0, balayage, false);
+      }
+    }
+    return chemin..close();
+  }
+
+  /// Enveloppe convexe de [points] (chaîne monotone d'Andrew), dans le
+  /// sens où les normales `(dy, -dx)` pointent vers l'extérieur.
+  static List<Offset> enveloppeConvexe(List<Offset> points) {
+    final List<Offset> p = <Offset>{...points}.toList()
+      ..sort(
+        (Offset a, Offset b) =>
+            a.dx != b.dx ? a.dx.compareTo(b.dx) : a.dy.compareTo(b.dy),
+      );
+    if (p.length < 3) return p;
+    double croix(Offset o, Offset a, Offset b) =>
+        (a.dx - o.dx) * (b.dy - o.dy) - (a.dy - o.dy) * (b.dx - o.dx);
+    final List<Offset> bas = <Offset>[];
+    for (final Offset q in p) {
+      while (bas.length >= 2 && croix(bas[bas.length - 2], bas.last, q) <= 0) {
+        bas.removeLast();
+      }
+      bas.add(q);
+    }
+    final List<Offset> haut = <Offset>[];
+    for (final Offset q in p.reversed) {
+      while (haut.length >= 2 &&
+          croix(haut[haut.length - 2], haut.last, q) <= 0) {
+        haut.removeLast();
+      }
+      haut.add(q);
+    }
+    return <Offset>[
+      ...bas.sublist(0, bas.length - 1),
+      ...haut.sublist(0, haut.length - 1),
+    ];
+  }
+
   /// Halos des [groupes] (voir `GrapheDonnees.groupes`) pour les
-  /// [positions] courantes : un cercle qui englobe le groupe.
+  /// [positions] courantes.
   static List<HaloGraphe> calculer(
     GrapheDonnees g,
     Float32List positions,
@@ -161,23 +248,26 @@ class HaloGraphe {
     List<int> membres,
     Color couleur,
   ) {
-    final List<int> tous = <int>[f, ...membres];
+    final List<Offset> points = <Offset>[
+      for (final int i in <int>[f, ...membres]) Offset(p[2 * i], p[2 * i + 1]),
+    ];
     double sx = 0;
     double sy = 0;
-    for (final int i in tous) {
-      sx += p[2 * i];
-      sy += p[2 * i + 1];
+    for (final Offset o in points) {
+      sx += o.dx;
+      sy += o.dy;
     }
-    final Offset c = Offset(sx / tous.length, sy / tous.length);
+    final Offset c = Offset(sx / points.length, sy / points.length);
     double r = 0;
-    for (final int i in tous) {
-      r = math.max(r, (Offset(p[2 * i], p[2 * i + 1]) - c).distance);
+    for (final Offset o in points) {
+      r = math.max(r, (o - c).distance);
     }
     return HaloGraphe(
       centre: c,
-      rayon: r + 26,
+      rayon: r + marge,
       couleur: couleur,
       libelle: g.noeuds[f].titre,
+      enveloppe: enveloppeConvexe(points),
     );
   }
 }

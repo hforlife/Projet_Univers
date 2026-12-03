@@ -3,6 +3,7 @@ import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/corbeille/data/corbeille_repository.dart';
+import 'package:projet_univers/features/entites/application/edition_groupee.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/renommage_service.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
@@ -213,4 +214,34 @@ final class CommandeRenommage extends Commande {
   @override
   Future<Result<ChangementChemin>> refaire(ServicesCommande s) =>
       _renommer(s, nouveauTitre);
+}
+
+/// Plusieurs fiches modifiées d'un coup (tableau des fiches).
+final class CommandeEditionGroupee extends Commande {
+  new(this.changements);
+
+  final List<ChangementFiche> changements;
+
+  @override
+  String libelle(AppLocalizations l10n) =>
+      l10n.actionEditionGroupee(changements.length);
+
+  Future<Result<ChangementChemin>> _appliquer(
+    ServicesCommande s, {
+    required bool inverse,
+  }) async {
+    final Result<List<ChangementFiche>> r = await EditionGroupee(s.entites)
+        .appliquer(changements, inverse: inverse);
+    // Aucun chemin ne change.
+    final String c = changements.isEmpty ? '' : changements.first.chemin;
+    return r.map((_) => (ancien: c, nouveau: c));
+  }
+
+  @override
+  Future<Result<ChangementChemin>> annuler(ServicesCommande s) =>
+      _appliquer(s, inverse: true);
+
+  @override
+  Future<Result<ChangementChemin>> refaire(ServicesCommande s) =>
+      _appliquer(s, inverse: false);
 }

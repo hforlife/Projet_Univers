@@ -178,6 +178,12 @@ Stream<List<FicheDetaillee>> fichesDetaillees(Ref ref) =>
 Stream<int> liensCasses(Ref ref) =>
     ref.watch(requetesLiensProvider)?.liensCasses() ?? Stream<int>.value(0);
 
+/// Ids des fiches qui ont au moins un lien cassé.
+@riverpod
+Stream<Set<String>> fichesAvecLiensCasses(Ref ref) =>
+    ref.watch(requetesLiensProvider)?.fichesAvecLiensCasses() ??
+    Stream<Set<String>>.value(const <String>{});
+
 /// Questions guides masquées (préférence locale, pour tous les coffres).
 @Riverpod(keepAlive: true)
 class QuestionsMasquees extends _$QuestionsMasquees {

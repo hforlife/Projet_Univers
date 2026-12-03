@@ -220,13 +220,13 @@ d'utilisabilité en français (5 tâches, grille de chronométrage).
 ### Lot 3 — Nouvelle liste des fiches et graphe global
 **Durée** : 2 semaines
 **Tâches**
-- [ ] Liste : barre de répartition par type (cliquable pour filtrer), affichages Cartes / Tableau / Par type, tri.
-- [ ] Cartes de fiche : initiales ou image, statut, 2 champs clés par type, nombre de liens, barre de complétude.
-- [ ] Tableau éditable : modifier plusieurs fiches à la fois (statut, affiliation, tags), colonnes choisies par type.
-- [ ] Panneau « Santé de l'univers » : fiches sans lien, liens cassés, personnages sans objectif, chacun ouvrant la liste filtrée.
-- [ ] Graphe global : panneau de filtres (types, relations, options), dispositions Forces / Radial / Hiérarchie / Par faction, halos de faction, taille selon les liens.
-- [ ] Panneau de la fiche sélectionnée dans le graphe, « Chemin le plus court vers… ».
-- [ ] Curseur d'époque branché sur la chronologie de la V2.
+- [x] Liste : barre de répartition par type (cliquable pour filtrer), affichages Cartes / Tableau / Par type, tri.
+- [x] Cartes de fiche : initiales ou image, statut, 2 champs clés par type, nombre de liens, barre de complétude.
+- [x] Tableau éditable : modifier plusieurs fiches à la fois (statut, affiliation, tags), colonnes choisies par type.
+- [x] Panneau « Santé de l'univers » : fiches sans lien, liens cassés, personnages sans objectif, chacun ouvrant la liste filtrée.
+- [x] Graphe global : panneau de filtres (types, relations, options), dispositions Forces / Radial / Hiérarchie / Par faction, halos de faction, taille selon les liens.
+- [x] Panneau de la fiche sélectionnée dans le graphe, « Chemin le plus court vers… ».
+- [x] Curseur d'époque branché sur la chronologie de la V2.
 
 **Critère de réception** : conforme aux maquettes « Proposition — Liste des fiches » et « Proposition — Graphe global », objectifs de performance tenus.
 
@@ -340,7 +340,7 @@ et des objectifs de la section 3.
 | 0 — Reprise et stabilisation V2 | Fait | 2026-12-02 | 2026-12-02 |
 | 1 — Performances et fluidité | En pause (objectifs restants : fiche, graphe, toile, mémoire) | 2026-12-02 | |
 | 2 — Simple pour tout le monde | Fait, sauf les tests avec 5 personnes (protocole prêt : `docs/protocole_test_utilisabilite.md`). Ctrl+Z global : fiches créées, supprimées, déplacées, renommées ; le texte et les toiles gardent leur propre historique | 2026-12-02 | 2026-12-03 |
-| 3 — Liste des fiches et graphe global | À faire | | |
+| 3 — Liste des fiches et graphe global | Fait (objectifs de performance à remesurer sur machine calme, avec le lot 1) | 2026-12-03 | 2026-12-03 |
 | 4 — Cartes simples | À faire | | |
 | 5 — Éditeur de cartes | À faire | | |
 | 6 — Manuscrit avancé | À faire | | |

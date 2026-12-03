@@ -31,9 +31,18 @@ AAAA-MM-JJ.
 - **Aperçu des liens** : survoler un `[[lien]]` de l'aperçu montre une
   mini-fiche (type, titre, début du texte) ; appui long sur mobile.
 - Raccourci Ctrl+N : nouvelle fiche.
+- **Tableau des fiches modifiable** : cocher des lignes (ou toutes),
+  puis changer le statut, ajouter une affiliation, ajouter ou retirer un
+  tag sur toutes à la fois. Tout ou rien, et une seule action à annuler.
+  Avec un seul type affiché, ses champs deviennent des colonnes triables.
+- Santé de l'univers : « liens vers des fiches absentes » ouvre la liste
+  des fiches concernées.
 
 ### Améliorations
 
+- Graphe : les halos de faction épousent leurs membres (enveloppe
+  convexe arrondie) au lieu d'un cercle ; les dispositions d'un grand
+  graphe (400 fiches et plus) sont calculées sans figer l'interface.
 - Écrans vides qui expliquent et proposent une action : aucune fiche,
   aucun résultat de recherche (« Créer la fiche « … » »), aucun tag,
   manuscrit vide, graphe vide.

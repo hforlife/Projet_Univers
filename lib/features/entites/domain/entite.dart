@@ -200,6 +200,11 @@ class Entite {
   /// Valeurs égales au sens « contenu » (listes, maps imbriquées).
   static bool valeursEgales(Object? a, Object? b) => _egalite.equals(a, b);
 
+  /// Copie avec un front-matter entièrement remplacé (annulation d'une
+  /// modification groupée) ; le texte est gardé.
+  Entite avecDonnees(Map<String, Object?> nouvelles) =>
+      _avecDonnees(<String, Object?>{...nouvelles});
+
   Entite _avecDonnees(Map<String, Object?> nouvelles) =>
       Entite(donnees: nouvelles, corps: corps, chemin: chemin, source: source);
 
