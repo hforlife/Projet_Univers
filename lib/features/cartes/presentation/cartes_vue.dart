@@ -13,6 +13,8 @@ import 'package:projet_univers/core/widgets/etat_vide.dart';
 import 'package:projet_univers/features/cartes/application/cartes_providers.dart';
 import 'package:projet_univers/features/cartes/data/carte_repository.dart';
 import 'package:projet_univers/features/cartes/domain/carte.dart';
+import 'package:projet_univers/features/cartes/editeur/presentation/editeur_carte_screen.dart';
+import 'package:projet_univers/features/cartes/editeur/presentation/nouvelle_carte.dart';
 import 'package:projet_univers/features/cartes/presentation/dialogues_carte.dart';
 import 'package:projet_univers/features/cartes/presentation/visionneuse_carte.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
@@ -23,6 +25,8 @@ import 'package:projet_univers/features/espace/application/onglets_controleur.da
 /// Clés des tests.
 abstract final class ClesCartes {
   static const Key importer = Key('cartes.importer');
+  static const Key dessiner = Key('cartes.dessiner');
+  static const Key modifierDessin = Key('cartes.modifierDessin');
   static const Key filAriane = Key('cartes.filAriane');
   static const Key toutes = Key('cartes.toutes');
   static const Key menu = Key('cartes.menu');
@@ -181,11 +185,31 @@ class _ListeCartes extends ConsumerWidget {
       if (c != null) ref.read(carteOuverteProvider.notifier).ouvrir(c.chemin);
     }
 
-    final Widget bouton = FilledButton.icon(
-      key: ClesCartes.importer,
-      onPressed: () => unawaited(importer()),
-      icon: const Icon(Icons.add_photo_alternate_outlined),
-      label: Text(l10n.carteImporter),
+    Future<void> dessiner() async {
+      final Carte? c = await creerCarteDessinee(context, ref);
+      if (c == null || !context.mounted) return;
+      ref.read(carteOuverteProvider.notifier).ouvrir(c.chemin);
+      ouvrirEditeurCarte(context, c.chemin);
+    }
+
+    final Widget bouton = Wrap(
+      spacing: Espacements.s,
+      runSpacing: Espacements.s,
+      alignment: WrapAlignment.center,
+      children: <Widget>[
+        FilledButton.icon(
+          key: ClesCartes.dessiner,
+          onPressed: () => unawaited(dessiner()),
+          icon: const Icon(Icons.draw_outlined),
+          label: Text(l10n.carteDessiner),
+        ),
+        OutlinedButton.icon(
+          key: ClesCartes.importer,
+          onPressed: () => unawaited(importer()),
+          icon: const Icon(Icons.add_photo_alternate_outlined),
+          label: Text(l10n.carteImporter),
+        ),
+      ],
     );
     if (cartes.isEmpty) {
       return EtatVide(
@@ -358,6 +382,24 @@ class NavigateurCarte extends ConsumerWidget {
                 onSelected: (VoidCallback f) => f(),
                 itemBuilder: (BuildContext context) =>
                     <PopupMenuEntry<VoidCallback>>[
+                      if (carte.dessin != null)
+                        PopupMenuItem<VoidCallback>(
+                          key: ClesCartes.modifierDessin,
+                          value: () =>
+                              ouvrirEditeurCarte(context, carte.chemin),
+                          child: Text(l10n.carteModifierDessin),
+                        ),
+                      PopupMenuItem<VoidCallback>(
+                        value: () => unawaited(() async {
+                          final Carte? c = await creerCarteDessinee(
+                            context,
+                            ref,
+                            parent: carte.chemin,
+                          );
+                          if (c != null) surChemin(c.chemin);
+                        }()),
+                        child: Text(l10n.carteDessinerSousCarte),
+                      ),
                       PopupMenuItem<VoidCallback>(
                         value: () => unawaited(() async {
                           final Carte? c = await ActionsCartes.importer(
@@ -369,12 +411,13 @@ class NavigateurCarte extends ConsumerWidget {
                         }()),
                         child: Text(l10n.carteImporterSousCarte),
                       ),
-                      PopupMenuItem<VoidCallback>(
-                        value: () => unawaited(
-                          ActionsCartes.ajouterVersion(context, ref, carte),
+                      if (carte.dessin == null)
+                        PopupMenuItem<VoidCallback>(
+                          value: () => unawaited(
+                            ActionsCartes.ajouterVersion(context, ref, carte),
+                          ),
+                          child: Text(l10n.carteAjouterVersion),
                         ),
-                        child: Text(l10n.carteAjouterVersion),
-                      ),
                       PopupMenuItem<VoidCallback>(
                         value: () => unawaited(() async {
                           final Result<ElementCorbeille> r = await ref

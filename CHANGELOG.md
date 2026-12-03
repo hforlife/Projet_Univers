@@ -51,6 +51,33 @@ AAAA-MM-JJ.
   son repère.
 - Format : une carte est un dossier `Cartes/<Nom>.carte/` (`carte.json`,
   `tuiles/`, `apercu.png`) ; une carte supprimée va à la corbeille.
+- **Éditeur de cartes** (« Dessiner une carte » dans Cartes) : choisir
+  la taille (jusqu'à 8192 × 4608), le style (parchemin, couleur, nuit,
+  Sahel et savane) et le départ (vide, île ou continent générés).
+  Pinceaux de terrain (eau, terre, sable, herbe, forêt, désert, neige,
+  roche) avec taille, dureté et opacité, et gomme ; le terrain généré se
+  retouche au pinceau. Tampons posés un à un ou semés au pinceau de
+  dispersion (densité, variation), avec rotation, échelle et miroir.
+  Textes sur une ligne ou sur une courbe, police de titre ou de carte,
+  contour et ombre. Calques à ajouter, masquer, verrouiller, réordonner,
+  avec opacité. Effets : contour des côtes, ombre des tampons,
+  vieillissement, grille carrée ou hexagonale, rose des vents, échelle.
+  Annuler / rétablir (Ctrl+Z, Ctrl+Maj+Z) ; enregistrement automatique.
+- Export PNG d'une carte dessinée en 2K, 4K ou 8K, en arrière-plan avec
+  une barre de progression.
+- En Mode Simple, l'éditeur n'affiche que le pinceau, la gomme, les
+  tampons, le texte et quatre terrains (eau, sable, herbe, forêt).
+- **Pack de tampons de départ** : 207 dessins originaux (CC0) — montagnes,
+  collines, arbres, forêts, villes, châteaux, ruines, navires, rochers,
+  puits, phares, ponts, et un style « Sahel et savane » (baobabs, acacias,
+  cases, concessions, greniers, mosquées en banco, falaises, fleuve,
+  oasis, tentes). Un pack est un dossier `manifest.json` + images ; les
+  packs d'un univers se rangent dans `Cartes/Packs/`.
+- Format : le terrain d'une carte dessinée est rangé dans
+  `terrain/<n>_a.png` et `<n>_b.png` (une tuile par 1024 px de carte) ; le
+  reste du dessin (calques, tampons, textes, effets) est dans `carte.json`.
+- Polices Noto Serif Display et Noto Serif Italique (licence OFL) pour les
+  textes des cartes.
 
 ### Améliorations
 

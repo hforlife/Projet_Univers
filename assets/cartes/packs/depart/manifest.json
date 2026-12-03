@@ -1,0 +1,1665 @@
+{
+  "format": 1,
+  "id": "depart",
+  "nom": "Pack de départ",
+  "auteur": "Projet Univers",
+  "licence": "CC0 1.0 — dessins originaux, domaine public",
+  "tampons": [
+    {
+      "id": "montagne-1",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-1.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-2",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-2.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-3",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-3.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-4",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-4.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-5",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-5.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-6",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-6.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-7",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-7.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-8",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-8.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-9",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-9.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-10",
+      "nom": "Montagne",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-10.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-enneigee-1",
+      "nom": "Montagne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-enneigee-1.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-enneigee-2",
+      "nom": "Montagne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-enneigee-2.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-enneigee-3",
+      "nom": "Montagne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-enneigee-3.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-enneigee-4",
+      "nom": "Montagne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-enneigee-4.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-enneigee-5",
+      "nom": "Montagne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-enneigee-5.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-enneigee-6",
+      "nom": "Montagne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-enneigee-6.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-enneigee-7",
+      "nom": "Montagne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-enneigee-7.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "montagne-enneigee-8",
+      "nom": "Montagne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/montagne-enneigee-8.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-1",
+      "nom": "Chaîne de montagnes",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-1.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-2",
+      "nom": "Chaîne de montagnes",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-2.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-3",
+      "nom": "Chaîne de montagnes",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-3.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-4",
+      "nom": "Chaîne de montagnes",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-4.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-5",
+      "nom": "Chaîne de montagnes",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-5.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-6",
+      "nom": "Chaîne de montagnes",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-6.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-7",
+      "nom": "Chaîne de montagnes",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-7.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-8",
+      "nom": "Chaîne de montagnes",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-8.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-enneigee-1",
+      "nom": "Chaîne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-enneigee-1.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-enneigee-2",
+      "nom": "Chaîne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-enneigee-2.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-enneigee-3",
+      "nom": "Chaîne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-enneigee-3.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "chaine-enneigee-4",
+      "nom": "Chaîne enneigée",
+      "categorie": "montagnes",
+      "fichier": "images/chaine-enneigee-4.png",
+      "largeur": 160,
+      "hauteur": 96
+    },
+    {
+      "id": "colline-1",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-1.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "colline-2",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-2.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "colline-3",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-3.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "colline-4",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-4.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "colline-5",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-5.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "colline-6",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-6.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "colline-7",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-7.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "colline-8",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-8.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "colline-9",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-9.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "colline-10",
+      "nom": "Collines",
+      "categorie": "collines",
+      "fichier": "images/colline-10.png",
+      "largeur": 96,
+      "hauteur": 64
+    },
+    {
+      "id": "feuillu-1",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-1.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-2",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-2.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-3",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-3.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-4",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-4.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-5",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-5.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-6",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-6.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-7",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-7.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-8",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-8.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-9",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-9.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-10",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-10.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-11",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-11.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "feuillu-12",
+      "nom": "Arbre",
+      "categorie": "arbres",
+      "fichier": "images/feuillu-12.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-1",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-1.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-2",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-2.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-3",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-3.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-4",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-4.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-5",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-5.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-6",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-6.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-7",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-7.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-8",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-8.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-9",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-9.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "conifere-10",
+      "nom": "Conifère",
+      "categorie": "arbres",
+      "fichier": "images/conifere-10.png",
+      "largeur": 56,
+      "hauteur": 80
+    },
+    {
+      "id": "palmier-1",
+      "nom": "Palmier",
+      "categorie": "arbres",
+      "fichier": "images/palmier-1.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "palmier-2",
+      "nom": "Palmier",
+      "categorie": "arbres",
+      "fichier": "images/palmier-2.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "palmier-3",
+      "nom": "Palmier",
+      "categorie": "arbres",
+      "fichier": "images/palmier-3.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "palmier-4",
+      "nom": "Palmier",
+      "categorie": "arbres",
+      "fichier": "images/palmier-4.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "palmier-5",
+      "nom": "Palmier",
+      "categorie": "arbres",
+      "fichier": "images/palmier-5.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "palmier-6",
+      "nom": "Palmier",
+      "categorie": "arbres",
+      "fichier": "images/palmier-6.png",
+      "largeur": 64,
+      "hauteur": 80
+    },
+    {
+      "id": "foret-1",
+      "nom": "Bosquet",
+      "categorie": "forets",
+      "fichier": "images/foret-1.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-2",
+      "nom": "Bosquet",
+      "categorie": "forets",
+      "fichier": "images/foret-2.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-3",
+      "nom": "Bosquet",
+      "categorie": "forets",
+      "fichier": "images/foret-3.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-4",
+      "nom": "Bosquet",
+      "categorie": "forets",
+      "fichier": "images/foret-4.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-5",
+      "nom": "Bosquet",
+      "categorie": "forets",
+      "fichier": "images/foret-5.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-6",
+      "nom": "Bosquet",
+      "categorie": "forets",
+      "fichier": "images/foret-6.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-7",
+      "nom": "Bosquet",
+      "categorie": "forets",
+      "fichier": "images/foret-7.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-8",
+      "nom": "Bosquet",
+      "categorie": "forets",
+      "fichier": "images/foret-8.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-coniferes-1",
+      "nom": "Forêt de conifères",
+      "categorie": "forets",
+      "fichier": "images/foret-coniferes-1.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-coniferes-2",
+      "nom": "Forêt de conifères",
+      "categorie": "forets",
+      "fichier": "images/foret-coniferes-2.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-coniferes-3",
+      "nom": "Forêt de conifères",
+      "categorie": "forets",
+      "fichier": "images/foret-coniferes-3.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-coniferes-4",
+      "nom": "Forêt de conifères",
+      "categorie": "forets",
+      "fichier": "images/foret-coniferes-4.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-coniferes-5",
+      "nom": "Forêt de conifères",
+      "categorie": "forets",
+      "fichier": "images/foret-coniferes-5.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "foret-coniferes-6",
+      "nom": "Forêt de conifères",
+      "categorie": "forets",
+      "fichier": "images/foret-coniferes-6.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "ville-1",
+      "nom": "Ville",
+      "categorie": "villes",
+      "fichier": "images/ville-1.png",
+      "largeur": 112,
+      "hauteur": 96
+    },
+    {
+      "id": "ville-2",
+      "nom": "Ville",
+      "categorie": "villes",
+      "fichier": "images/ville-2.png",
+      "largeur": 112,
+      "hauteur": 96
+    },
+    {
+      "id": "ville-3",
+      "nom": "Ville",
+      "categorie": "villes",
+      "fichier": "images/ville-3.png",
+      "largeur": 112,
+      "hauteur": 96
+    },
+    {
+      "id": "ville-4",
+      "nom": "Ville",
+      "categorie": "villes",
+      "fichier": "images/ville-4.png",
+      "largeur": 112,
+      "hauteur": 96
+    },
+    {
+      "id": "ville-5",
+      "nom": "Ville",
+      "categorie": "villes",
+      "fichier": "images/ville-5.png",
+      "largeur": 112,
+      "hauteur": 96
+    },
+    {
+      "id": "ville-6",
+      "nom": "Ville",
+      "categorie": "villes",
+      "fichier": "images/ville-6.png",
+      "largeur": 112,
+      "hauteur": 96
+    },
+    {
+      "id": "ville-7",
+      "nom": "Ville",
+      "categorie": "villes",
+      "fichier": "images/ville-7.png",
+      "largeur": 112,
+      "hauteur": 96
+    },
+    {
+      "id": "ville-8",
+      "nom": "Ville",
+      "categorie": "villes",
+      "fichier": "images/ville-8.png",
+      "largeur": 112,
+      "hauteur": 96
+    },
+    {
+      "id": "village-1",
+      "nom": "Village",
+      "categorie": "villes",
+      "fichier": "images/village-1.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "village-2",
+      "nom": "Village",
+      "categorie": "villes",
+      "fichier": "images/village-2.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "village-3",
+      "nom": "Village",
+      "categorie": "villes",
+      "fichier": "images/village-3.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "village-4",
+      "nom": "Village",
+      "categorie": "villes",
+      "fichier": "images/village-4.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "village-5",
+      "nom": "Village",
+      "categorie": "villes",
+      "fichier": "images/village-5.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "village-6",
+      "nom": "Village",
+      "categorie": "villes",
+      "fichier": "images/village-6.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "village-7",
+      "nom": "Village",
+      "categorie": "villes",
+      "fichier": "images/village-7.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "village-8",
+      "nom": "Village",
+      "categorie": "villes",
+      "fichier": "images/village-8.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "chateau-1",
+      "nom": "Château",
+      "categorie": "chateaux",
+      "fichier": "images/chateau-1.png",
+      "largeur": 112,
+      "hauteur": 112
+    },
+    {
+      "id": "chateau-2",
+      "nom": "Château",
+      "categorie": "chateaux",
+      "fichier": "images/chateau-2.png",
+      "largeur": 112,
+      "hauteur": 112
+    },
+    {
+      "id": "chateau-3",
+      "nom": "Château",
+      "categorie": "chateaux",
+      "fichier": "images/chateau-3.png",
+      "largeur": 112,
+      "hauteur": 112
+    },
+    {
+      "id": "chateau-4",
+      "nom": "Château",
+      "categorie": "chateaux",
+      "fichier": "images/chateau-4.png",
+      "largeur": 112,
+      "hauteur": 112
+    },
+    {
+      "id": "chateau-5",
+      "nom": "Château",
+      "categorie": "chateaux",
+      "fichier": "images/chateau-5.png",
+      "largeur": 112,
+      "hauteur": 112
+    },
+    {
+      "id": "chateau-6",
+      "nom": "Château",
+      "categorie": "chateaux",
+      "fichier": "images/chateau-6.png",
+      "largeur": 112,
+      "hauteur": 112
+    },
+    {
+      "id": "chateau-7",
+      "nom": "Château",
+      "categorie": "chateaux",
+      "fichier": "images/chateau-7.png",
+      "largeur": 112,
+      "hauteur": 112
+    },
+    {
+      "id": "chateau-8",
+      "nom": "Château",
+      "categorie": "chateaux",
+      "fichier": "images/chateau-8.png",
+      "largeur": 112,
+      "hauteur": 112
+    },
+    {
+      "id": "tour-1",
+      "nom": "Tour",
+      "categorie": "chateaux",
+      "fichier": "images/tour-1.png",
+      "largeur": 48,
+      "hauteur": 96
+    },
+    {
+      "id": "tour-2",
+      "nom": "Tour",
+      "categorie": "chateaux",
+      "fichier": "images/tour-2.png",
+      "largeur": 48,
+      "hauteur": 96
+    },
+    {
+      "id": "tour-3",
+      "nom": "Tour",
+      "categorie": "chateaux",
+      "fichier": "images/tour-3.png",
+      "largeur": 48,
+      "hauteur": 96
+    },
+    {
+      "id": "tour-4",
+      "nom": "Tour",
+      "categorie": "chateaux",
+      "fichier": "images/tour-4.png",
+      "largeur": 48,
+      "hauteur": 96
+    },
+    {
+      "id": "ruine-1",
+      "nom": "Ruines",
+      "categorie": "ruines",
+      "fichier": "images/ruine-1.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "ruine-2",
+      "nom": "Ruines",
+      "categorie": "ruines",
+      "fichier": "images/ruine-2.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "ruine-3",
+      "nom": "Ruines",
+      "categorie": "ruines",
+      "fichier": "images/ruine-3.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "ruine-4",
+      "nom": "Ruines",
+      "categorie": "ruines",
+      "fichier": "images/ruine-4.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "ruine-5",
+      "nom": "Ruines",
+      "categorie": "ruines",
+      "fichier": "images/ruine-5.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "ruine-6",
+      "nom": "Ruines",
+      "categorie": "ruines",
+      "fichier": "images/ruine-6.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "ruine-7",
+      "nom": "Ruines",
+      "categorie": "ruines",
+      "fichier": "images/ruine-7.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "ruine-8",
+      "nom": "Ruines",
+      "categorie": "ruines",
+      "fichier": "images/ruine-8.png",
+      "largeur": 96,
+      "hauteur": 72
+    },
+    {
+      "id": "navire-1",
+      "nom": "Navire",
+      "categorie": "navires",
+      "fichier": "images/navire-1.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "navire-2",
+      "nom": "Navire",
+      "categorie": "navires",
+      "fichier": "images/navire-2.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "navire-3",
+      "nom": "Navire",
+      "categorie": "navires",
+      "fichier": "images/navire-3.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "navire-4",
+      "nom": "Navire",
+      "categorie": "navires",
+      "fichier": "images/navire-4.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "navire-5",
+      "nom": "Navire",
+      "categorie": "navires",
+      "fichier": "images/navire-5.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "galion-1",
+      "nom": "Galion",
+      "categorie": "navires",
+      "fichier": "images/galion-1.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "galion-2",
+      "nom": "Galion",
+      "categorie": "navires",
+      "fichier": "images/galion-2.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "galion-3",
+      "nom": "Galion",
+      "categorie": "navires",
+      "fichier": "images/galion-3.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "galion-4",
+      "nom": "Galion",
+      "categorie": "navires",
+      "fichier": "images/galion-4.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "rocher-1",
+      "nom": "Rochers",
+      "categorie": "rochers",
+      "fichier": "images/rocher-1.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "rocher-2",
+      "nom": "Rochers",
+      "categorie": "rochers",
+      "fichier": "images/rocher-2.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "rocher-3",
+      "nom": "Rochers",
+      "categorie": "rochers",
+      "fichier": "images/rocher-3.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "rocher-4",
+      "nom": "Rochers",
+      "categorie": "rochers",
+      "fichier": "images/rocher-4.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "rocher-5",
+      "nom": "Rochers",
+      "categorie": "rochers",
+      "fichier": "images/rocher-5.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "rocher-6",
+      "nom": "Rochers",
+      "categorie": "rochers",
+      "fichier": "images/rocher-6.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "baobab-1",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-1.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "baobab-2",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-2.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "baobab-3",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-3.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "baobab-4",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-4.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "baobab-5",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-5.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "baobab-6",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-6.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "baobab-7",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-7.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "baobab-8",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-8.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "baobab-9",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-9.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "baobab-10",
+      "nom": "Baobab",
+      "categorie": "sahel",
+      "fichier": "images/baobab-10.png",
+      "largeur": 80,
+      "hauteur": 96
+    },
+    {
+      "id": "acacia-1",
+      "nom": "Acacia",
+      "categorie": "sahel",
+      "fichier": "images/acacia-1.png",
+      "largeur": 80,
+      "hauteur": 72
+    },
+    {
+      "id": "acacia-2",
+      "nom": "Acacia",
+      "categorie": "sahel",
+      "fichier": "images/acacia-2.png",
+      "largeur": 80,
+      "hauteur": 72
+    },
+    {
+      "id": "acacia-3",
+      "nom": "Acacia",
+      "categorie": "sahel",
+      "fichier": "images/acacia-3.png",
+      "largeur": 80,
+      "hauteur": 72
+    },
+    {
+      "id": "acacia-4",
+      "nom": "Acacia",
+      "categorie": "sahel",
+      "fichier": "images/acacia-4.png",
+      "largeur": 80,
+      "hauteur": 72
+    },
+    {
+      "id": "acacia-5",
+      "nom": "Acacia",
+      "categorie": "sahel",
+      "fichier": "images/acacia-5.png",
+      "largeur": 80,
+      "hauteur": 72
+    },
+    {
+      "id": "acacia-6",
+      "nom": "Acacia",
+      "categorie": "sahel",
+      "fichier": "images/acacia-6.png",
+      "largeur": 80,
+      "hauteur": 72
+    },
+    {
+      "id": "acacia-7",
+      "nom": "Acacia",
+      "categorie": "sahel",
+      "fichier": "images/acacia-7.png",
+      "largeur": 80,
+      "hauteur": 72
+    },
+    {
+      "id": "acacia-8",
+      "nom": "Acacia",
+      "categorie": "sahel",
+      "fichier": "images/acacia-8.png",
+      "largeur": 80,
+      "hauteur": 72
+    },
+    {
+      "id": "case-1",
+      "nom": "Case",
+      "categorie": "sahel",
+      "fichier": "images/case-1.png",
+      "largeur": 64,
+      "hauteur": 64
+    },
+    {
+      "id": "case-2",
+      "nom": "Case",
+      "categorie": "sahel",
+      "fichier": "images/case-2.png",
+      "largeur": 64,
+      "hauteur": 64
+    },
+    {
+      "id": "case-3",
+      "nom": "Case",
+      "categorie": "sahel",
+      "fichier": "images/case-3.png",
+      "largeur": 64,
+      "hauteur": 64
+    },
+    {
+      "id": "case-4",
+      "nom": "Case",
+      "categorie": "sahel",
+      "fichier": "images/case-4.png",
+      "largeur": 64,
+      "hauteur": 64
+    },
+    {
+      "id": "case-5",
+      "nom": "Case",
+      "categorie": "sahel",
+      "fichier": "images/case-5.png",
+      "largeur": 64,
+      "hauteur": 64
+    },
+    {
+      "id": "case-6",
+      "nom": "Case",
+      "categorie": "sahel",
+      "fichier": "images/case-6.png",
+      "largeur": 64,
+      "hauteur": 64
+    },
+    {
+      "id": "concession-1",
+      "nom": "Concession (cases)",
+      "categorie": "sahel",
+      "fichier": "images/concession-1.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "concession-2",
+      "nom": "Concession (cases)",
+      "categorie": "sahel",
+      "fichier": "images/concession-2.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "concession-3",
+      "nom": "Concession (cases)",
+      "categorie": "sahel",
+      "fichier": "images/concession-3.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "concession-4",
+      "nom": "Concession (cases)",
+      "categorie": "sahel",
+      "fichier": "images/concession-4.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "concession-5",
+      "nom": "Concession (cases)",
+      "categorie": "sahel",
+      "fichier": "images/concession-5.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "concession-6",
+      "nom": "Concession (cases)",
+      "categorie": "sahel",
+      "fichier": "images/concession-6.png",
+      "largeur": 128,
+      "hauteur": 96
+    },
+    {
+      "id": "grenier-1",
+      "nom": "Grenier",
+      "categorie": "sahel",
+      "fichier": "images/grenier-1.png",
+      "largeur": 56,
+      "hauteur": 72
+    },
+    {
+      "id": "grenier-2",
+      "nom": "Grenier",
+      "categorie": "sahel",
+      "fichier": "images/grenier-2.png",
+      "largeur": 56,
+      "hauteur": 72
+    },
+    {
+      "id": "grenier-3",
+      "nom": "Grenier",
+      "categorie": "sahel",
+      "fichier": "images/grenier-3.png",
+      "largeur": 56,
+      "hauteur": 72
+    },
+    {
+      "id": "grenier-4",
+      "nom": "Grenier",
+      "categorie": "sahel",
+      "fichier": "images/grenier-4.png",
+      "largeur": 56,
+      "hauteur": 72
+    },
+    {
+      "id": "grenier-5",
+      "nom": "Grenier",
+      "categorie": "sahel",
+      "fichier": "images/grenier-5.png",
+      "largeur": 56,
+      "hauteur": 72
+    },
+    {
+      "id": "grenier-6",
+      "nom": "Grenier",
+      "categorie": "sahel",
+      "fichier": "images/grenier-6.png",
+      "largeur": 56,
+      "hauteur": 72
+    },
+    {
+      "id": "mosquee-1",
+      "nom": "Mosquée en banco",
+      "categorie": "sahel",
+      "fichier": "images/mosquee-1.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "mosquee-2",
+      "nom": "Mosquée en banco",
+      "categorie": "sahel",
+      "fichier": "images/mosquee-2.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "mosquee-3",
+      "nom": "Mosquée en banco",
+      "categorie": "sahel",
+      "fichier": "images/mosquee-3.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "mosquee-4",
+      "nom": "Mosquée en banco",
+      "categorie": "sahel",
+      "fichier": "images/mosquee-4.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "mosquee-5",
+      "nom": "Mosquée en banco",
+      "categorie": "sahel",
+      "fichier": "images/mosquee-5.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "mosquee-6",
+      "nom": "Mosquée en banco",
+      "categorie": "sahel",
+      "fichier": "images/mosquee-6.png",
+      "largeur": 128,
+      "hauteur": 112
+    },
+    {
+      "id": "falaise-1",
+      "nom": "Falaise",
+      "categorie": "sahel",
+      "fichier": "images/falaise-1.png",
+      "largeur": 160,
+      "hauteur": 80
+    },
+    {
+      "id": "falaise-2",
+      "nom": "Falaise",
+      "categorie": "sahel",
+      "fichier": "images/falaise-2.png",
+      "largeur": 160,
+      "hauteur": 80
+    },
+    {
+      "id": "falaise-3",
+      "nom": "Falaise",
+      "categorie": "sahel",
+      "fichier": "images/falaise-3.png",
+      "largeur": 160,
+      "hauteur": 80
+    },
+    {
+      "id": "falaise-4",
+      "nom": "Falaise",
+      "categorie": "sahel",
+      "fichier": "images/falaise-4.png",
+      "largeur": 160,
+      "hauteur": 80
+    },
+    {
+      "id": "falaise-5",
+      "nom": "Falaise",
+      "categorie": "sahel",
+      "fichier": "images/falaise-5.png",
+      "largeur": 160,
+      "hauteur": 80
+    },
+    {
+      "id": "falaise-6",
+      "nom": "Falaise",
+      "categorie": "sahel",
+      "fichier": "images/falaise-6.png",
+      "largeur": 160,
+      "hauteur": 80
+    },
+    {
+      "id": "fleuve-1",
+      "nom": "Fleuve",
+      "categorie": "sahel",
+      "fichier": "images/fleuve-1.png",
+      "largeur": 160,
+      "hauteur": 64
+    },
+    {
+      "id": "fleuve-2",
+      "nom": "Fleuve",
+      "categorie": "sahel",
+      "fichier": "images/fleuve-2.png",
+      "largeur": 160,
+      "hauteur": 64
+    },
+    {
+      "id": "fleuve-3",
+      "nom": "Fleuve",
+      "categorie": "sahel",
+      "fichier": "images/fleuve-3.png",
+      "largeur": 160,
+      "hauteur": 64
+    },
+    {
+      "id": "fleuve-4",
+      "nom": "Fleuve",
+      "categorie": "sahel",
+      "fichier": "images/fleuve-4.png",
+      "largeur": 160,
+      "hauteur": 64
+    },
+    {
+      "id": "fleuve-5",
+      "nom": "Fleuve",
+      "categorie": "sahel",
+      "fichier": "images/fleuve-5.png",
+      "largeur": 160,
+      "hauteur": 64
+    },
+    {
+      "id": "fleuve-6",
+      "nom": "Fleuve",
+      "categorie": "sahel",
+      "fichier": "images/fleuve-6.png",
+      "largeur": 160,
+      "hauteur": 64
+    },
+    {
+      "id": "fleuve-coude-1",
+      "nom": "Fleuve (coude)",
+      "categorie": "sahel",
+      "fichier": "images/fleuve-coude-1.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "fleuve-coude-2",
+      "nom": "Fleuve (coude)",
+      "categorie": "sahel",
+      "fichier": "images/fleuve-coude-2.png",
+      "largeur": 96,
+      "hauteur": 96
+    },
+    {
+      "id": "oasis-1",
+      "nom": "Oasis",
+      "categorie": "sahel",
+      "fichier": "images/oasis-1.png",
+      "largeur": 96,
+      "hauteur": 80
+    },
+    {
+      "id": "oasis-2",
+      "nom": "Oasis",
+      "categorie": "sahel",
+      "fichier": "images/oasis-2.png",
+      "largeur": 96,
+      "hauteur": 80
+    },
+    {
+      "id": "oasis-3",
+      "nom": "Oasis",
+      "categorie": "sahel",
+      "fichier": "images/oasis-3.png",
+      "largeur": 96,
+      "hauteur": 80
+    },
+    {
+      "id": "oasis-4",
+      "nom": "Oasis",
+      "categorie": "sahel",
+      "fichier": "images/oasis-4.png",
+      "largeur": 96,
+      "hauteur": 80
+    },
+    {
+      "id": "tente-1",
+      "nom": "Tente",
+      "categorie": "sahel",
+      "fichier": "images/tente-1.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "tente-2",
+      "nom": "Tente",
+      "categorie": "sahel",
+      "fichier": "images/tente-2.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "tente-3",
+      "nom": "Tente",
+      "categorie": "sahel",
+      "fichier": "images/tente-3.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "tente-4",
+      "nom": "Tente",
+      "categorie": "sahel",
+      "fichier": "images/tente-4.png",
+      "largeur": 64,
+      "hauteur": 56
+    },
+    {
+      "id": "puits-1",
+      "nom": "Puits",
+      "categorie": "divers",
+      "fichier": "images/puits-1.png",
+      "largeur": 48,
+      "hauteur": 56
+    },
+    {
+      "id": "puits-2",
+      "nom": "Puits",
+      "categorie": "divers",
+      "fichier": "images/puits-2.png",
+      "largeur": 48,
+      "hauteur": 56
+    },
+    {
+      "id": "puits-3",
+      "nom": "Puits",
+      "categorie": "divers",
+      "fichier": "images/puits-3.png",
+      "largeur": 48,
+      "hauteur": 56
+    },
+    {
+      "id": "phare-1",
+      "nom": "Phare",
+      "categorie": "divers",
+      "fichier": "images/phare-1.png",
+      "largeur": 48,
+      "hauteur": 96
+    },
+    {
+      "id": "phare-2",
+      "nom": "Phare",
+      "categorie": "divers",
+      "fichier": "images/phare-2.png",
+      "largeur": 48,
+      "hauteur": 96
+    },
+    {
+      "id": "phare-3",
+      "nom": "Phare",
+      "categorie": "divers",
+      "fichier": "images/phare-3.png",
+      "largeur": 48,
+      "hauteur": 96
+    },
+    {
+      "id": "pont-1",
+      "nom": "Pont",
+      "categorie": "divers",
+      "fichier": "images/pont-1.png",
+      "largeur": 112,
+      "hauteur": 56
+    },
+    {
+      "id": "pont-2",
+      "nom": "Pont",
+      "categorie": "divers",
+      "fichier": "images/pont-2.png",
+      "largeur": 112,
+      "hauteur": 56
+    },
+    {
+      "id": "pont-3",
+      "nom": "Pont",
+      "categorie": "divers",
+      "fichier": "images/pont-3.png",
+      "largeur": 112,
+      "hauteur": 56
+    },
+    {
+      "id": "pont-4",
+      "nom": "Pont",
+      "categorie": "divers",
+      "fichier": "images/pont-4.png",
+      "largeur": 112,
+      "hauteur": 56
+    }
+  ]
+}

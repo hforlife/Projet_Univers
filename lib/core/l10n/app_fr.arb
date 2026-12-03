@@ -132,6 +132,446 @@
   "@aideCartesBulle": {
     "description": "Bulle de premier usage de la section Cartes."
   },
+  "aideEditeurCarteTitre": "Éditeur de cartes",
+  "@aideEditeurCarteTitre": {
+    "description": "Sujet d'aide."
+  },
+  "aideEditeurCarteTexte": "Dessine ta carte comme sur du papier. Le pinceau peint un terrain (eau, sable, herbe, forêt…) ; la gomme rend l’eau. Les tampons posent montagnes, villes, arbres, baobabs, cases… d’un clic, ou en semis avec la dispersion. Le texte écrit un nom ; « Courber » le pose sur un arc, puis l’outil Sélection en déplace les poignées. En Mode Avancé : calques (masquer, verrouiller, réordonner, opacité), effets (contour des côtes, ombres, vieillissement, grille, rose des vents, échelle), génération d’une île ou d’un continent. La molette ou deux doigts zooment ; le clic droit ou deux doigts déplacent la vue. Ctrl+Z annule. « Exporter » enregistre une image PNG jusqu’à 8K.",
+  "@aideEditeurCarteTexte": {
+    "description": "Sujet d'aide."
+  },
+  "aideEditeurCarteBulle": "Choisis un terrain et peins ; les tampons ajoutent villes et montagnes, le texte nomme les lieux.",
+  "@aideEditeurCarteBulle": {
+    "description": "Bulle de l'éditeur de cartes."
+  },
+  "carteDessiner": "Dessiner une carte",
+  "@carteDessiner": {
+    "description": "Bouton : nouvelle carte dessinée."
+  },
+  "carteModifierDessin": "Modifier le dessin",
+  "@carteModifierDessin": {
+    "description": "Menu d'une carte dessinée."
+  },
+  "nouvelleCarteTitre": "Nouvelle carte dessinée",
+  "@nouvelleCarteTitre": {
+    "description": "Titre du dialogue."
+  },
+  "nouvelleCarteNomParDefaut": "Mon monde",
+  "@nouvelleCarteNomParDefaut": {
+    "description": "Nom par défaut d'une carte."
+  },
+  "nouvelleCarteDepart": "Pour commencer",
+  "@nouvelleCarteDepart": {
+    "description": "Libellé du point de départ."
+  },
+  "nouvelleCarteTaille": "Taille",
+  "@nouvelleCarteTaille": {
+    "description": "Libellé de la taille."
+  },
+  "nouvelleCarteCreer": "Créer",
+  "@nouvelleCarteCreer": {
+    "description": "Bouton du dialogue."
+  },
+  "nouvelleCarteCreation": "Création de la carte…",
+  "@nouvelleCarteCreation": {
+    "description": "Attente."
+  },
+  "departVide": "Mer vide",
+  "@departVide": {
+    "description": "Point de départ."
+  },
+  "departIle": "Île",
+  "@departIle": {
+    "description": "Point de départ."
+  },
+  "departContinent": "Continent",
+  "@departContinent": {
+    "description": "Point de départ."
+  },
+  "tailleCartePetite": "Petite",
+  "@tailleCartePetite": {
+    "description": "Taille de carte."
+  },
+  "tailleCarteMoyenne": "Moyenne",
+  "@tailleCarteMoyenne": {
+    "description": "Taille de carte."
+  },
+  "tailleCarteGrande": "Grande (8K)",
+  "@tailleCarteGrande": {
+    "description": "Taille de carte."
+  },
+  "styleParchemin": "Parchemin",
+  "@styleParchemin": {
+    "description": "Style de carte."
+  },
+  "styleCouleur": "Couleur",
+  "@styleCouleur": {
+    "description": "Style de carte."
+  },
+  "styleNuit": "Nuit",
+  "@styleNuit": {
+    "description": "Style de carte."
+  },
+  "styleSahel": "Sahel et savane",
+  "@styleSahel": {
+    "description": "Style de carte."
+  },
+  "terrainEau": "Eau",
+  "@terrainEau": {
+    "description": "Terrain."
+  },
+  "terrainTerre": "Terre",
+  "@terrainTerre": {
+    "description": "Terrain."
+  },
+  "terrainSable": "Sable",
+  "@terrainSable": {
+    "description": "Terrain."
+  },
+  "terrainHerbe": "Herbe",
+  "@terrainHerbe": {
+    "description": "Terrain."
+  },
+  "terrainForet": "Forêt",
+  "@terrainForet": {
+    "description": "Terrain."
+  },
+  "terrainDesert": "Désert",
+  "@terrainDesert": {
+    "description": "Terrain."
+  },
+  "terrainNeige": "Neige",
+  "@terrainNeige": {
+    "description": "Terrain."
+  },
+  "terrainRoche": "Roche",
+  "@terrainRoche": {
+    "description": "Terrain."
+  },
+  "calqueTerrain": "Terrain",
+  "@calqueTerrain": {
+    "description": "Calque."
+  },
+  "calqueTampons": "Tampons",
+  "@calqueTampons": {
+    "description": "Calque."
+  },
+  "calqueTextes": "Textes",
+  "@calqueTextes": {
+    "description": "Calque."
+  },
+  "calqueReperes": "Repères",
+  "@calqueReperes": {
+    "description": "Calque."
+  },
+  "calqueEffets": "Effets",
+  "@calqueEffets": {
+    "description": "Calque."
+  },
+  "calqueAjouter": "Calque",
+  "@calqueAjouter": {
+    "description": "Bouton d'ajout de calque."
+  },
+  "calqueSupprimer": "Supprimer le calque et son contenu",
+  "@calqueSupprimer": {
+    "description": "Bouton."
+  },
+  "calqueVisible": "Afficher ou masquer",
+  "@calqueVisible": {
+    "description": "Bouton."
+  },
+  "calqueVerrou": "Verrouiller ou déverrouiller",
+  "@calqueVerrou": {
+    "description": "Bouton."
+  },
+  "categorieMontagnes": "Montagnes",
+  "@categorieMontagnes": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieCollines": "Collines",
+  "@categorieCollines": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieArbres": "Arbres",
+  "@categorieArbres": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieForets": "Forêts",
+  "@categorieForets": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieVilles": "Villes",
+  "@categorieVilles": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieChateaux": "Châteaux",
+  "@categorieChateaux": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieRuines": "Ruines",
+  "@categorieRuines": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieNavires": "Navires",
+  "@categorieNavires": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieRochers": "Rochers",
+  "@categorieRochers": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieSahel": "Sahel et savane",
+  "@categorieSahel": {
+    "description": "Catégorie de tampons."
+  },
+  "categorieDivers": "Divers",
+  "@categorieDivers": {
+    "description": "Catégorie de tampons."
+  },
+  "editeurOutilPinceau": "Pinceau",
+  "@editeurOutilPinceau": {
+    "description": "Outil."
+  },
+  "editeurOutilGomme": "Gomme",
+  "@editeurOutilGomme": {
+    "description": "Outil."
+  },
+  "editeurOutilTampon": "Tampon",
+  "@editeurOutilTampon": {
+    "description": "Outil."
+  },
+  "editeurOutilDispersion": "Dispersion",
+  "@editeurOutilDispersion": {
+    "description": "Outil."
+  },
+  "editeurOutilTexte": "Texte",
+  "@editeurOutilTexte": {
+    "description": "Outil."
+  },
+  "editeurOutilSelection": "Sélection",
+  "@editeurOutilSelection": {
+    "description": "Outil."
+  },
+  "editeurOutilMain": "Déplacer la vue",
+  "@editeurOutilMain": {
+    "description": "Outil."
+  },
+  "editeurOngletOutil": "Outil",
+  "@editeurOngletOutil": {
+    "description": "Onglet."
+  },
+  "editeurOngletCalques": "Calques",
+  "@editeurOngletCalques": {
+    "description": "Onglet."
+  },
+  "editeurOngletEffets": "Effets",
+  "@editeurOngletEffets": {
+    "description": "Onglet."
+  },
+  "editeurTaille": "Taille",
+  "@editeurTaille": {
+    "description": "Réglage."
+  },
+  "editeurDurete": "Dureté",
+  "@editeurDurete": {
+    "description": "Réglage."
+  },
+  "editeurOpacite": "Opacité",
+  "@editeurOpacite": {
+    "description": "Réglage."
+  },
+  "editeurEchelle": "Échelle",
+  "@editeurEchelle": {
+    "description": "Réglage."
+  },
+  "editeurRotation": "Rotation",
+  "@editeurRotation": {
+    "description": "Réglage."
+  },
+  "editeurMiroir": "Miroir",
+  "@editeurMiroir": {
+    "description": "Réglage."
+  },
+  "editeurDensite": "Densité",
+  "@editeurDensite": {
+    "description": "Réglage."
+  },
+  "editeurVariation": "Variation",
+  "@editeurVariation": {
+    "description": "Réglage."
+  },
+  "editeurPoliceTitre": "Titre",
+  "@editeurPoliceTitre": {
+    "description": "Police."
+  },
+  "editeurPoliceLieu": "Lieu",
+  "@editeurPoliceLieu": {
+    "description": "Police."
+  },
+  "editeurTexte": "Texte",
+  "@editeurTexte": {
+    "description": "Champ."
+  },
+  "editeurNouveauTexte": "Nouveau texte",
+  "@editeurNouveauTexte": {
+    "description": "Dialogue."
+  },
+  "editeurTexteAide": "Touche la carte à l’endroit du nom.",
+  "@editeurTexteAide": {
+    "description": "Aide de l'outil."
+  },
+  "editeurGommeAide": "Sur le terrain, la gomme rend l’eau. Choisis un calque de tampons ou de textes pour les effacer.",
+  "@editeurGommeAide": {
+    "description": "Aide de l'outil."
+  },
+  "editeurSelectionAide": "Touche un tampon ou un texte pour le choisir, puis fais-le glisser. Les points bleus d’un texte courbent son tracé.",
+  "@editeurSelectionAide": {
+    "description": "Aide de l'outil."
+  },
+  "editeurMainAide": "Fais glisser pour déplacer la vue ; molette pour zoomer.",
+  "@editeurMainAide": {
+    "description": "Aide de l'outil."
+  },
+  "editeurCourber": "Courber",
+  "@editeurCourber": {
+    "description": "Bouton."
+  },
+  "editeurContour": "Contour",
+  "@editeurContour": {
+    "description": "Réglage."
+  },
+  "editeurOmbre": "Ombre",
+  "@editeurOmbre": {
+    "description": "Réglage."
+  },
+  "editeurSupprimerSelection": "Supprimer",
+  "@editeurSupprimerSelection": {
+    "description": "Bouton."
+  },
+  "editeurAucunTampon": "Aucun pack de tampons.",
+  "@editeurAucunTampon": {
+    "description": "Message."
+  },
+  "editeurStyle": "Style",
+  "@editeurStyle": {
+    "description": "Réglage."
+  },
+  "editeurAnnuler": "Annuler (Ctrl+Z)",
+  "@editeurAnnuler": {
+    "description": "Bouton."
+  },
+  "editeurRetablir": "Rétablir (Ctrl+Maj+Z)",
+  "@editeurRetablir": {
+    "description": "Bouton."
+  },
+  "editeurExporter": "Exporter en PNG",
+  "@editeurExporter": {
+    "description": "Bouton."
+  },
+  "editeurExporterTitre": "Taille de l’image",
+  "@editeurExporterTitre": {
+    "description": "Dialogue."
+  },
+  "editeurExportEnCours": "Export de la carte…",
+  "@editeurExportEnCours": {
+    "description": "Dialogue."
+  },
+  "editeurExportFait": "Image enregistrée.",
+  "@editeurExportFait": {
+    "description": "Message."
+  },
+  "editeurGenererIle": "Générer une île",
+  "@editeurGenererIle": {
+    "description": "Menu."
+  },
+  "editeurGenererContinent": "Générer un continent",
+  "@editeurGenererContinent": {
+    "description": "Menu."
+  },
+  "editeurGenererDetail": "Le terrain actuel est remplacé (Ctrl+Z pour revenir). Les tampons et les textes restent.",
+  "@editeurGenererDetail": {
+    "description": "Dialogue."
+  },
+  "editeurGenerer": "Générer",
+  "@editeurGenerer": {
+    "description": "Bouton."
+  },
+  "editeurAide": "Aide",
+  "@editeurAide": {
+    "description": "Menu."
+  },
+  "editeurTermine": "Terminé",
+  "@editeurTermine": {
+    "description": "Bouton."
+  },
+  "editeurEnregistrement": "Enregistrement…",
+  "@editeurEnregistrement": {
+    "description": "État."
+  },
+  "editeurEnregistre": "Enregistré",
+  "@editeurEnregistre": {
+    "description": "État."
+  },
+  "editeurOuvertureImpossible": "Cette carte ne peut pas être ouverte dans l’éditeur.",
+  "@editeurOuvertureImpossible": {
+    "description": "Message."
+  },
+  "effetContourCote": "Contour des côtes",
+  "@effetContourCote": {
+    "description": "Effet."
+  },
+  "effetOmbres": "Ombre des tampons",
+  "@effetOmbres": {
+    "description": "Effet."
+  },
+  "effetVieillissement": "Vieillissement",
+  "@effetVieillissement": {
+    "description": "Effet."
+  },
+  "effetGrille": "Grille",
+  "@effetGrille": {
+    "description": "Effet."
+  },
+  "effetGrilleAucune": "Aucune",
+  "@effetGrilleAucune": {
+    "description": "Effet."
+  },
+  "effetGrilleCarree": "Carrée",
+  "@effetGrilleCarree": {
+    "description": "Effet."
+  },
+  "effetGrilleHexagonale": "Hexagones",
+  "@effetGrilleHexagonale": {
+    "description": "Effet."
+  },
+  "effetPasGrille": "Pas",
+  "@effetPasGrille": {
+    "description": "Effet."
+  },
+  "effetRose": "Rose des vents",
+  "@effetRose": {
+    "description": "Effet."
+  },
+  "effetEchelle": "Échelle graphique",
+  "@effetEchelle": {
+    "description": "Effet."
+  },
+  "effetLibelleEchelle": "Texte de l’échelle",
+  "@effetLibelleEchelle": {
+    "description": "Effet."
+  },
+  "editeurExporterTaille": "{largeur} × {hauteur} px",
+  "@editeurExporterTaille": {
+    "description": "Choix de taille d'export.",
+    "placeholders": {
+      "largeur": {
+        "type": "int"
+      },
+      "hauteur": {
+        "type": "int"
+      }
+    }
+  },
   "aideChronologieTitre": "La chronologie",
   "@aideChronologieTitre": {
     "description": "Centre d'aide : aideChronologieTitre."
@@ -1846,7 +2286,7 @@
   "@cartesVideTitre": {
     "description": "Section Cartes vide."
   },
-  "cartesVideDetail": "Importe une image (PNG, JPG ou WebP) : elle devient le fond d’une carte où placer tes lieux.",
+  "cartesVideDetail": "Dessine ta carte (terrains, villes, montagnes…) ou importe une image (PNG, JPG ou WebP), puis place tes lieux dessus.",
   "@cartesVideDetail": {
     "description": "Détail de la section Cartes vide."
   },
@@ -1876,6 +2316,10 @@
   },
   "carteImporterSousCarte": "Importer une sous-carte…",
   "@carteImporterSousCarte": {
+    "description": "Menu d'une carte."
+  },
+  "carteDessinerSousCarte": "Dessiner une sous-carte…",
+  "@carteDessinerSousCarte": {
     "description": "Menu d'une carte."
   },
   "carteAjouterVersion": "Ajouter un fond daté…",

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:projet_univers/features/cartes/editeur/domain/dessin_carte.dart';
 
 /// Icônes de repère, d'après la catégorie d'un lieu.
 enum IconeRepere {
@@ -331,6 +332,7 @@ class Carte {
     this.zones = const <Trace>[],
     this.trajets = const <Trace>[],
     this.versions = const <VersionCarte>[],
+    this.dessin,
     this.autres = const <String, Object?>{},
   });
 
@@ -350,6 +352,9 @@ class Carte {
   final List<Trace> trajets;
   final List<VersionCarte> versions;
 
+  /// Carte dessinée dans l'éditeur (lot 5) ; `null` : image importée.
+  final DessinCarte? dessin;
+
   /// Clés inconnues (calques d'une version plus récente, éditeur du
   /// lot 5) : gardées telles quelles.
   final Map<String, Object?> autres;
@@ -364,6 +369,7 @@ class Carte {
     List<Trace>? zones,
     List<Trace>? trajets,
     List<VersionCarte>? versions,
+    DessinCarte? dessin,
   }) => Carte(
     titre: titre ?? this.titre,
     chemin: chemin ?? this.chemin,
@@ -373,6 +379,7 @@ class Carte {
     zones: zones ?? this.zones,
     trajets: trajets ?? this.trajets,
     versions: versions ?? this.versions,
+    dessin: dessin ?? this.dessin,
     autres: autres,
   );
 
@@ -384,6 +391,7 @@ class Carte {
     'parent',
     'calques',
     'versions',
+    'dessin',
   };
 
   Map<String, Object?> versJson() => <String, Object?>{
@@ -425,6 +433,7 @@ class Carte {
       'versions': <Map<String, Object?>>[
         for (final VersionCarte v in versions) v.versJson(),
       ],
+    if (dessin case final DessinCarte d) 'dessin': d.versJson(),
     ...autres,
   };
 
@@ -473,6 +482,7 @@ class Carte {
             in m['versions'] as List<Object?>? ?? const <Object?>[])
           ?VersionCarte.depuisJson(e),
       ],
+      dessin: DessinCarte.depuisJson(m['dessin']),
       autres: <String, Object?>{
         for (final MapEntry<String, Object?> e in j.entries)
           if (!_connues.contains(e.key)) e.key: e.value,
@@ -490,6 +500,7 @@ class Carte {
       listEquals(other.reperes, reperes) &&
       listEquals(other.zones, zones) &&
       listEquals(other.trajets, trajets) &&
+      other.dessin == dessin &&
       listEquals(other.versions, versions);
 
   @override

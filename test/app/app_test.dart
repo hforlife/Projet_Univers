@@ -121,6 +121,7 @@ void main() {
         '/graphe',
         '/toile',
         '/carte',
+        '/carte/editer',
         '/sauvegardes',
         '/corbeille',
         '/parametres',

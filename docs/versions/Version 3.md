@@ -266,15 +266,15 @@ Benchmark : image 8192×4608 à 60 images/s en déplacement et zoom.
 ### Lot 5 — Éditeur de cartes (façon Inkarnate)
 **Durée** : 5 semaines
 **Tâches**
-- [ ] Nouvelle carte : taille, style (parchemin, couleur, nuit, Sahel et savane), point de départ (vide, île générée, continent généré).
-- [ ] Pinceaux de terrain : terre, eau, sable, herbe, forêt, désert, neige, roche ; taille, dureté, opacité ; gomme. Masques en tuiles, mélange par shader.
-- [ ] Génération procédurale de côtes et d'îles (bruit de Perlin / simplex), retouchable au pinceau.
-- [ ] Tampons : bibliothèque d'assets (montagnes, arbres, villes, ruines, navires…), pose unique ou pinceau de dispersion, rotation, échelle, miroir.
-- [ ] Calques : ajouter, masquer, verrouiller, réordonner, opacité.
-- [ ] Textes : sur ligne ou sur courbe, polices de titre et de carte, contour et ombre.
-- [ ] Effets : contour de côte, ombre portée des tampons, vieillissement, grille carrée ou hexagonale, rose des vents, échelle.
-- [ ] Export PNG jusqu'à 8K, en arrière-plan avec une barre de progression.
-- [ ] Pack d'assets de départ **original ou sous licence CC0** (au moins 150 tampons), dont un style « Sahel et savane » : baobabs, cases, greniers, mosquées en banco, falaises, fleuve.
+- [x] Nouvelle carte : taille, style (parchemin, couleur, nuit, Sahel et savane), point de départ (vide, île générée, continent généré).
+- [x] Pinceaux de terrain : terre, eau, sable, herbe, forêt, désert, neige, roche ; taille, dureté, opacité ; gomme. Masques en tuiles, mélange par shader.
+- [x] Génération procédurale de côtes et d'îles (bruit de Perlin / simplex), retouchable au pinceau.
+- [x] Tampons : bibliothèque d'assets (montagnes, arbres, villes, ruines, navires…), pose unique ou pinceau de dispersion, rotation, échelle, miroir.
+- [x] Calques : ajouter, masquer, verrouiller, réordonner, opacité.
+- [x] Textes : sur ligne ou sur courbe, polices de titre et de carte, contour et ombre.
+- [x] Effets : contour de côte, ombre portée des tampons, vieillissement, grille carrée ou hexagonale, rose des vents, échelle.
+- [x] Export PNG jusqu'à 8K, en arrière-plan avec une barre de progression.
+- [x] Pack d'assets de départ **original ou sous licence CC0** (au moins 150 tampons), dont un style « Sahel et savane » : baobabs, cases, greniers, mosquées en banco, falaises, fleuve.
 
 **Critère de réception** : peindre sur une carte 8K reste à 60 images/s ; une personne en Mode Simple crée une petite île avec une ville et un nom en moins de 5 minutes.
 
@@ -342,6 +342,6 @@ et des objectifs de la section 3.
 | 2 — Simple pour tout le monde | Fait, sauf les tests avec 5 personnes (protocole prêt : `docs/protocole_test_utilisabilite.md`). Ctrl+Z global : fiches créées, supprimées, déplacées, renommées ; le texte et les toiles gardent leur propre historique | 2026-12-02 | 2026-12-03 |
 | 3 — Liste des fiches et graphe global | Fait (objectifs de performance à remesurer sur machine calme, avec le lot 1) | 2026-12-03 | 2026-12-03 |
 | 4 — Cartes simples | Fait. Mesure 8K (8192×4608, 300 repères) : 3,9 ms par image en médiane, 6,6 ms à 90 % (objectif 16,7 ms) ; import 6 s, dans un isolat. Écarts : pas de tables `cartes` / `carte_reperes` dans l'index (les cartes, peu nombreuses, sont lues depuis `Cartes/*.carte`) ; les fonds datés suivent le curseur d'époque commun (graphe et cartes), et non `evenements_dates` | 2026-12-03 | 2026-12-03 |
-| 5 — Éditeur de cartes | À faire | | |
+| 5 — Éditeur de cartes | Fait, sauf le test « île avec une ville et un nom en moins de 5 minutes en Mode Simple », à faire avec de vraies personnes. Mesure 8K (8192×4608, 200 tampons, textes, grille, rose des vents) : un trait de pinceau coûte 3,3 ms par image en médiane, 6,7 ms à 90 % en vue d'ensemble (objectif 16,7 ms ; thread d'interface, rastérisation non comptée). Choix : masques au quart de la résolution de la carte, en tuiles de 256 px (1024 px de carte) ; chaque tuile est « cuite » par le shader en une image de 512 px, l'export appelle le shader directement. Écarts : le calque « repères » n'est pas affiché dans l'éditeur (il l'est dans la visionneuse) ; les 207 tampons du pack de départ sont des formes simples dessinées par programme (`tool/pack_tampons/`), en attendant de vrais graphismes | 2026-12-03 | 2026-12-03 |
 | 6 — Manuscrit avancé | À faire | | |
 | 7 — Finition et livraison | À faire | | |

@@ -1,5 +1,5 @@
 Polices livrées avec Projet Univers, toutes sous SIL Open Font License 1.1 :
-- Noto Sans — Copyright 2010-2020 Google Inc., 2015-2020 Google LLC.
+- Noto Sans, Noto Serif (italique) et Noto Serif Display (gras) — Copyright 2010-2020 Google Inc., 2015-2022 Google LLC.
 - Manrope — Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope). Graisses statiques extraites de la police variable.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 

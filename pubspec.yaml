@@ -59,12 +59,19 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  shaders:
+    # Mélange des terrains des cartes dessinées (lot V3-5).
+    - shaders/terrain.frag
   assets:
     # Polices de l'export PDF (Noto Sans, licence SIL OFL 1.1 : voir
     # assets/polices/LICENCE-OFL.txt).
     - assets/polices/
     # Coffre d'exemple (univers original, voir tool/coffre_exemple.sh).
     - assets/exemples/
+    # Pack de tampons de départ (dessins originaux, CC0) : voir
+    # tool/pack_tampons/generer_pack_test.dart.
+    - assets/cartes/packs/depart/
+    - assets/cartes/packs/depart/images/
   # Polices de l'interface (licence SIL OFL 1.1, livrées avec l'appli :
   # aucun téléchargement, l'appli reste 100 % locale).
   fonts:
@@ -80,3 +87,12 @@ flutter:
           weight: 700
         - asset: assets/polices/Manrope-ExtraBold.ttf
           weight: 800
+    # Textes des cartes : titres et noms de lieux (Noto Serif, OFL).
+    - family: NotoSerifDisplay
+      fonts:
+        - asset: assets/polices/NotoSerifDisplay-Bold.ttf
+          weight: 700
+    - family: NotoSerifCarte
+      fonts:
+        - asset: assets/polices/NotoSerif-Italic.ttf
+          style: italic

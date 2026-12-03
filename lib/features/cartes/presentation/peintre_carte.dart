@@ -7,6 +7,8 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/features/cartes/domain/camera_carte.dart';
 import 'package:projet_univers/features/cartes/domain/carte.dart';
+import 'package:projet_univers/features/cartes/editeur/domain/dessin_carte.dart';
+import 'package:projet_univers/features/cartes/editeur/presentation/rendu_dessin.dart';
 
 /// Tuiles décodées d'une carte, gardées en mémoire (les [capacite] plus
 /// récemment dessinées). Une tuile absente est chargée en arrière-plan ;
@@ -126,7 +128,15 @@ class PeintreCarte extends CustomPainter {
     this.brouillonFerme = false,
     this.densite = 1,
     this.calques = true,
-  }) : super(repaint: cache);
+    this.dessin,
+  }) : super(
+         repaint: dessin == null
+             ? cache
+             : Listenable.merge(<Listenable>[cache, dessin]),
+       );
+
+  /// Rendu de la carte dessinée (lot 5), à la place des tuiles.
+  final RenduDessin? dessin;
 
   final Carte carte;
 
@@ -153,7 +163,13 @@ class PeintreCarte extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = couleurs.fond);
-    _peindreFond(canvas, size);
+    final RenduDessin? rendu = dessin;
+    final DessinCarte? d = carte.dessin;
+    if (rendu != null && d != null) {
+      rendu.peindre(canvas, d, camera, size);
+    } else {
+      _peindreFond(canvas, size);
+    }
     if (!calques) return;
     for (final Trace z in carte.zones) {
       _peindreZone(canvas, z);
@@ -414,7 +430,8 @@ class PeintreCarte extends CustomPainter {
       old.brouillon != brouillon ||
       old.brouillonFerme != brouillonFerme ||
       old.calques != calques ||
-      old.couleurs != couleurs;
+      old.couleurs != couleurs ||
+      old.dessin != dessin;
 }
 
 /// Icône d'un repère.

@@ -13,6 +13,12 @@ import 'package:projet_univers/features/cartes/application/cartes_providers.dart
 import 'package:projet_univers/features/cartes/data/carte_repository.dart';
 import 'package:projet_univers/features/cartes/domain/camera_carte.dart';
 import 'package:projet_univers/features/cartes/domain/carte.dart';
+import 'package:projet_univers/features/cartes/editeur/application/editeur_providers.dart';
+import 'package:projet_univers/features/cartes/editeur/data/packs_tampons.dart';
+import 'package:projet_univers/features/cartes/editeur/data/stockage_dessin.dart';
+import 'package:projet_univers/features/cartes/editeur/domain/dessin_carte.dart';
+import 'package:projet_univers/features/cartes/editeur/domain/masques_terrain.dart';
+import 'package:projet_univers/features/cartes/editeur/presentation/rendu_dessin.dart';
 import 'package:projet_univers/features/cartes/presentation/dialogues_carte.dart';
 import 'package:projet_univers/features/cartes/presentation/peintre_carte.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
@@ -92,6 +98,7 @@ class _EtatVisionneuse extends ConsumerState<VisionneuseCarte> {
       unawaited(_enregistrerMaintenant());
       _cache?.dispose();
       _cache = null;
+      _fermerDessin();
       _camera = null;
       _carte = widget.carte;
       _annulations.clear();
@@ -99,13 +106,52 @@ class _EtatVisionneuse extends ConsumerState<VisionneuseCarte> {
       _selection = null;
     } else if (_sauvegarde == null && ancien.carte != widget.carte) {
       _carte = widget.carte;
+      // Le dessin a pu changer dans l'éditeur : terrain relu.
+      if (_carte.dessin != null) _fermerDessin();
     }
+  }
+
+  // --- Carte dessinée (lot 5) ---------------------------------------------
+
+  RenduDessin? _rendu;
+  int _chargementDessin = 0;
+
+  /// Rendu du dessin, créé au premier affichage ; le terrain est lu en
+  /// arrière-plan (la mer d'abord, puis les tuiles).
+  RenduDessin? _renduDe(CarteRepository depot, List<PackTampons> packs) {
+    final DessinCarte? d = _carte.dessin;
+    if (d == null) return null;
+    final RenduDessin? deja = _rendu;
+    if (deja != null) {
+      if (!identical(deja.packs, packs)) deja.packs = packs;
+      return deja;
+    }
+    final MasquesTerrain m = MasquesTerrain(
+      largeur: d.largeur,
+      hauteur: d.hauteur,
+    );
+    final RenduDessin r = RenduDessin(masques: m, packs: packs);
+    _rendu = r;
+    final int n = ++_chargementDessin;
+    unawaited(() async {
+      await RenduDessin.preparer();
+      await StockageDessin.chargerTuiles(depot.absolu(_carte.chemin), m);
+      if (mounted && n == _chargementDessin) setState(() {});
+    }());
+    return r;
+  }
+
+  void _fermerDessin() {
+    _chargementDessin++;
+    _rendu?.dispose();
+    _rendu = null;
   }
 
   @override
   void dispose() {
     unawaited(_enregistrerMaintenant());
     _cache?.dispose();
+    _fermerDessin();
     super.dispose();
   }
 
@@ -394,6 +440,10 @@ class _EtatVisionneuse extends ConsumerState<VisionneuseCarte> {
             tuiles: version?.tuiles ?? _carte.tuiles,
             camera: _camera!,
             cache: _cacheDe(depot),
+            dessin: _renduDe(
+              depot,
+              ref.watch(packsTamponsProvider).value ?? const <PackTampons>[],
+            ),
             couleurs: couleurs,
             selection: _selection,
             brouillon: _brouillon,
