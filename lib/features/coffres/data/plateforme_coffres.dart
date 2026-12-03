@@ -43,6 +43,13 @@ abstract interface class PlateformeCoffres {
     required String nomSuggere,
     required String extension,
   });
+
+  /// Demande où enregistrer un livre exporté (`epub`, `docx`, `pdf`) ;
+  /// `null` s'il annule.
+  Future<String?> choisirDestinationLivre({
+    required String nomSuggere,
+    required String extension,
+  });
 }
 
 /// Implémentation réelle (file_selector + path_provider).
@@ -154,6 +161,34 @@ class PlateformeCoffresSysteme implements PlateformeCoffres {
           uniformTypeIdentifiers: <String>[
             if (extension == 'svg') 'public.svg-image' else 'public.png',
           ],
+        ),
+      ],
+    );
+    return emplacement?.path;
+  }
+
+  @override
+  Future<String?> choisirDestinationLivre({
+    required String nomSuggere,
+    required String extension,
+  }) async {
+    final (String mime, String uti) = switch (extension) {
+      'epub' => ('application/epub+zip', 'org.idpf.epub-container'),
+      'docx' => (
+        'application/vnd.openxmlformats-officedocument.'
+            'wordprocessingml.document',
+        'org.openxmlformats.wordprocessingml.document',
+      ),
+      _ => ('application/pdf', 'com.adobe.pdf'),
+    };
+    final FileSaveLocation? emplacement = await getSaveLocation(
+      suggestedName: nomSuggere,
+      acceptedTypeGroups: <XTypeGroup>[
+        XTypeGroup(
+          label: extension.toUpperCase(),
+          extensions: <String>[extension],
+          mimeTypes: <String>[mime],
+          uniformTypeIdentifiers: <String>[uti],
         ),
       ],
     );

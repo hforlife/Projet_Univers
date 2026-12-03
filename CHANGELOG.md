@@ -78,6 +78,35 @@ AAAA-MM-JJ.
   reste du dessin (calques, tampons, textes, effets) est dans `carte.json`.
 - Polices Noto Serif Display et Noto Serif Italique (licence OFL) pour les
   textes des cartes.
+- **Manuscrit avancé** :
+  - objectifs de mots par jour, par chapitre et pour tout le manuscrit ;
+    bandeau « mots aujourd'hui », série de jours d'écriture et
+    avancement, avec les 14 derniers jours en Mode Avancé ;
+  - statut de chaque chapitre (idée, brouillon, relu, terminé) ;
+  - vue « tableau de liège » : une carte par chapitre (résumé, statut,
+    mots), à glisser pour changer l'ordre.
+- **Versions des chapitres** : un instantané du texte est pris tout seul
+  quand on écrit (au plus un par quart d'heure, 40 gardés), ou à la
+  demande, et peut être nommé. La comparaison avec le texte actuel ou une
+  autre version montre les mots ajoutés et retirés. On peut restaurer une
+  version, et le texte remplacé est gardé avant. Les versions sont
+  rangées dans `.univers/versions/`, les objectifs et le journal
+  d'écriture dans `.univers/manuscrit.json`.
+- **Mode lecture** (bouton « Lire », menu « ⋮ › Lire » d'une fiche) :
+  - « livre » : colonne de texte en Noto Serif, chapitre précédent et
+    suivant, flèches ← →, taille du texte ;
+  - « wiki » : encadré avec l'image, les champs, les relations et les
+    tags.
+  Les liens mènent aux fiches, elles aussi en lecture.
+- **Export du manuscrit en EPUB, PDF (A5) et DOCX** : page de titre
+  (titre, sous-titre, auteur réglables), table des matières, un chapitre
+  par page, images du coffre. Le fichier est produit en arrière-plan,
+  avec une barre de progression. L'EPUB est validé par EPUBCheck dans les
+  tests (`tool/epubcheck.sh`).
+- **Carte à partager** (menu « ⋮ » d'une fiche) : une image PNG de
+  1080 × 1350 pixels avec l'image, le type, le titre, les champs
+  principaux, un extrait du texte et les tags.
+- Police Noto Serif (licence OFL) pour la lecture et le PDF du manuscrit.
 
 ### Améliorations
 

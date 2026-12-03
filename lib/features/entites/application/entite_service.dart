@@ -1,11 +1,14 @@
+import 'package:path/path.dart' as p;
 import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/features/coffres/domain/structure_coffre.dart';
 import 'package:projet_univers/features/corbeille/data/corbeille_repository.dart';
 import 'package:projet_univers/features/entites/data/entite_repository.dart';
 import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
+import 'package:projet_univers/features/manuscrit/data/manuscrit_repository.dart';
 import 'package:projet_univers/features/toiles/application/toiles_service.dart';
 import 'package:ulid/ulid.dart';
 
@@ -64,10 +67,40 @@ class EntiteService {
     final Result<(Entite, String)> r = await depot.enregistrer(entite);
     switch (r) {
       case Succes<(Entite, String)>(valeur: (final Entite e, final String t)):
+        await _noterChapitre(entite, e);
         await _indexer(e, t);
         return Succes<Entite>(e);
       case Echec<(Entite, String)>(:final Failure failure):
         return Echec<Entite>(failure);
+    }
+  }
+
+  /// Un chapitre enregistré alimente le journal d'écriture (mots du
+  /// jour) et les instantanés automatiques. Un échec ici n'empêche jamais
+  /// l'enregistrement : il est seulement consigné.
+  Future<void> _noterChapitre(Entite avant, Entite apres) async {
+    final String? chemin = apres.chemin;
+    if (chemin == null ||
+        p.posix.split(chemin).first != StructureCoffre.dossierChapitres) {
+      return;
+    }
+    try {
+      await ManuscritRepository(depot.racine).chapitreEnregistre(
+        chapitre: apres,
+        avant: avant.source?.corps,
+        ancienChemin: avant.chemin != null && avant.chemin != chemin
+            ? avant.chemin
+            : null,
+      );
+    } on Object catch (erreur, pile) {
+      JournalErreurs.consigner(
+        EchecFichier(
+          message: 'Journal d’écriture non mis à jour.',
+          chemin: chemin,
+          cause: erreur,
+          pileAppels: pile,
+        ),
+      );
     }
   }
 

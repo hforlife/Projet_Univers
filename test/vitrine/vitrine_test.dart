@@ -23,11 +23,14 @@ import 'package:projet_univers/features/coffres/data/archive_coffre.dart';
 import 'package:projet_univers/features/coffres/data/coffre_repository.dart';
 import 'package:projet_univers/features/coffres/data/index/index_coffre.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
+import 'package:projet_univers/features/entites/presentation/fiche_screen.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 import 'package:projet_univers/features/espace/domain/section_espace.dart';
 import 'package:projet_univers/features/espace/presentation/coque_espace.dart';
 import 'package:projet_univers/features/graphe/application/graphe_providers.dart';
 import 'package:projet_univers/features/graphe/application/moteur_graphe.dart';
+import 'package:projet_univers/features/manuscrit/presentation/lecture_screen.dart';
+import 'package:projet_univers/features/manuscrit/presentation/libelles_manuscrit.dart';
 import 'package:projet_univers/features/parametres/domain/mode_theme.dart';
 
 import '../helpers/pump_app.dart';
@@ -57,6 +60,11 @@ Future<void> chargerPolices() async {
     ])
       '$a/Manrope-$g.ttf',
   ]);
+  await famille('NotoSerif', <String>[
+    for (final String g in <String>['Regular', 'Bold', 'Italic', 'BoldItalic'])
+      '$a/NotoSerif-$g.ttf',
+  ]);
+  await famille('NotoSerifDisplay', <String>['$a/NotoSerifDisplay-Bold.ttf']);
   // flutter_tester est dans …/bin/cache/artifacts/engine/<plateforme>/.
   String dossier = p.dirname(Platform.resolvedExecutable);
   String? icones;
@@ -322,6 +330,92 @@ void main() {
         for (int i = 0; i < 60; i++) {
           await tester.pump(const Duration(milliseconds: 50));
         }
+      },
+    );
+  });
+
+  // --- Manuscrit (V3 lot 6) ----------------------------------------------
+
+  Future<void> patienter(WidgetTester tester, [int fois = 10]) async {
+    for (int i = 0; i < fois; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 80)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  for (final bool tableau in <bool>[false, true]) {
+    testWidgets('manuscrit ${tableau ? 'tableau' : 'liste'}', (
+      WidgetTester tester,
+    ) async {
+      await capturer(
+        tester,
+        nom: 'manuscrit_${tableau ? 'tableau' : 'liste'}',
+        theme: ModeTheme.sombre,
+        taille: const Size(1440, 900),
+        scenario: (ProviderContainer c) async {
+          await ouvrirDemo(tester, c, demo: kalaba);
+          await aller(tester, c, RouteApp.manuscrit.chemin);
+          await patienter(tester);
+          if (tableau) {
+            await tester.tap(find.byKey(ClesManuscrit.vueTableau));
+            await patienter(tester, 3);
+          }
+        },
+      );
+    });
+  }
+
+  for (final ModeLecture mode in ModeLecture.values) {
+    testWidgets('lecture ${mode.name}', (WidgetTester tester) async {
+      await capturer(
+        tester,
+        nom: 'lecture_${mode.name}',
+        theme: ModeTheme.clair,
+        taille: const Size(1440, 900),
+        scenario: (ProviderContainer c) async {
+          await ouvrirDemo(tester, c, demo: kalaba);
+          await aller(
+            tester,
+            c,
+            Uri(
+              path: RouteApp.lecture.chemin,
+              queryParameters: <String, String>{
+                RouteApp.parametreChemin: mode == ModeLecture.livre
+                    ? 'Chapitres/01 - Le chant interdit.md'
+                    : 'Personnages/Awa Kanté.md',
+              },
+            ).toString(),
+          );
+          await patienter(tester);
+        },
+      );
+    });
+  }
+
+  testWidgets('carte à partager', (WidgetTester tester) async {
+    await capturer(
+      tester,
+      nom: 'carte_partage',
+      theme: ModeTheme.sombre,
+      taille: const Size(1440, 1000),
+      scenario: (ProviderContainer c) async {
+        await ouvrirDemo(tester, c, demo: kalaba);
+        await aller(
+          tester,
+          c,
+          Uri(
+            path: RouteApp.fiche.chemin,
+            queryParameters: <String, String>{
+              RouteApp.parametreChemin: 'Personnages/Awa Kanté.md',
+            },
+          ).toString(),
+        );
+        await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+        await patienter(tester, 3);
+        await tester.tap(find.byKey(ClesFicheEcran.cartePartage));
+        await patienter(tester, 6);
       },
     );
   });

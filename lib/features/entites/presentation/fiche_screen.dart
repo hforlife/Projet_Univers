@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
@@ -47,6 +48,9 @@ import 'package:projet_univers/features/export/application/preparation_pdf.dart'
 import 'package:projet_univers/features/export/presentation/actions_export.dart';
 import 'package:projet_univers/features/historique/domain/commande.dart';
 import 'package:projet_univers/features/historique/presentation/actions_historique.dart';
+import 'package:projet_univers/features/manuscrit/presentation/carte_partage.dart';
+import 'package:projet_univers/features/manuscrit/presentation/lecture_screen.dart';
+import 'package:projet_univers/features/manuscrit/presentation/versions_screen.dart';
 import 'package:projet_univers/features/parametres/application/preferences_providers.dart';
 import 'package:projet_univers/features/parametres/domain/mode_interface.dart';
 import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
@@ -64,6 +68,9 @@ abstract final class ClesFicheEcran {
   static const Key enregistrer = Key('fiche.enregistrer');
   static const Key conflitExterne = Key('fiche.conflitExterne');
   static const Key exporterPdf = Key('fiche.exporterPdf');
+  static const Key lire = Key('fiche.lire');
+  static const Key versions = Key('fiche.versions');
+  static const Key cartePartage = Key('fiche.cartePartage');
   static const Key toiles = Key('fiche.toiles');
   static const Key apercu = Key('fiche.apercu');
   static const Key profondeurGraphe = Key('fiche.profondeurGraphe');
@@ -172,6 +179,21 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       _generation++;
       _cleEditeur = GlobalKey(debugLabel: 'editeur-$_generation');
     });
+  }
+
+  /// Mode lecture (frappes en attente enregistrées d'abord).
+  Future<void> _lire() async {
+    if (!await _enregistrer() || !mounted) return;
+    await ActionsLecture.lire(context, widget.chemin);
+  }
+
+  /// Versions du chapitre ; le texte est relu si une version a été
+  /// restaurée.
+  Future<void> _versions() async {
+    if (!await _enregistrer() || !mounted) return;
+    if (await VersionsScreen.ouvrir(context, widget.chemin)) {
+      await _charger();
+    }
   }
 
   /// Le fichier de la fiche a changé sur le disque (autre éditeur).
@@ -643,6 +665,23 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
             PopupMenuItem<VoidCallback>(
               value: () => _deplacer(registre),
               child: Text(l10n.ficheDeplacer),
+            ),
+            PopupMenuItem<VoidCallback>(
+              key: ClesFicheEcran.lire,
+              value: () => unawaited(_lire()),
+              child: Text(l10n.ficheLire),
+            ),
+            if (p.posix.split(widget.chemin).first ==
+                StructureCoffre.dossierChapitres)
+              PopupMenuItem<VoidCallback>(
+                key: ClesFicheEcran.versions,
+                value: () => unawaited(_versions()),
+                child: Text(l10n.ficheVersions),
+              ),
+            PopupMenuItem<VoidCallback>(
+              key: ClesFicheEcran.cartePartage,
+              value: () => unawaited(CartePartage.ouvrir(context, ref, fiche)),
+              child: Text(l10n.ficheCartePartage),
             ),
             PopupMenuItem<VoidCallback>(
               key: ClesFicheEcran.exporterPdf,

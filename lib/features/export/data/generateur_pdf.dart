@@ -1,4 +1,5 @@
 import 'dart:isolate';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:markdown/markdown.dart' as md;
@@ -34,7 +35,7 @@ abstract final class GenerateurPdf {
       title: doc.titre,
       creator: 'Projet Univers',
     );
-    final _Convertisseur conv = _Convertisseur(doc.images);
+    final ConvertisseurMarkdownPdf conv = ConvertisseurMarkdownPdf(doc.images);
 
     pdf.addPage(
       pw.MultiPage(
@@ -154,10 +155,17 @@ String texteDuLien(LienTrouve l) =>
         : '${l.cible.isEmpty ? '' : '${l.cible} › '}${l.section}');
 
 /// Markdown (CommonMark + GFM) → widgets PDF.
-class _Convertisseur {
-  new(this.images);
+class ConvertisseurMarkdownPdf {
+  new(this.images, {this.taille = 11, this.decalageTitres = 0});
 
   final Map<String, Uint8List> images;
+
+  /// Corps du texte, en points.
+  final double taille;
+
+  /// Niveaux ajoutés aux titres du texte (1 : `#` devient un titre de
+  /// niveau 2, sous le titre du chapitre).
+  final int decalageTitres;
 
   static const PdfColor _fondCode = PdfColor.fromInt(0xFFF1F3F4);
   static const PdfColor _bordCitation = PdfColor.fromInt(0xFFB0B6BD);
@@ -176,7 +184,13 @@ class _Convertisseur {
       extensionSet: md.ExtensionSet.gitHubFlavored,
       encodeHtml: false,
     );
-    return doc.parseLines(texte.replaceAll('\r\n', '\n').split('\n'));
+    return doc.parseLines(
+      texte
+          // Caractères de contrôle : sans glyphe, ils s'imprimeraient en carré.
+          .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F]'), '')
+          .replaceAll('\r\n', '\n')
+          .split('\n'),
+    );
   }
 
   static String _echapper(String t) =>
@@ -201,8 +215,12 @@ class _Convertisseur {
     final List<md.Node> enfants = n.children ?? const <md.Node>[];
     switch (n.tag) {
       case 'h1' || 'h2' || 'h3' || 'h4' || 'h5' || 'h6':
-        final int niveau = int.parse(n.tag.substring(1));
-        const List<double> tailles = <double>[20, 17, 15, 13, 12, 11];
+        final int niveau = (int.parse(n.tag.substring(1)) + decalageTitres)
+            .clamp(1, 6);
+        final double k = taille / 11;
+        final List<double> tailles = <double>[
+          for (final double t in <double>[20, 17, 15, 13, 12, 11]) t * k,
+        ];
         return <pw.Widget>[
           pw.Padding(
             padding: pw.EdgeInsets.only(top: niveau <= 2 ? 14 : 10, bottom: 6),
@@ -248,7 +266,7 @@ class _Convertisseur {
             color: _fondCode,
             child: pw.Text(
               n.textContent.trimRight(),
-              style: const pw.TextStyle(fontSize: 9),
+              style: pw.TextStyle(fontSize: taille * 0.82),
             ),
           ),
         ];
@@ -298,7 +316,14 @@ class _Convertisseur {
     return pw.Container(
       alignment: pw.Alignment.center,
       margin: const pw.EdgeInsets.symmetric(vertical: 6),
-      child: pw.Image(image, height: 260),
+      // Taille naturelle (96 points par pouce), au plus 260 pt de haut :
+      // une petite image n'est pas agrandie.
+      child: pw.Image(
+        image,
+        height: image.height == null
+            ? 260
+            : math.min(260, image.height! * 0.75),
+      ),
     );
   }
 
@@ -309,7 +334,7 @@ class _Convertisseur {
       text: pw.TextSpan(
         children: _enLigne(
           enfants,
-          const pw.TextStyle(fontSize: 11, lineSpacing: 2),
+          pw.TextStyle(fontSize: taille, lineSpacing: taille * 0.25),
         ),
       ),
     ),
@@ -363,7 +388,7 @@ class _Convertisseur {
                     text: pw.TextSpan(
                       children: _enLigne(
                         contenu,
-                        const pw.TextStyle(fontSize: 11),
+                        pw.TextStyle(fontSize: taille),
                       ),
                     ),
                   ),
@@ -402,7 +427,7 @@ class _Convertisseur {
                           children: _enLigne(
                             cellule.children ?? const <md.Node>[],
                             pw.TextStyle(
-                              fontSize: 10,
+                              fontSize: taille * 0.9,
                               fontWeight: cellule.tag == 'th'
                                   ? pw.FontWeight.bold
                                   : pw.FontWeight.normal,
@@ -456,6 +481,16 @@ class _Convertisseur {
               ),
             ),
           );
+        case 'a' when (n.attributes['href'] ?? '').startsWith('#fnref'):
+          // Retour à l'appel de note : sans objet sur papier.
+          break;
+        case 'a'
+            when !RegExp(
+              '^(https?://|mailto:)',
+              caseSensitive: false,
+            ).hasMatch(n.attributes['href'] ?? ''):
+          // Ancre ou fichier du coffre : simple texte sur papier.
+          spans.addAll(_enLigne(enfants, style));
         case 'a':
           spans.addAll(
             _enLigne(

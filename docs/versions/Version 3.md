@@ -294,12 +294,12 @@ graphismes. En Mode Simple, n'affiche que : pinceau, gomme, tampons, texte, et 4
 ### Lot 6 — Manuscrit avancé
 **Durée** : 2 semaines
 **Tâches**
-- [ ] Objectifs d'écriture (par jour, par chapitre, par tome) et statistiques simples (série de jours, mots par jour).
-- [ ] Statut des chapitres (idée, brouillon, relu, terminé) et vue tableau de liège.
-- [ ] Versions d'un chapitre (instantanés automatiques et manuels), comparaison entre deux versions.
-- [ ] Mode lecture : une fiche ou un chapitre mis en page comme un livre ou un wiki.
-- [ ] Export EPUB, PDF et DOCX avec page de titre, table des matières et styles.
-- [ ] Export d'une fiche personnage en carte image (PNG) à partager.
+- [x] Objectifs d'écriture (par jour, par chapitre, par tome) et statistiques simples (série de jours, mots par jour).
+- [x] Statut des chapitres (idée, brouillon, relu, terminé) et vue tableau de liège.
+- [x] Versions d'un chapitre (instantanés automatiques et manuels), comparaison entre deux versions.
+- [x] Mode lecture : une fiche ou un chapitre mis en page comme un livre ou un wiki.
+- [x] Export EPUB, PDF et DOCX avec page de titre, table des matières et styles.
+- [x] Export d'une fiche personnage en carte image (PNG) à partager.
 
 **Critère de réception** : un manuscrit de 12 chapitres s'exporte en EPUB valide (contrôlé par EPUBCheck) et en PDF lisible.
 
@@ -343,5 +343,5 @@ et des objectifs de la section 3.
 | 3 — Liste des fiches et graphe global | Fait (objectifs de performance à remesurer sur machine calme, avec le lot 1) | 2026-12-03 | 2026-12-03 |
 | 4 — Cartes simples | Fait. Mesure 8K (8192×4608, 300 repères) : 3,9 ms par image en médiane, 6,6 ms à 90 % (objectif 16,7 ms) ; import 6 s, dans un isolat. Écarts : pas de tables `cartes` / `carte_reperes` dans l'index (les cartes, peu nombreuses, sont lues depuis `Cartes/*.carte`) ; les fonds datés suivent le curseur d'époque commun (graphe et cartes), et non `evenements_dates` | 2026-12-03 | 2026-12-03 |
 | 5 — Éditeur de cartes | Fait, sauf le test « île avec une ville et un nom en moins de 5 minutes en Mode Simple », à faire avec de vraies personnes. Mesure 8K (8192×4608, 200 tampons, textes, grille, rose des vents) : un trait de pinceau coûte 3,3 ms par image en médiane, 6,7 ms à 90 % en vue d'ensemble (objectif 16,7 ms ; thread d'interface, rastérisation non comptée). Choix : masques au quart de la résolution de la carte, en tuiles de 256 px (1024 px de carte) ; chaque tuile est « cuite » par le shader en une image de 512 px, l'export appelle le shader directement. Écarts : le calque « repères » n'est pas affiché dans l'éditeur (il l'est dans la visionneuse) ; les 207 tampons du pack de départ sont des formes simples dessinées par programme (`tool/pack_tampons/`), en attendant de vrais graphismes | 2026-12-03 | 2026-12-03 |
-| 6 — Manuscrit avancé | À faire | | |
+| 6 — Manuscrit avancé | Fait. Critère vérifié par les tests : un manuscrit de 12 chapitres (titres, listes, tableaux, notes, images, liens) s'exporte en EPUB sans erreur ni avertissement d'EPUBCheck 5.4.0, et en PDF A5 de 36 pages lisible (texte extrait par poppler, table des matières qui renvoie aux bonnes pages). Le DOCX s'ouvre dans LibreOffice. Écarts : pas de tables `manuscrit_stats` / `manuscrit_versions` dans l'index (qui se reconstruit) ; le journal d'écriture et les objectifs sont dans `.univers/manuscrit.json` et les versions dans `.univers/versions/`, donc dans les sauvegardes. EPUBCheck (Java) se télécharge avec `tool/epubcheck.sh` ; sans lui, le test de validation est sauté. Le « tome » est le manuscrit entier. Dans le DOCX, les numéros de page de la table des matières se remplissent quand Word met les champs à jour. Les emoji ne s'affichent pas dans le PDF | 2026-12-03 | 2026-12-03 |
 | 7 — Finition et livraison | À faire | | |

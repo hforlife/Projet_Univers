@@ -96,3 +96,14 @@ flutter:
       fonts:
         - asset: assets/polices/NotoSerif-Italic.ttf
           style: italic
+    # Mode lecture (livre) : Noto Serif (OFL).
+    - family: NotoSerif
+      fonts:
+        - asset: assets/polices/NotoSerif-Regular.ttf
+        - asset: assets/polices/NotoSerif-Bold.ttf
+          weight: 700
+        - asset: assets/polices/NotoSerif-Italic.ttf
+          style: italic
+        - asset: assets/polices/NotoSerif-BoldItalic.ttf
+          weight: 700
+          style: italic

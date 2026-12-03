@@ -8,9 +8,10 @@ import 'package:projet_univers/features/cartes/presentation/cartes_vue.dart';
 import 'package:projet_univers/features/coffres/presentation/assistant_creation_screen.dart';
 import 'package:projet_univers/features/corbeille/presentation/corbeille_screen.dart';
 import 'package:projet_univers/features/entites/presentation/fiche_screen.dart';
-import 'package:projet_univers/features/entites/presentation/manuscrit_screen.dart';
 import 'package:projet_univers/features/espace/presentation/espace_screen.dart';
 import 'package:projet_univers/features/graphe/presentation/graphe_screen.dart';
+import 'package:projet_univers/features/manuscrit/presentation/lecture_screen.dart';
+import 'package:projet_univers/features/manuscrit/presentation/manuscrit_screen.dart';
 import 'package:projet_univers/features/parametres/presentation/parametres_screen.dart';
 import 'package:projet_univers/features/sauvegardes/presentation/sauvegardes_screen.dart';
 import 'package:projet_univers/features/toiles/presentation/toile_screen.dart';
@@ -54,6 +55,16 @@ GoRouter routeur(Ref ref) {
         name: RouteApp.manuscrit.name,
         builder: (BuildContext context, GoRouterState state) =>
             const ManuscritScreen(),
+      ),
+      GoRoute(
+        path: RouteApp.lecture.chemin,
+        name: RouteApp.lecture.name,
+        builder: (BuildContext context, GoRouterState state) => LectureScreen(
+          chemin: state.uri.queryParameters[RouteApp.parametreChemin] ?? '',
+          mode: ModeLecture.depuis(
+            state.uri.queryParameters[RouteApp.parametreMode],
+          ),
+        ),
       ),
       GoRoute(
         path: RouteApp.graphe.chemin,

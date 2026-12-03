@@ -11,3 +11,7 @@ tags:
   vitrine:
     skip: "Captures du design : lancer avec --run-skipped --update-goldens"
     timeout: 10x
+  # Vérifications par des outils externes (LibreOffice pour le DOCX),
+  # ignorées automatiquement si l'outil est absent.
+  libreoffice:
+    timeout: 3x

@@ -256,9 +256,14 @@ class ConstructeurWikilien extends MarkdownElementBuilder {
     this.surAppuiDebut,
     this.surAppuiFin,
     this.surAppuiAnnule,
+    this.discret = false,
   });
 
   final ColorScheme couleurs;
+
+  /// Lien discret (mode lecture « livre ») : couleur du texte, souligné
+  /// en pointillés fins ; un lien cassé n'est plus signalé.
+  final bool discret;
   final bool Function(String nom) existe;
   final ValueChanged<String> surLien;
 
@@ -288,16 +293,26 @@ class ConstructeurWikilien extends MarkdownElementBuilder {
         text: element.textContent,
         // Lien vers une fiche : surligné, comme une étiquette ; un lien
         // cassé reste souligné en pointillés.
-        style: base.copyWith(
-          color: casse ? couleurs.error : couleurs.primary,
-          fontWeight: FontWeight.w600,
-          backgroundColor: casse
-              ? null
-              : couleurs.primary.withValues(alpha: 0.13),
-          decoration: casse ? TextDecoration.underline : TextDecoration.none,
-          decorationStyle: TextDecorationStyle.dashed,
-          decorationColor: couleurs.error,
-        ),
+        style: discret
+            ? base.copyWith(
+                decoration: casse
+                    ? TextDecoration.none
+                    : TextDecoration.underline,
+                decorationStyle: TextDecorationStyle.dotted,
+                decorationColor: couleurs.primary.withValues(alpha: 0.7),
+              )
+            : base.copyWith(
+                color: casse ? couleurs.error : couleurs.primary,
+                fontWeight: FontWeight.w600,
+                backgroundColor: casse
+                    ? null
+                    : couleurs.primary.withValues(alpha: 0.13),
+                decoration: casse
+                    ? TextDecoration.underline
+                    : TextDecoration.none,
+                decorationStyle: TextDecorationStyle.dashed,
+                decorationColor: couleurs.error,
+              ),
         recognizer: _reconnaisseur(cible),
         onEnter: switch (surSurvol) {
           final void Function(String, Offset) f => (PointerEnterEvent e) => f(

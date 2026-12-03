@@ -34,33 +34,23 @@ Future<PolicesPdf> chargerPolicesPdf([AssetBundle? bundle]) async {
 
 /// Export d'une fiche en PDF depuis l'interface.
 abstract final class ActionsExport {
-  /// Prépare, génère (dans un isolate) puis enregistre le PDF de
-  /// [fiche] ; un message dit où il a été écrit.
-  static Future<void> exporterFichePdf(
+  /// Fiche → [DocumentFiche] (champs, relations et libellés traduits,
+  /// images lues) ; `null` sans coffre ouvert.
+  static DocumentFiche? preparerDocument(
     BuildContext context,
     WidgetRef ref,
     Entite fiche,
-  ) async {
+  ) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ScaffoldMessengerState messager = ScaffoldMessenger.of(context);
     final String locale = Localizations.localeOf(context).toLanguageTag();
     final CoffreOuvert? ouvert = ref.read(coffreOuvertControleurProvider);
     final depot = ref.read(entiteServiceProvider)?.depot;
-    if (ouvert == null || depot == null) return;
-
-    final PlateformeCoffres plateforme = ref.read(plateformeCoffresProvider);
-    final String base = CoffreRepository.nomDeDossier(fiche.titre);
-    final String nom = '${base.isEmpty ? 'Fiche' : base}.pdf';
-    final String? destination = plateforme.coffresDansDossierAppli
-        ? p.join(await plateforme.dossierExports(), nom)
-        : await plateforme.choisirDestinationPdf(nomSuggere: nom);
-    if (destination == null) return;
-
+    if (ouvert == null || depot == null) return null;
     final TypeFiche type = ref
         .read(registreTypesProvider)
         .typePourFiche(code: fiche.codeType, cheminRelatif: fiche.chemin);
     final catalogue = ref.read(catalogueRelationsProvider);
-    final DocumentFiche doc = PreparationPdf.preparer(
+    return PreparationPdf.preparer(
       fiche: fiche,
       type: type,
       depot: depot,
@@ -80,6 +70,27 @@ abstract final class ActionsExport {
           '${ouvert.coffre.nom} · '
           '${DateFormat.yMMMMd(locale).format(DateTime.now())}',
     );
+  }
+
+  /// Prépare, génère (dans un isolate) puis enregistre le PDF de
+  /// [fiche] ; un message dit où il a été écrit.
+  static Future<void> exporterFichePdf(
+    BuildContext context,
+    WidgetRef ref,
+    Entite fiche,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messager = ScaffoldMessenger.of(context);
+    final DocumentFiche? doc = preparerDocument(context, ref, fiche);
+    if (doc == null) return;
+
+    final PlateformeCoffres plateforme = ref.read(plateformeCoffresProvider);
+    final String base = CoffreRepository.nomDeDossier(fiche.titre);
+    final String nom = '${base.isEmpty ? 'Fiche' : base}.pdf';
+    final String? destination = plateforme.coffresDansDossierAppli
+        ? p.join(await plateforme.dossierExports(), nom)
+        : await plateforme.choisirDestinationPdf(nomSuggere: nom);
+    if (destination == null) return;
 
     messager.showSnackBar(SnackBar(content: Text(l10n.exportPdfEnCours)));
     try {

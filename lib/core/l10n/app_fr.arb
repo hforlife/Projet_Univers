@@ -592,7 +592,7 @@
   "@aideManuscritBulle": {
     "description": "Centre d'aide : aideManuscritBulle."
   },
-  "aideManuscritTexte": "Chaque chapitre est un fichier du dossier Manuscrit. Fais glisser les chapitres pour changer leur ordre. Le compteur suit le nombre de mots. Un nom de fiche écrit entre [[ ]] dans un chapitre devient un lien.",
+  "aideManuscritTexte": "Chaque chapitre est une fiche du dossier Chapitres. Fais glisser les chapitres pour changer leur ordre, en liste ou sur le tableau de liège. Donne un statut à chaque chapitre (idée, brouillon, relu, terminé) et, si tu veux, un objectif de mots ; « Objectifs et page de titre » fixe ton objectif du jour et celui du tome. Une version du texte est gardée toute seule pendant que tu écris : « Versions… » montre ce qui a changé, mot à mot, et permet de revenir en arrière. « Lire » met le texte en page comme un livre ; « Exporter » crée un EPUB, un PDF ou un DOCX. Un nom de fiche écrit entre [[ ]] dans un chapitre devient un lien.",
   "@aideManuscritTexte": {
     "description": "Centre d'aide : aideManuscritTexte."
   },
@@ -3760,5 +3760,372 @@
   "genreAutre": "Autre",
   "@genreAutre": {
     "description": "Genre d'univers."
+  },
+  "statutChapitreIdee": "Idée",
+  "@statutChapitreIdee": {
+    "description": "Statut d'un chapitre : seulement une idée."
+  },
+  "statutChapitreBrouillon": "Brouillon",
+  "@statutChapitreBrouillon": {
+    "description": "Statut d'un chapitre : premier jet."
+  },
+  "statutChapitreRelu": "Relu",
+  "@statutChapitreRelu": {
+    "description": "Statut d'un chapitre : relu."
+  },
+  "statutChapitreTermine": "Terminé",
+  "@statutChapitreTermine": {
+    "description": "Statut d'un chapitre : terminé."
+  },
+  "manuscritVueListe": "Liste",
+  "@manuscritVueListe": {
+    "description": "Manuscrit : vue en liste."
+  },
+  "manuscritVueTableau": "Tableau de liège",
+  "@manuscritVueTableau": {
+    "description": "Manuscrit : vue en cartes à épingler."
+  },
+  "manuscritLire": "Lire",
+  "@manuscritLire": {
+    "description": "Manuscrit : ouvre le mode lecture au premier chapitre."
+  },
+  "manuscritExporter": "Exporter…",
+  "@manuscritExporter": {
+    "description": "Manuscrit : exporter en EPUB, PDF ou DOCX."
+  },
+  "manuscritReglages": "Objectifs et page de titre…",
+  "@manuscritReglages": {
+    "description": "Manuscrit : réglages (objectifs, titre, auteur)."
+  },
+  "manuscritAideTableau": "Glisse une carte sur une autre pour changer l'ordre des chapitres.",
+  "@manuscritAideTableau": {
+    "description": "Aide du tableau de liège."
+  },
+  "manuscritMotsObjectif": "{mots} / {objectif} mots",
+  "@manuscritMotsObjectif": {
+    "description": "Mots d'un chapitre et son objectif.",
+    "placeholders": {
+      "mots": {
+        "type": "int"
+      },
+      "objectif": {
+        "type": "int"
+      }
+    }
+  },
+  "manuscritMotsAujourdhui": "{mots, plural, =0{Aucun mot aujourd'hui} =1{1 mot aujourd'hui} other{{mots} mots aujourd'hui}}",
+  "@manuscritMotsAujourdhui": {
+    "description": "Mots écrits aujourd'hui.",
+    "placeholders": {
+      "mots": {
+        "type": "int"
+      }
+    }
+  },
+  "manuscritObjectifJour": "sur {objectif} visés",
+  "@manuscritObjectifJour": {
+    "description": "Objectif du jour, après le nombre de mots écrits.",
+    "placeholders": {
+      "objectif": {
+        "type": "int"
+      }
+    }
+  },
+  "manuscritSerie": "{jours, plural, =0{Pas de série en cours} =1{1 jour d'écriture de suite} other{{jours} jours d'écriture de suite}}",
+  "@manuscritSerie": {
+    "description": "Série de jours d'écriture consécutifs.",
+    "placeholders": {
+      "jours": {
+        "type": "int"
+      }
+    }
+  },
+  "manuscritMoyenne": "{mots} mots par jour d'écriture (30 derniers jours)",
+  "@manuscritMoyenne": {
+    "description": "Moyenne de mots écrits.",
+    "placeholders": {
+      "mots": {
+        "type": "int"
+      }
+    }
+  },
+  "manuscritTome": "Tome : {mots} / {objectif} mots",
+  "@manuscritTome": {
+    "description": "Avancement du manuscrit vers son objectif.",
+    "placeholders": {
+      "mots": {
+        "type": "int"
+      },
+      "objectif": {
+        "type": "int"
+      }
+    }
+  },
+  "manuscritHistorique": "Mots écrits ces 14 derniers jours",
+  "@manuscritHistorique": {
+    "description": "Titre du petit graphique d'écriture."
+  },
+  "manuscritStatut": "Statut",
+  "@manuscritStatut": {
+    "description": "Menu d'un chapitre : changer son statut."
+  },
+  "manuscritObjectifChapitre": "Objectif de mots…",
+  "@manuscritObjectifChapitre": {
+    "description": "Menu d'un chapitre : fixer un objectif."
+  },
+  "manuscritVersions": "Versions…",
+  "@manuscritVersions": {
+    "description": "Menu d'un chapitre : ouvrir ses versions."
+  },
+  "manuscritOuvrir": "Ouvrir",
+  "@manuscritOuvrir": {
+    "description": "Menu d'un chapitre : l'ouvrir pour l'écrire."
+  },
+  "manuscritObjectifTitre": "Objectif du chapitre",
+  "@manuscritObjectifTitre": {
+    "description": "Titre du dialogue d'objectif d'un chapitre."
+  },
+  "manuscritObjectifLibelle": "Nombre de mots visé",
+  "@manuscritObjectifLibelle": {
+    "description": "Champ de l'objectif d'un chapitre."
+  },
+  "manuscritObjectifIndice": "Laisser vide : pas d'objectif",
+  "@manuscritObjectifIndice": {
+    "description": "Indice des champs d'objectif."
+  },
+  "manuscritEnregistrer": "Enregistrer",
+  "@manuscritEnregistrer": {
+    "description": "Bouton d'enregistrement des dialogues du manuscrit."
+  },
+  "manuscritAnnuler": "Annuler",
+  "@manuscritAnnuler": {
+    "description": "Bouton d'annulation des dialogues du manuscrit."
+  },
+  "reglagesManuscritTitre": "Objectifs et page de titre",
+  "@reglagesManuscritTitre": {
+    "description": "Titre du dialogue des réglages du manuscrit."
+  },
+  "reglagesManuscritObjectifs": "Objectifs",
+  "@reglagesManuscritObjectifs": {
+    "description": "Intertitre : objectifs d'écriture."
+  },
+  "reglagesManuscritObjectifJour": "Mots par jour",
+  "@reglagesManuscritObjectifJour": {
+    "description": "Champ : objectif quotidien."
+  },
+  "reglagesManuscritObjectifTome": "Mots pour tout le manuscrit (le tome)",
+  "@reglagesManuscritObjectifTome": {
+    "description": "Champ : objectif du tome."
+  },
+  "reglagesManuscritPageTitre": "Page de titre des exports",
+  "@reglagesManuscritPageTitre": {
+    "description": "Intertitre : page de titre."
+  },
+  "reglagesManuscritTitreLivre": "Titre du livre",
+  "@reglagesManuscritTitreLivre": {
+    "description": "Champ : titre du livre."
+  },
+  "reglagesManuscritSousTitre": "Sous-titre",
+  "@reglagesManuscritSousTitre": {
+    "description": "Champ : sous-titre du livre."
+  },
+  "reglagesManuscritAuteur": "Auteur ou autrice",
+  "@reglagesManuscritAuteur": {
+    "description": "Champ : nom de l'auteur."
+  },
+  "reglagesManuscritLangue": "Langue du texte (fr, en, bm…)",
+  "@reglagesManuscritLangue": {
+    "description": "Champ : langue du livre (code)."
+  },
+  "exportLivreTitre": "Exporter le manuscrit",
+  "@exportLivreTitre": {
+    "description": "Titre du dialogue d'export du manuscrit."
+  },
+  "exportLivreEpub": "EPUB — liseuses et téléphones",
+  "@exportLivreEpub": {
+    "description": "Format d'export EPUB."
+  },
+  "exportLivrePdf": "PDF — format livre (A5)",
+  "@exportLivrePdf": {
+    "description": "Format d'export PDF."
+  },
+  "exportLivreDocx": "DOCX — Word ou LibreOffice",
+  "@exportLivreDocx": {
+    "description": "Format d'export DOCX."
+  },
+  "exportLivreDetail": "Page de titre, table des matières, un chapitre par page. Les liens vers les fiches deviennent du texte.",
+  "@exportLivreDetail": {
+    "description": "Détail du dialogue d'export."
+  },
+  "exportLivreEnCours": "Export du manuscrit…",
+  "@exportLivreEnCours": {
+    "description": "Dialogue de progression de l'export."
+  },
+  "exportLivreTermine": "Manuscrit exporté : {chemin}",
+  "@exportLivreTermine": {
+    "description": "Message de fin d'export.",
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  },
+  "exportLivreVide": "Le manuscrit n'a pas encore de chapitre.",
+  "@exportLivreVide": {
+    "description": "Export impossible : aucun chapitre."
+  },
+  "exportLivreTableMatieres": "Table des matières",
+  "@exportLivreTableMatieres": {
+    "description": "Titre de la table des matières des exports."
+  },
+  "exportLivreChapitre": "Chapitre",
+  "@exportLivreChapitre": {
+    "description": "Mot placé devant le numéro d'un chapitre sans titre."
+  },
+  "versionsTitre": "Versions de « {titre} »",
+  "@versionsTitre": {
+    "description": "Titre de l'écran des versions d'un chapitre.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsAucune": "Aucune version pour l'instant. Une version est prise toute seule quand tu écris (au plus une par quart d'heure), ou à la demande.",
+  "@versionsAucune": {
+    "description": "Écran des versions vide."
+  },
+  "versionsPrendre": "Prendre un instantané",
+  "@versionsPrendre": {
+    "description": "Bouton : instantané du texte actuel."
+  },
+  "versionsNom": "Nom de l'instantané",
+  "@versionsNom": {
+    "description": "Champ du nom d'un instantané."
+  },
+  "versionsAuto": "Automatique",
+  "@versionsAuto": {
+    "description": "Version prise automatiquement."
+  },
+  "versionsTexteActuel": "Texte actuel",
+  "@versionsTexteActuel": {
+    "description": "Comparaison : le texte actuel du chapitre."
+  },
+  "versionsComparerA": "Comparer à",
+  "@versionsComparerA": {
+    "description": "Choix de ce à quoi comparer une version."
+  },
+  "versionsBilan": "+{ajoutes} mots, −{retires} mots",
+  "@versionsBilan": {
+    "description": "Bilan d'une comparaison.",
+    "placeholders": {
+      "ajoutes": {
+        "type": "int"
+      },
+      "retires": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsIdentiques": "Aucune différence.",
+  "@versionsIdentiques": {
+    "description": "Comparaison : textes identiques."
+  },
+  "versionsChoisir": "Choisis une version pour voir ce qui a changé.",
+  "@versionsChoisir": {
+    "description": "Écran des versions : aucune version choisie."
+  },
+  "versionsRestaurer": "Restaurer",
+  "@versionsRestaurer": {
+    "description": "Bouton : restaurer une version."
+  },
+  "versionsRestaurerTitre": "Restaurer cette version ?",
+  "@versionsRestaurerTitre": {
+    "description": "Titre de la confirmation de restauration."
+  },
+  "versionsRestaurerDetail": "Le texte actuel sera remplacé. Un instantané est pris avant : tu pourras revenir en arrière.",
+  "@versionsRestaurerDetail": {
+    "description": "Confirmation de restauration."
+  },
+  "versionsAvantRestauration": "Avant la restauration",
+  "@versionsAvantRestauration": {
+    "description": "Nom de l'instantané pris avant une restauration."
+  },
+  "versionsRestauree": "Version restaurée.",
+  "@versionsRestauree": {
+    "description": "Message après une restauration."
+  },
+  "versionsRenommer": "Nommer",
+  "@versionsRenommer": {
+    "description": "Bouton : nommer une version."
+  },
+  "versionsSupprimer": "Supprimer",
+  "@versionsSupprimer": {
+    "description": "Bouton : supprimer une version."
+  },
+  "lectureLivre": "Livre",
+  "@lectureLivre": {
+    "description": "Mode lecture : mise en page de livre."
+  },
+  "lectureWiki": "Wiki",
+  "@lectureWiki": {
+    "description": "Mode lecture : mise en page d'encyclopédie."
+  },
+  "lecturePrecedent": "Chapitre précédent",
+  "@lecturePrecedent": {
+    "description": "Mode lecture : chapitre précédent."
+  },
+  "lectureSuivant": "Chapitre suivant",
+  "@lectureSuivant": {
+    "description": "Mode lecture : chapitre suivant."
+  },
+  "lecturePlusGrand": "Texte plus grand",
+  "@lecturePlusGrand": {
+    "description": "Mode lecture : agrandir le texte."
+  },
+  "lecturePlusPetit": "Texte plus petit",
+  "@lecturePlusPetit": {
+    "description": "Mode lecture : réduire le texte."
+  },
+  "lectureModifier": "Modifier",
+  "@lectureModifier": {
+    "description": "Mode lecture : revenir à l'édition."
+  },
+  "lectureChapitreN": "Chapitre {n}",
+  "@lectureChapitreN": {
+    "description": "Numéro de chapitre en mode lecture.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lectureFin": "Fin",
+  "@lectureFin": {
+    "description": "Mode lecture : fin du dernier chapitre."
+  },
+  "ficheLire": "Lire",
+  "@ficheLire": {
+    "description": "Menu d'une fiche : mode lecture."
+  },
+  "ficheVersions": "Versions…",
+  "@ficheVersions": {
+    "description": "Menu d'un chapitre : ses versions."
+  },
+  "ficheCartePartage": "Carte à partager (PNG)…",
+  "@ficheCartePartage": {
+    "description": "Menu d'une fiche : image à partager."
+  },
+  "cartePartageTitre": "Carte à partager",
+  "@cartePartageTitre": {
+    "description": "Titre du dialogue de l'image d'une fiche."
+  },
+  "cartePartageDetail": "Image de 1080 × 1350 pixels, prête à publier.",
+  "@cartePartageDetail": {
+    "description": "Détail du dialogue de l'image d'une fiche."
+  },
+  "cartePartageEnregistrer": "Enregistrer l'image",
+  "@cartePartageEnregistrer": {
+    "description": "Bouton : enregistrer l'image PNG."
   }
 }

@@ -55,4 +55,13 @@ class PlateformeFactice implements PlateformeCoffres {
     required String nomSuggere,
     required String extension,
   }) async => destinationImage;
+
+  /// Destination renvoyée pour un livre (EPUB, PDF, DOCX).
+  String? destinationLivre;
+
+  @override
+  Future<String?> choisirDestinationLivre({
+    required String nomSuggere,
+    required String extension,
+  }) async => destinationLivre;
 }
