@@ -42,6 +42,7 @@ void main() {
           description: '',
           modele: ModeleDepart.monUnivers,
           imageCouverture: null,
+          genre: null,
         ));
     expect(r.failureOuNull, isNull);
     await c.read(synchronisationFichesProvider.future);

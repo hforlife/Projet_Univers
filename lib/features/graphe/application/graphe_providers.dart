@@ -41,9 +41,8 @@ Future<GrapheDonnees> grapheLocal(Ref ref, String id, int profondeur) async {
     coffreOuvertControleurProvider.select((CoffreOuvert? o) => o?.index),
   );
   if (index == null) return GrapheDonnees.vide();
-  return await GrapheRepository(
-    index,
-  ).chargerVoisinage(id, profondeur: profondeur);
+  return await GrapheRepository(index)
+      .chargerVoisinage(id, profondeur: profondeur);
 }
 
 /// Afficher les toiles comme des nœuds du graphe (préférence locale).

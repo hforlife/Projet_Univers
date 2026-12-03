@@ -7,6 +7,7 @@ import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/coffres/data/notes_depart.dart';
 import 'package:projet_univers/features/coffres/domain/coffre.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
+import 'package:projet_univers/features/coffres/domain/genre_univers.dart';
 import 'package:projet_univers/features/coffres/domain/modele_depart.dart';
 import 'package:projet_univers/features/coffres/domain/structure_coffre.dart';
 
@@ -17,6 +18,7 @@ typedef DemandeCreationCoffre = ({
   String description,
   ModeleDepart modele,
   String? imageCouverture,
+  GenreUnivers? genre,
 });
 
 /// Accès aux fichiers d'un coffre : arborescence et `config.json`.
@@ -117,6 +119,7 @@ class CoffreRepository {
         description: demande.description.trim(),
         couverture: couverture,
         modeleDepart: demande.modele,
+        genre: demande.genre,
         creeLe: (maintenant ?? DateTime.now()).toUtc(),
       );
       await EcritureAtomique.ecrireTexte(

@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/routing/routeur_provider.dart';
 import 'package:projet_univers/features/coffres/data/coffres_recents_repository.dart';
+import 'package:projet_univers/features/coffres/domain/genre_univers.dart';
 import 'package:projet_univers/features/coffres/presentation/assistant_creation_screen.dart';
 
 import '../../helpers/plateforme_factice.dart';
@@ -16,9 +18,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterApp(tester);
-      expect(find.text('Coffres récents'), findsOneWidget);
+      expect(find.text('Univers récents'), findsOneWidget);
       expect(
-        find.text('Aucun coffre récent. Crée ton premier univers !'),
+        find.text('Aucun univers récent. Crée ton premier univers !'),
         findsOneWidget,
       );
     });
@@ -43,11 +45,11 @@ void main() {
       expect(find.text('Kaabu'), findsNothing);
     });
 
-    testWidgets("« Créer un coffre » ouvre l'assistant", (
+    testWidgets("« Créer mon univers » ouvre l'assistant", (
       WidgetTester tester,
     ) async {
       await monterApp(tester);
-      await tester.tap(find.text('Créer un coffre'));
+      await tester.tap(find.text('Créer mon univers'));
       await tester.pumpAndSettle();
       expect(find.byType(AssistantCreationScreen), findsOneWidget);
     });
@@ -69,19 +71,59 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('refuse un nom vide', (WidgetTester tester) async {
+    testWidgets('étape 1 : refuse un nom vide', (WidgetTester tester) async {
       await ouvrirAssistant(tester);
-      await tester.ensureVisible(find.byKey(ClesAssistant.creer));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(ClesAssistant.creer));
+      expect(find.text('Étape 1 sur 3'), findsOneWidget);
+      await tester.tap(find.byKey(ClesAssistant.suivant));
       await tester.pumpAndSettle();
       expect(find.text('Donne un nom à ton univers.'), findsOneWidget);
+      expect(find.text('Étape 1 sur 3'), findsOneWidget);
     });
 
-    testWidgets('propose les trois modèles et montre le dossier final', (
+    testWidgets('trois étapes : nom, genre, premier personnage', (
       WidgetTester tester,
     ) async {
       await ouvrirAssistant(tester);
+      await tester.enterText(find.byKey(ClesAssistant.nom), 'Kaabu');
+      await tester.tap(find.byKey(ClesAssistant.suivant));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Étape 2 sur 3'), findsOneWidget);
+      expect(find.text("Quel genre d'histoire ?"), findsOneWidget);
+      await tester.tap(find.byKey(ClesAssistant.genre(GenreUnivers.mythes)));
+      await tester.pump();
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.byKey(ClesAssistant.genre(GenreUnivers.mythes)),
+            )
+            .selected,
+        isTrue,
+      );
+      await tester.tap(find.byKey(ClesAssistant.suivant));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Étape 3 sur 3'), findsOneWidget);
+      expect(find.byKey(ClesAssistant.personnage), findsOneWidget);
+      expect(find.byKey(ClesAssistant.creer), findsOneWidget);
+      expect(find.text('Créer mon univers'), findsOneWidget);
+
+      // Retour : le nom saisi est conservé.
+      await tester.tap(find.byKey(ClesAssistant.retour));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ClesAssistant.retour));
+      await tester.pumpAndSettle();
+      expect(find.text('Kaabu'), findsOneWidget);
+    });
+
+    testWidgets('« Plus d’options » : modèles et dossier final', (
+      WidgetTester tester,
+    ) async {
+      await ouvrirAssistant(tester);
+      // Mode Simple : options repliées.
+      expect(find.text('Mon univers'), findsNothing);
+      await tester.tap(find.text("Plus d'options"));
+      await tester.pumpAndSettle();
       expect(find.text('Vide'), findsOneWidget);
       expect(find.text('Mon univers'), findsOneWidget);
       expect(find.text('Univers existant'), findsOneWidget);
@@ -89,7 +131,7 @@ void main() {
       await tester.enterText(find.byKey(ClesAssistant.nom), 'Kaabu: Empire');
       await tester.pump();
       expect(
-        find.text('Le coffre sera créé dans : /coffres-test/Kaabu- Empire'),
+        find.text("L'univers sera créé dans : /coffres-test/Kaabu- Empire"),
         findsOneWidget,
       );
       expect(find.text('Emplacement'), findsOneWidget);
@@ -99,6 +141,8 @@ void main() {
       WidgetTester tester,
     ) async {
       await ouvrirAssistant(tester, android: true);
+      await tester.tap(find.text("Plus d'options"));
+      await tester.pumpAndSettle();
       expect(find.text('Emplacement'), findsNothing);
     });
   });

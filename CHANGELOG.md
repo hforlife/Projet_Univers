@@ -9,10 +9,34 @@ AAAA-MM-JJ.
 
 - **Mode Simple / Mode Avancé** (Paramètres › Interface). Le Mode Simple,
   par défaut, n'affiche que l'essentiel : l'aperçu à côté du texte de la
-  fiche est masqué (il reste à un clic).
+  fiche est masqué (il reste à un clic), pas de champs personnalisés, de
+  types de relation sur mesure ni de précision de relation, pas de
+  dispositions, halos, curseur d'époque ni réglages dans le graphe. Les
+  mots changent aussi : « univers » en Mode Simple, « coffre » en Mode
+  Avancé.
+- **Créer mon univers en 3 étapes** : nom, genre (fantasy, science-fiction,
+  historique…), premier personnage. Les options (description, modèle,
+  couverture, emplacement) sont rangées sous « Plus d'options ». Le genre
+  est enregistré dans `config.json`.
+- **Aide intégrée** : une bulle au premier usage de chaque outil (« Compris »
+  la masque pour toujours), F1 ou menu « ⋮ › Aide » pour l'aide de l'écran,
+  recherche dans l'aide, « Revoir les bulles d'aide » dans les Paramètres.
+- **Annuler / rétablir** (Ctrl+Z, Ctrl+Maj+Z ou Ctrl+Y, et menu « ⋮ ») :
+  création, suppression, déplacement et renommage des fiches. La frappe
+  dans un champ garde son propre Ctrl+Z.
+- **Corbeille de 30 jours** (menu « ⋮ › Corbeille ») : une fiche supprimée
+  y va, sans confirmation, avec « Annuler » dans le message ; restaurer,
+  effacer ou vider la corbeille. Elle est rangée dans
+  `.univers/corbeille/`, hors des sauvegardes et des archives.
+- **Aperçu des liens** : survoler un `[[lien]]` de l'aperçu montre une
+  mini-fiche (type, titre, début du texte) ; appui long sur mobile.
+- Raccourci Ctrl+N : nouvelle fiche.
 
 ### Améliorations
 
+- Écrans vides qui expliquent et proposent une action : aucune fiche,
+  aucun résultat de recherche (« Créer la fiche « … » »), aucun tag,
+  manuscrit vide, graphe vide.
 - Graphe local d'une fiche : profondeur 1 ou 2 au choix, en-tête qui
   passe à la ligne au lieu d'être coupé.
 - Une fiche sans lien montre « Relier à une autre fiche » dans son

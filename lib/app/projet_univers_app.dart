@@ -7,6 +7,7 @@ import 'package:projet_univers/core/routing/routeur_provider.dart';
 import 'package:projet_univers/core/theme/theme_app.dart';
 import 'package:projet_univers/features/parametres/application/preferences_providers.dart';
 import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 
 /// Widget racine : thème, langue et routage.
 class ProjetUniversApp extends ConsumerWidget {
@@ -53,7 +54,10 @@ class ProjetUniversApp extends ConsumerWidget {
           // Dépréciation assumée : pont temporaire (voir ci-dessus).
           // ignore: deprecated_member_use
           child: MaterialUiCompatibilityBridge(
-            child: enfant ?? const SizedBox(),
+            child: PorteeModeInterface(
+              mode: preferences.modeInterface,
+              child: enfant ?? const SizedBox(),
+            ),
           ),
         );
       },

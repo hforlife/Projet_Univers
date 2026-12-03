@@ -1,6 +1,7 @@
 import 'package:projet_univers/core/erreurs/journal_erreurs.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/features/corbeille/data/corbeille_repository.dart';
 import 'package:projet_univers/features/entites/data/entite_repository.dart';
 import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
 import 'package:projet_univers/features/entites/domain/entite.dart';
@@ -70,18 +71,46 @@ class EntiteService {
     }
   }
 
-  /// Supprime le fichier puis retire la fiche de l'index.
-  Future<Result<void>> supprimer(Entite entite) async {
+  /// Corbeille du coffre (`.univers/corbeille/`).
+  CorbeilleRepository get corbeille => CorbeilleRepository(depot.racine);
+
+  /// Met la fiche à la corbeille (30 jours) puis la retire de l'index.
+  /// Renvoie l'élément de corbeille créé, `null` pour une fiche jamais
+  /// enregistrée.
+  Future<Result<ElementCorbeille?>> supprimer(Entite entite) async {
     final String? chemin = entite.chemin;
-    if (chemin == null) return succesVide;
-    final Result<void> r = await depot.supprimer(chemin);
-    if (r case Succes<void>()) {
+    if (chemin == null) return const Succes<ElementCorbeille?>(null);
+    final Result<ElementCorbeille> r = await corbeille.jeter(
+      chemin,
+      titre: entite.titre,
+    );
+    if (r case Succes<ElementCorbeille>()) {
       final String? id = entite.id;
       if (id != null) {
         await _proteger(() => indexeur.retirer(id));
       }
     }
     return r;
+  }
+
+  /// Remet à sa place la fiche [idCorbeille] et la réindexe.
+  Future<Result<Entite>> restaurer(String idCorbeille) async {
+    final Result<String> r = await corbeille.restaurer(idCorbeille);
+    switch (r) {
+      case Succes<String>(:final String valeur):
+        final Result<(Entite, String)> relue = await depot.lire(valeur);
+        switch (relue) {
+          case Succes<(Entite, String)>(
+            valeur: (final Entite e, final String t),
+          ):
+            await _indexer(e, t);
+            return Succes<Entite>(e);
+          case Echec<(Entite, String)>(:final Failure failure):
+            return Echec<Entite>(failure);
+        }
+      case Echec<String>(:final Failure failure):
+        return Echec<Entite>(failure);
+    }
   }
 
   /// Déplace la fiche dans [dossier] et met l'index à jour.

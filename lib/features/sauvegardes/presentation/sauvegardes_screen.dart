@@ -9,6 +9,7 @@ import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/widgets/etat_vide.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
 import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:projet_univers/features/sauvegardes/application/sauvegardes_providers.dart';
 import 'package:projet_univers/features/sauvegardes/domain/sauvegarde.dart';
 
@@ -52,7 +53,10 @@ class _SauvegardesScreenState extends ConsumerState<SauvegardesScreen> {
     final bool ok = await DialoguesFiche.confirmer(
       context,
       titre: l10n.sauvegardeRestaurerTitre,
-      message: l10n.sauvegardeRestaurerMessage(date),
+      message: l10n.sauvegardeRestaurerMessage(
+        date,
+        PorteeModeInterface.code(context),
+      ),
       action: l10n.sauvegardeRestaurer,
     );
     if (!ok || !mounted) return;
@@ -114,7 +118,10 @@ class _SauvegardesScreenState extends ConsumerState<SauvegardesScreen> {
             padding: const EdgeInsets.all(Espacements.m),
             children: <Widget>[
               Text(
-                l10n.sauvegardesExplication(sauvegardesConservees),
+                l10n.sauvegardesExplication(
+                  sauvegardesConservees,
+                  PorteeModeInterface.code(context),
+                ),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -124,7 +131,9 @@ class _SauvegardesScreenState extends ConsumerState<SauvegardesScreen> {
                 EtatVide(
                   icone: Icons.history_outlined,
                   titre: l10n.sauvegardesAucune,
-                  detail: l10n.sauvegardesAucuneDetail,
+                  detail: l10n.sauvegardesAucuneDetail(
+                    PorteeModeInterface.code(context),
+                  ),
                 )
               else
                 for (final Sauvegarde s in liste)

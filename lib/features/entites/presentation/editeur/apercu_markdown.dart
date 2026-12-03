@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -10,13 +12,17 @@ import 'package:projet_univers/core/theme/style_univers.dart';
 /// lien vers une fiche absente a un style distinct (rouge, pointillé).
 ///
 /// L'aperçu ne modifie jamais le texte : il ne fait que l'afficher.
-class ApercuMarkdown extends StatelessWidget {
+class ApercuMarkdown extends StatefulWidget {
   const new({
     required this.texte,
     required this.existe,
     required this.surLien,
+    this.apercuLien,
     super.key,
   });
+
+  /// Durée d'appui qui ouvre l'aperçu d'un lien (mobile).
+  static const Duration dureeAppuiLong = Duration(milliseconds: 500);
 
   final String texte;
 
@@ -25,6 +31,10 @@ class ApercuMarkdown extends StatelessWidget {
 
   /// Clic sur un wikilink (nom de la fiche visée).
   final ValueChanged<String> surLien;
+
+  /// Mini-fiche montrée au survol d'un lien (appui long sur mobile) ;
+  /// `null` : pas d'aperçu.
+  final Widget Function(String nom)? apercuLien;
 
   /// Feuille de style « livre » : titres en serif et en capitales
   /// gravées, texte justifié, citations en carnet manuscrit.
@@ -80,9 +90,112 @@ class ApercuMarkdown extends StatelessWidget {
   }
 
   @override
+  State<ApercuMarkdown> createState() => _ApercuMarkdownState();
+}
+
+class _ApercuMarkdownState extends State<ApercuMarkdown> {
+  OverlayEntry? _entree;
+  Timer? _minuteurAppui;
+
+  /// Aperçu ouvert par un appui long : il reste jusqu'au prochain toucher.
+  bool _parAppui = false;
+
+  @override
+  void dispose() {
+    _minuteurAppui?.cancel();
+    _fermer();
+    super.dispose();
+  }
+
+  void _fermer() {
+    _entree?.remove();
+    _entree = null;
+    _parAppui = false;
+  }
+
+  void _montrer(String cible, Offset global, {required bool parAppui}) {
+    final Widget Function(String nom)? construire = widget.apercuLien;
+    final OverlayState? overlay = Overlay.maybeOf(context);
+    if (construire == null || overlay == null || !mounted) return;
+    _fermer();
+    _parAppui = parAppui;
+    final RenderBox boite = overlay.context.findRenderObject()! as RenderBox;
+    final Offset local = boite.globalToLocal(global);
+    final Size taille = boite.size;
+    // Sous le pointeur, ou au-dessus s'il est trop bas.
+    const double largeur = 330;
+    const double hauteur = 220;
+    final double gauche = (local.dx - 24).clamp(
+      Espacements.s,
+      (taille.width - largeur).clamp(Espacements.s, double.infinity),
+    );
+    final bool dessous = local.dy + 20 + hauteur < taille.height;
+    _entree = OverlayEntry(
+      builder: (BuildContext _) => Stack(
+        children: <Widget>[
+          if (parAppui)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _fermer,
+              ),
+            ),
+          Positioned(
+            left: gauche,
+            top: dessous ? local.dy + 20 : null,
+            bottom: dessous ? null : taille.height - local.dy + 12,
+            child: IgnorePointer(
+              ignoring: !parAppui,
+              child: GestureDetector(
+                onTap: () {
+                  _fermer();
+                  widget.surLien(cible);
+                },
+                child: construire(cible),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    overlay.insert(_entree!);
+  }
+
+  void _survol(String cible, Offset global) =>
+      _montrer(cible, global, parAppui: false);
+
+  void _finSurvol() {
+    if (!_parAppui) _fermer();
+  }
+
+  void _appuiDebut(String cible, Offset global) {
+    _minuteurAppui?.cancel();
+    _minuteurAppui = Timer(
+      ApercuMarkdown.dureeAppuiLong,
+      () => _montrer(cible, global, parAppui: true),
+    );
+  }
+
+  void _appuiFin(String cible) {
+    final Timer? t = _minuteurAppui;
+    _minuteurAppui = null;
+    if (t != null && t.isActive) {
+      t.cancel();
+      _fermer();
+      widget.surLien(cible);
+    }
+    // Sinon l'aperçu vient de s'ouvrir par l'appui long : il reste.
+  }
+
+  void _appuiAnnule() {
+    _minuteurAppui?.cancel();
+    _minuteurAppui = null;
+  }
+
+  @override
   Widget build(BuildContext context) => Markdown(
-    data: texte,
-    styleSheet: feuille(context),
+    data: widget.texte,
+    styleSheet: ApercuMarkdown.feuille(context),
     padding: const EdgeInsets.fromLTRB(
       Espacements.xl,
       Espacements.l,
@@ -94,8 +207,13 @@ class ApercuMarkdown extends StatelessWidget {
     builders: <String, MarkdownElementBuilder>{
       SyntaxeWikilien.balise: ConstructeurWikilien(
         couleurs: Theme.of(context).colorScheme,
-        existe: existe,
-        surLien: surLien,
+        existe: widget.existe,
+        surLien: widget.surLien,
+        surSurvol: widget.apercuLien == null ? null : _survol,
+        surFinSurvol: _finSurvol,
+        surAppuiDebut: widget.apercuLien == null ? null : _appuiDebut,
+        surAppuiFin: _appuiFin,
+        surAppuiAnnule: _appuiAnnule,
       ),
     },
   );
@@ -125,12 +243,34 @@ class SyntaxeWikilien extends md.InlineSyntax {
 }
 
 /// Rendu d'un élément `wikilink`.
+///
+/// (Les reconnaisseurs sont recréés à chaque construction de l'aperçu,
+/// comme ceux des liens de flutter_markdown.)
 class ConstructeurWikilien extends MarkdownElementBuilder {
-  new({required this.couleurs, required this.existe, required this.surLien});
+  new({
+    required this.couleurs,
+    required this.existe,
+    required this.surLien,
+    this.surSurvol,
+    this.surFinSurvol,
+    this.surAppuiDebut,
+    this.surAppuiFin,
+    this.surAppuiAnnule,
+  });
 
   final ColorScheme couleurs;
   final bool Function(String nom) existe;
   final ValueChanged<String> surLien;
+
+  /// Pointeur sur le lien (aperçu au survol).
+  final void Function(String cible, Offset global)? surSurvol;
+  final VoidCallback? surFinSurvol;
+
+  /// Appui : un appui long ouvre l'aperçu, un appui court le lien. Sans
+  /// [surAppuiDebut], un appui ouvre simplement le lien.
+  final void Function(String cible, Offset global)? surAppuiDebut;
+  final ValueChanged<String>? surAppuiFin;
+  final VoidCallback? surAppuiAnnule;
 
   @override
   Widget? visitElementAfterWithContext(
@@ -158,8 +298,27 @@ class ConstructeurWikilien extends MarkdownElementBuilder {
           decorationStyle: TextDecorationStyle.dashed,
           decorationColor: couleurs.error,
         ),
-        recognizer: TapGestureRecognizer()..onTap = () => surLien(cible),
+        recognizer: _reconnaisseur(cible),
+        onEnter: switch (surSurvol) {
+          final void Function(String, Offset) f => (PointerEnterEvent e) => f(
+            cible,
+            e.position,
+          ),
+          null => null,
+        },
+        onExit: (PointerExitEvent _) => surFinSurvol?.call(),
       ),
     );
+  }
+
+  TapGestureRecognizer _reconnaisseur(String cible) {
+    final void Function(String, Offset)? debut = surAppuiDebut;
+    if (debut == null) {
+      return TapGestureRecognizer()..onTap = () => surLien(cible);
+    }
+    return TapGestureRecognizer()
+      ..onTapDown = ((TapDownDetails d) => debut(cible, d.globalPosition))
+      ..onTapUp = ((TapUpDetails _) => surAppuiFin?.call(cible))
+      ..onTapCancel = (() => surAppuiAnnule?.call());
   }
 }

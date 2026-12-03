@@ -33,6 +33,7 @@ void main() {
     description: 'Description',
     modele: ModeleDepart.monUnivers,
     imageCouverture: null,
+    genre: null,
   );
 
   group('CoffreService', () {

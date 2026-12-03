@@ -45,16 +45,16 @@ void main() {
 
   Set<String> paires(GrapheDonnees g) => <String>{
     for (final AreteGraphe a in g.aretes)
-      (<String>[g.noeuds[a.source].id, g.noeuds[a.cible].id]..sort()).join(
-            '-',
-          ) +
+      (<String>[
+            g.noeuds[a.source].id,
+            g.noeuds[a.cible].id,
+          ]..sort()).join('-') +
           (a.genre == GenreArete.relation ? ':${a.typeRelation}' : ''),
   };
 
   test('profondeur 1 : la fiche et ses voisines directes', () async {
-    final GrapheDonnees g = await GrapheRepository(
-      index,
-    ).chargerVoisinage('a', profondeur: 1);
+    final GrapheDonnees g = await GrapheRepository(index)
+        .chargerVoisinage('a', profondeur: 1);
     expect(ids(g), <String>{'a', 'b', 'c'});
     expect(paires(g), <String>{'a-b', 'a-c', 'a-c:allie_de'});
     // Les deux liens c → a : une seule arête (comme le graphe complet).
@@ -63,8 +63,10 @@ void main() {
           .singleWhere(
             (AreteGraphe a) =>
                 a.genre == GenreArete.lien &&
-                <String>{g.noeuds[a.source].id, g.noeuds[a.cible].id}
-                    .contains('c'),
+                <String>{
+                  g.noeuds[a.source].id,
+                  g.noeuds[a.cible].id,
+                }.contains('c'),
           )
           .poids,
       1,
@@ -72,19 +74,16 @@ void main() {
   });
 
   test('profondeur 2 : plus les voisines des voisines, pas au-delà', () async {
-    final GrapheDonnees g = await GrapheRepository(
-      index,
-    ).chargerVoisinage('a');
+    final GrapheDonnees g = await GrapheRepository(index).chargerVoisinage('a');
     expect(ids(g), <String>{'a', 'b', 'c', 'd'});
     expect(paires(g), contains('b-d'));
     expect(ids(g), isNot(contains('e')));
   });
 
   test('fiche isolée ou inconnue', () async {
-    expect(
-      ids(await GrapheRepository(index).chargerVoisinage('f')),
-      <String>{'f'},
-    );
+    expect(ids(await GrapheRepository(index).chargerVoisinage('f')), <String>{
+      'f',
+    });
     expect(
       (await GrapheRepository(index).chargerVoisinage('zz')).noeuds,
       isEmpty,

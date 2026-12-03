@@ -13,12 +13,15 @@ import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/core/widgets/etat_vide.dart';
+import 'package:projet_univers/features/aide/domain/sujet_aide.dart';
+import 'package:projet_univers/features/aide/presentation/aide.dart';
 import 'package:projet_univers/features/calendriers/presentation/chronologie_vue.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
 import 'package:projet_univers/features/coffres/domain/coffre.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
+import 'package:projet_univers/features/corbeille/application/corbeille_providers.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/data/indexeur_fiches.dart';
@@ -32,6 +35,10 @@ import 'package:projet_univers/features/espace/presentation/coque_espace.dart';
 import 'package:projet_univers/features/espace/presentation/explorateur_vue.dart';
 import 'package:projet_univers/features/espace/presentation/palette_commandes.dart';
 import 'package:projet_univers/features/graphe/presentation/graphe_vue.dart';
+import 'package:projet_univers/features/historique/application/historique.dart';
+import 'package:projet_univers/features/historique/domain/commande.dart';
+import 'package:projet_univers/features/historique/presentation/actions_historique.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:projet_univers/features/recherche/presentation/recherche_vue.dart';
 import 'package:projet_univers/features/sauvegardes/application/sauvegardes_providers.dart';
 import 'package:projet_univers/features/tags/presentation/arbre_tags_vue.dart';
@@ -126,12 +133,17 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
           lancer: () => unawaited(_reconstruireIndex()),
         ),
         ActionPalette(
+          libelle: l10n.aideTitre,
+          icone: Icons.help_outline,
+          lancer: _aide,
+        ),
+        ActionPalette(
           libelle: l10n.actionParametres,
           icone: Icons.settings_outlined,
           lancer: () => unawaited(context.push(RouteApp.parametres.chemin)),
         ),
         ActionPalette(
-          libelle: l10n.espaceFermer,
+          libelle: l10n.espaceFermer(PorteeModeInterface.code(context)),
           icone: Icons.logout,
           lancer: () => unawaited(_fermerCoffre()),
         ),
@@ -201,7 +213,35 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     }
   }
 
-  Widget _vueSection(Coffre coffre) => switch (_section) {
+  /// Sujet d'aide de la section [s].
+  static SujetAide sujetSection(SectionEspace s) => switch (s) {
+    SectionEspace.fiches => SujetAide.fiches,
+    SectionEspace.recherche => SujetAide.recherche,
+    SectionEspace.tags => SujetAide.tags,
+    SectionEspace.graphe => SujetAide.graphe,
+    SectionEspace.toiles => SujetAide.toiles,
+    SectionEspace.chronologie => SujetAide.chronologie,
+    SectionEspace.manuscrit => SujetAide.manuscrit,
+  };
+
+  /// Aide de ce qui est affiché : la fiche de l'onglet actif, sinon la
+  /// section.
+  void _aide() => unawaited(
+    ouvrirAide(
+      context,
+      sujet: ref.read(ongletsProvider).actif != null
+          ? SujetAide.fiche
+          : sujetSection(_section),
+    ),
+  );
+
+  Widget _vueSection(Coffre coffre) => BulleAide(
+    key: ValueKey<SectionEspace>(_section),
+    sujet: sujetSection(_section),
+    child: _vueSectionSeule(coffre),
+  );
+
+  Widget _vueSectionSeule(Coffre coffre) => switch (_section) {
     SectionEspace.fiches => ExplorateurVue(
       key: const PageStorageKey<String>('section.fiches'),
       entete: _EnteteCoffre(coffre: coffre),
@@ -232,7 +272,23 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
         title: Text(texte),
       ),
     );
+    final EtatHistorique historique = ref.read(historiqueProvider);
+    final Commande? aAnnuler = historique.prochaineAAnnuler;
+    final Commande? aRetablir = historique.prochaineARetablir;
     return <PopupMenuEntry<VoidCallback>>[
+      if (aAnnuler != null)
+        item(
+          Icons.undo,
+          l10n.historiqueAnnulerAction(aAnnuler.libelle(l10n)),
+          () => unawaited(ActionsHistorique.annuler(context)),
+        ),
+      if (aRetablir != null)
+        item(
+          Icons.redo,
+          l10n.historiqueRetablirAction(aRetablir.libelle(l10n)),
+          () => unawaited(ActionsHistorique.retablir(context)),
+        ),
+      if (aAnnuler != null || aRetablir != null) const PopupMenuDivider(),
       item(
         Icons.manage_search,
         l10n.sectionRecherche,
@@ -255,6 +311,11 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
         () => unawaited(context.push(RouteApp.sauvegardes.chemin)),
       ),
       item(
+        Icons.delete_outline,
+        l10n.corbeilleTitre,
+        () => unawaited(context.push(RouteApp.corbeille.chemin)),
+      ),
+      item(
         Icons.refresh,
         l10n.espaceReconstruireIndex,
         () => unawaited(_reconstruireIndex()),
@@ -264,8 +325,13 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
         l10n.actionParametres,
         () => unawaited(context.push(RouteApp.parametres.chemin)),
       ),
+      item(Icons.help_outline, l10n.aideOuvrir, _aide),
       const PopupMenuDivider(),
-      item(Icons.logout, l10n.espaceFermer, () => unawaited(_fermerCoffre())),
+      item(
+        Icons.logout,
+        l10n.espaceFermer(PorteeModeInterface.code(context)),
+        () => unawaited(_fermerCoffre()),
+      ),
     ];
   }
 
@@ -279,8 +345,10 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
         appBar: AppBar(title: Text(l10n.espaceTitre)),
         body: EtatVide(
           icone: Icons.inventory_2_outlined,
-          titre: l10n.espaceAucunCoffre,
-          detail: l10n.espaceAucunCoffreDetail,
+          titre: l10n.espaceAucunCoffre(PorteeModeInterface.code(context)),
+          detail: l10n.espaceAucunCoffreDetail(
+            PorteeModeInterface.code(context),
+          ),
           action: FilledButton.tonal(
             onPressed: () => context.go(RouteApp.accueil.chemin),
             child: Text(l10n.actionRetourAccueil),
@@ -294,7 +362,10 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     // Tant que l'espace est affiché : réindexation des fichiers modifiés
     // hors de l'appli, et sauvegardes automatiques.
     ref.listen(changementsExternesProvider, (_, _) {});
-    ref.watch(sauvegardeAutomatiqueProvider);
+    ref
+      ..watch(sauvegardeAutomatiqueProvider)
+      // Fiches de plus de 30 jours effacées de la corbeille.
+      ..watch(purgeCorbeilleProvider);
     final double largeur = MediaQuery.sizeOf(context).width;
     final bool grand = largeur >= ActionsFiches.largeurOnglets;
     final SectionEspace? sectionRail = RailEspace.principales.contains(_section)
@@ -315,7 +386,9 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
               menuCoffre: <PopupMenuEntry<VoidCallback>>[
                 PopupMenuItem<VoidCallback>(
                   value: () => unawaited(_fermerCoffre()),
-                  child: Text(l10n.coffreChanger),
+                  child: Text(
+                    l10n.coffreChanger(PorteeModeInterface.code(context)),
+                  ),
                 ),
                 PopupMenuItem<VoidCallback>(
                   value: () => unawaited(_exporter(coffre)),
@@ -362,10 +435,13 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
                               children: <Widget>[
                                 _vueSection(coffre),
                                 for (final String c in onglets.chemins)
-                                  FicheScreen(
+                                  BulleAide(
                                     key: ValueKey<String>('onglet-$c'),
-                                    chemin: c,
-                                    enOnglet: true,
+                                    sujet: SujetAide.fiche,
+                                    child: FicheScreen(
+                                      chemin: c,
+                                      enOnglet: true,
+                                    ),
                                   ),
                               ],
                             ),
@@ -441,12 +517,51 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
       );
     }
 
+    return Shortcuts(
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.keyZ, control: true):
+            IntentionHistorique.annuler,
+        SingleActivator(LogicalKeyboardKey.keyZ, meta: true):
+            IntentionHistorique.annuler,
+        SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true):
+            IntentionHistorique.retablir,
+        SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true):
+            IntentionHistorique.retablir,
+        SingleActivator(LogicalKeyboardKey.keyY, control: true):
+            IntentionHistorique.retablir,
+      },
+      child: Actions(
+        actions: <Type, Action<Intent>>{
+          IntentionHistorique: ActionHistorique(
+            (IntentionHistorique i) => unawaited(
+              i.annulation
+                  ? ActionsHistorique.annuler(context)
+                  : ActionsHistorique.retablir(context),
+            ),
+          ),
+        },
+        child: _raccourcis(l10n, coffre, onglets, contenu),
+      ),
+    );
+  }
+
+  Widget _raccourcis(
+    AppLocalizations l10n,
+    Coffre coffre,
+    EtatOnglets onglets,
+    Widget contenu,
+  ) {
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
         const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
             unawaited(_palette(l10n, coffre)),
         const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
             unawaited(_palette(l10n, coffre)),
+        const SingleActivator(LogicalKeyboardKey.f1): _aide,
+        const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
+            unawaited(ActionsFiches.creer(context, ref)),
+        const SingleActivator(LogicalKeyboardKey.keyN, meta: true): () =>
+            unawaited(ActionsFiches.creer(context, ref)),
         const SingleActivator(LogicalKeyboardKey.keyW, control: true): () {
           final String? actif = onglets.actif;
           if (actif != null) ref.read(ongletsProvider.notifier).fermer(actif);

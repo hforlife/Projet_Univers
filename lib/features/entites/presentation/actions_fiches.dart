@@ -19,6 +19,8 @@ import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
+import 'package:projet_univers/features/historique/domain/commande.dart';
+import 'package:projet_univers/features/historique/presentation/actions_historique.dart';
 import 'package:projet_univers/features/toiles/domain/toile.dart';
 import 'package:projet_univers/features/toiles/presentation/toiles_vue.dart';
 
@@ -109,6 +111,10 @@ abstract final class ActionsFiches {
     if (!context.mounted) return;
     switch (r) {
       case Succes<Entite>(:final Entite valeur):
+        ActionsHistorique.enregistrer(
+          ref,
+          CommandeCreation(valeur.chemin!, valeur.titre),
+        );
         await ouvrir(context, valeur.chemin!);
       case Echec<Entite>(:final Failure failure):
         afficherEchec(context, failure);
@@ -144,6 +150,10 @@ abstract final class ActionsFiches {
     if (!context.mounted) return;
     switch (r) {
       case Succes<Entite>(:final Entite valeur):
+        ActionsHistorique.enregistrer(
+          ref,
+          CommandeCreation(valeur.chemin!, valeur.titre),
+        );
         await ouvrir(context, valeur.chemin!);
       case Echec<Entite>(:final Failure failure):
         afficherEchec(context, failure);

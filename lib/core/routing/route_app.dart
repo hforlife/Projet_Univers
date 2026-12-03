@@ -8,6 +8,7 @@ enum RouteApp {
   graphe(chemin: '/graphe'),
   toile(chemin: '/toile'),
   sauvegardes(chemin: '/sauvegardes'),
+  corbeille(chemin: '/corbeille'),
   parametres(chemin: '/parametres');
 
   new({required this.chemin});

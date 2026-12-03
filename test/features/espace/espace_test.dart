@@ -7,6 +7,8 @@ import 'package:projet_univers/core/preferences/shared_preferences_provider.dart
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/routing/routeur_provider.dart';
+import 'package:projet_univers/features/aide/domain/sujet_aide.dart';
+import 'package:projet_univers/features/aide/presentation/aide.dart';
 import 'package:projet_univers/features/calendriers/presentation/chronologie_vue.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
@@ -90,10 +92,10 @@ void main() {
   });
   tearDown(() => index.close());
 
-  List<Object> surcharges() => <Object>[
+  List<Object> surcharges({List<ResumeFiche> liste = fiches}) => <Object>[
     entiteServiceProvider.overrideWithValue(service),
     fichesIndexeesProvider.overrideWith(
-      (Ref ref) => Stream<List<ResumeFiche>>.value(fiches),
+      (Ref ref) => Stream<List<ResumeFiche>>.value(liste),
     ),
     dossiersCoffreProvider.overrideWithValue(<String>[
       'Lieux',
@@ -104,7 +106,10 @@ void main() {
   ];
 
   group('Explorateur', () {
-    Future<void> monter(WidgetTester tester) async {
+    Future<void> monter(
+      WidgetTester tester, {
+      List<ResumeFiche> liste = fiches,
+    }) async {
       tester.view.physicalSize = const Size(1000, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -114,7 +119,7 @@ void main() {
         ProviderScope(
           overrides: [
             sharedPreferencesProvider.overrideWithValue(prefs),
-            ...surcharges().cast(),
+            ...surcharges(liste: liste).cast(),
           ],
           child: const MaterialApp(
             locale: Locale('fr'),
@@ -129,6 +134,17 @@ void main() {
       );
       await tester.pumpAndSettle();
     }
+
+    testWidgets('univers sans fiche : état vide et bouton de création', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, liste: const <ResumeFiche>[]);
+      expect(find.byKey(ClesExplorateur.vide), findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, 'Nouvelle fiche'),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('vue par type puis par dossier, filtre', (
       WidgetTester tester,
@@ -170,7 +186,7 @@ void main() {
       await tester.enterText(find.byKey(const Key('explorateur.filtre')), '');
       await tester.tap(find.text('Par dossier'));
       await tester.pumpAndSettle();
-      expect(find.text('Racine du coffre (2)'), findsOneWidget);
+      expect(find.text("Dossier de l'univers (2)"), findsOneWidget);
       expect(find.text('Notes (0)'), findsOneWidget);
     });
 
@@ -270,6 +286,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ArbreTagsVue), findsOneWidget);
       expect(find.text('arc'), findsOneWidget);
+
+      // Bulle de premier usage des tags, puis F1 : l'aide de la section.
+      expect(find.byKey(ClesAide.bulle(SujetAide.tags)), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      expect(find.byKey(ClesAide.centre), findsOneWidget);
+      expect(
+        tester
+            .widget<ExpansionTile>(find.byKey(ClesAide.sujet(SujetAide.tags)))
+            .initiallyExpanded,
+        isTrue,
+      );
+      await tester.tap(find.byTooltip('Fermer l’aide'));
+      await tester.pumpAndSettle();
       // Les flux Drift fermés (chronologie) laissent un minuteur nul.
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(milliseconds: 10));

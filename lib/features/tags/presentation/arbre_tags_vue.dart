@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/widgets/etat_vide.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/resume_fiche.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
 import 'package:projet_univers/features/tags/domain/arbre_tags.dart';
 
@@ -38,7 +40,13 @@ class _ArbreTagsVueState extends ConsumerState<ArbreTagsVue> {
               if (f.tags.any((String t) => ArbreTags.correspond(t, choisi))) f,
           ];
 
-    if (arbre.isEmpty) return Center(child: Text(l10n.tagsAucun));
+    if (arbre.isEmpty) {
+      return EtatVide(
+        icone: Icons.sell_outlined,
+        titre: l10n.tagsAucun(PorteeModeInterface.code(context)),
+        detail: l10n.tagsAucunDetail,
+      );
+    }
 
     Widget noeud(NoeudTag n, int profondeur) {
       final Widget titre = ListTile(

@@ -31,6 +31,7 @@ import 'package:projet_univers/features/graphe/domain/camera_graphe.dart';
 import 'package:projet_univers/features/graphe/domain/dispositions_graphe.dart';
 import 'package:projet_univers/features/graphe/domain/graphe_donnees.dart';
 import 'package:projet_univers/features/graphe/presentation/peintre_graphe.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
 import 'package:projet_univers/features/tags/domain/arbre_tags.dart';
 
@@ -378,10 +379,24 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
                 child: Card(
                   child: Padding(
                     padding: const EdgeInsets.all(Espacements.l),
-                    child: Text(
-                      _local && _centre == null
-                          ? l10n.grapheChoisirCentre
-                          : l10n.grapheVide,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          _local && _centre == null
+                              ? l10n.grapheChoisirCentre
+                              : l10n.grapheVide,
+                        ),
+                        // Aucune fiche du tout : en créer une.
+                        if (base != null && base.noeuds.isEmpty) ...<Widget>[
+                          const SizedBox(height: Espacements.m),
+                          FilledButton.icon(
+                            onPressed: () => ActionsFiches.creer(context, ref),
+                            icon: const Icon(Icons.add),
+                            label: Text(l10n.ficheNouvelle),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
@@ -716,7 +731,8 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
               },
             ),
           if (!large) SizedBox(width: 220, child: _recherche(l10n, base)),
-          _choixDisposition(l10n, large: large),
+          if (PorteeModeInterface.avance(context))
+            _choixDisposition(l10n, large: large),
           if (!large)
             Badge(
               isLabelVisible: !_filtre.estVide,
@@ -728,11 +744,12 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
                     : () => _ouvrirFiltres(l10n, base, registre),
               ),
             ),
-          IconButton(
-            tooltip: l10n.grapheReglages,
-            icon: const Icon(Icons.tune),
-            onPressed: () => _ouvrirReglages(l10n),
-          ),
+          if (PorteeModeInterface.avance(context))
+            IconButton(
+              tooltip: l10n.grapheReglages,
+              icon: const Icon(Icons.tune),
+              onPressed: () => _ouvrirReglages(l10n),
+            ),
           Text(
             l10n.grapheResume(_affiche.noeuds.length, _affiche.aretes.length),
             style: theme.textTheme.bodySmall,
@@ -853,6 +870,8 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
   ) {
     final CatalogueRelations catalogue = ref.watch(catalogueRelationsProvider);
     final StyleUnivers style = StyleUnivers.de(context);
+    // Mode Simple : ni regroupement en halos ni taille selon les liens.
+    final bool avance = PorteeModeInterface.avance(context);
     final Map<String, int> nombres = <String, int>{};
     for (final NoeudGraphe n in base?.noeuds ?? const <NoeudGraphe>[]) {
       nombres[n.type] = (nombres[n.type] ?? 0) + 1;
@@ -1001,18 +1020,20 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
           titre(l10n.grapheAffichage),
           for (final (Key k, bool v, String t, ValueChanged<bool> f)
               in <(Key, bool, String, ValueChanged<bool>)>[
-                (
-                  ClesGraphe.halos,
-                  _halos,
-                  l10n.grapheRegrouper,
-                  (bool v) => setState(() => _halos = v),
-                ),
-                (
-                  ClesGraphe.taille,
-                  _tailleLiens,
-                  l10n.grapheTailleLiens,
-                  (bool v) => setState(() => _tailleLiens = v),
-                ),
+                if (avance)
+                  (
+                    ClesGraphe.halos,
+                    _halos,
+                    l10n.grapheRegrouper,
+                    (bool v) => setState(() => _halos = v),
+                  ),
+                if (avance)
+                  (
+                    ClesGraphe.taille,
+                    _tailleLiens,
+                    l10n.grapheTailleLiens,
+                    (bool v) => setState(() => _tailleLiens = v),
+                  ),
                 (
                   ClesGraphe.toiles,
                   ref.watch(toilesDansGrapheProvider),
@@ -1254,6 +1275,8 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
 
   /// Curseur d'époque : seulement si au moins deux fiches sont datées.
   Widget? _curseurEpoque(AppLocalizations l10n, ThemeData theme) {
+    // Mode Simple : pas de filtre par époque.
+    if (!PorteeModeInterface.avance(context)) return null;
     final List<DateChronologie> dates =
         ref.watch(chronologieProvider).value ?? const <DateChronologie>[];
     if (dates.length < 2) return null;

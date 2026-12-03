@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
+import 'package:projet_univers/features/coffres/domain/genre_univers.dart';
 import 'package:projet_univers/features/coffres/domain/modele_depart.dart';
 
 /// Clés du fichier `.univers/config.json`.
@@ -13,6 +14,7 @@ abstract final class ClesConfig {
   static const String description = 'description';
   static const String couverture = 'couverture';
   static const String modeleDepart = 'modeleDepart';
+  static const String genre = 'genre';
   static const String creeLe = 'creeLe';
   static const String typesPersonnalises = 'typesPersonnalises';
   static const String champsPersonnalises = 'champsPersonnalises';
@@ -27,6 +29,7 @@ abstract final class ClesConfig {
     description,
     couverture,
     modeleDepart,
+    genre,
     creeLe,
     typesPersonnalises,
     champsPersonnalises,
@@ -47,6 +50,7 @@ class ConfigCoffre {
     this.couverture,
     this.versionSchema = versionSchemaActuelle,
     this.modeleDepart,
+    this.genre,
     this.creeLe,
     this.typesPersonnalises = const <Object?>[],
     this.champsPersonnalises = const <String, Object?>{},
@@ -70,6 +74,9 @@ class ConfigCoffre {
 
   final int versionSchema;
   final ModeleDepart? modeleDepart;
+
+  /// Genre choisi à la création (facultatif).
+  final GenreUnivers? genre;
   final DateTime? creeLe;
 
   /// Types personnalisés, en JSON brut : `RegistreTypes` les interprète
@@ -149,6 +156,7 @@ class ConfigCoffre {
     final Object? description = brut[ClesConfig.description];
     final Object? couverture = brut[ClesConfig.couverture];
     final Object? modele = brut[ClesConfig.modeleDepart];
+    final Object? genre = brut[ClesConfig.genre];
 
     return Succes<ConfigCoffre>(
       ConfigCoffre(
@@ -159,6 +167,7 @@ class ConfigCoffre {
             : null,
         versionSchema: version,
         modeleDepart: ModeleDepart.depuisCode(modele is String ? modele : null),
+        genre: GenreUnivers.depuisCode(genre is String ? genre : null),
         creeLe: creeLe is String ? DateTime.tryParse(creeLe)?.toUtc() : null,
         typesPersonnalises: types is List<Object?> ? types : const <Object?>[],
         champsPersonnalises: champs is Map<String, Object?>
@@ -186,6 +195,7 @@ class ConfigCoffre {
     ClesConfig.description: description,
     ClesConfig.couverture: couverture,
     ClesConfig.modeleDepart: modeleDepart?.code,
+    ClesConfig.genre: ?genre?.code,
     ClesConfig.creeLe: creeLe?.toUtc().toIso8601String(),
     ClesConfig.typesPersonnalises: typesPersonnalises,
     ClesConfig.champsPersonnalises: champsPersonnalises,
@@ -211,6 +221,7 @@ class ConfigCoffre {
     couverture: couverture,
     versionSchema: versionSchema,
     modeleDepart: modeleDepart,
+    genre: genre,
     creeLe: creeLe,
     typesPersonnalises: typesPersonnalises ?? this.typesPersonnalises,
     champsPersonnalises: champsPersonnalises ?? this.champsPersonnalises,
@@ -227,6 +238,7 @@ class ConfigCoffre {
       other.couverture == couverture &&
       other.versionSchema == versionSchema &&
       other.modeleDepart == modeleDepart &&
+      other.genre == genre &&
       other.creeLe == creeLe &&
       // Comparaison structurelle via le JSON : listes et maps imbriquées.
       jsonEncode(other.typesPersonnalises) == jsonEncode(typesPersonnalises) &&
@@ -243,6 +255,7 @@ class ConfigCoffre {
     couverture,
     versionSchema,
     modeleDepart,
+    genre,
     creeLe,
     jsonEncode(typesPersonnalises),
     jsonEncode(champsPersonnalises),

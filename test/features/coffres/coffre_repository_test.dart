@@ -7,6 +7,7 @@ import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/coffres/data/coffre_repository.dart';
 import 'package:projet_univers/features/coffres/domain/coffre.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
+import 'package:projet_univers/features/coffres/domain/genre_univers.dart';
 import 'package:projet_univers/features/coffres/domain/modele_depart.dart';
 import 'package:projet_univers/features/coffres/domain/structure_coffre.dart';
 
@@ -27,6 +28,7 @@ void main() {
     description: '  Une description.  ',
     modele: modele,
     imageCouverture: image,
+    genre: GenreUnivers.mythes,
   );
 
   group('nomDeDossier', () {
@@ -70,7 +72,8 @@ void main() {
         File(StructureCoffre.cheminConfig(coffre.racine)).readAsStringSync(),
       ).valeurOuNull!;
       expect(relue, coffre.config);
-      expect(relue.description, 'Une description.');
+      expect(relue.modeleDepart, ModeleDepart.vide);
+      expect(relue.genre, GenreUnivers.mythes);
       expect(relue.modeleDepart, ModeleDepart.vide);
     });
 

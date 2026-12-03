@@ -39,8 +39,7 @@ class IndexNoms {
 
   /// Index de [noms], construit au premier appel puis gardé tant que la
   /// liste (même instance) vit.
-  factory de(List<NomFiche> noms) =>
-      _caches[noms] ??= IndexNoms._(noms);
+  factory de(List<NomFiche> noms) => _caches[noms] ??= IndexNoms._(noms);
 
   static final Expando<IndexNoms> _caches = Expando<IndexNoms>('IndexNoms');
   static final RegExp _extensionMd = RegExp(r'\.md$');

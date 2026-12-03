@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
+import 'package:projet_univers/features/coffres/domain/genre_univers.dart';
 import 'package:projet_univers/features/coffres/domain/modele_depart.dart';
 
 void main() {
@@ -13,6 +14,7 @@ void main() {
       description: 'Un empire de griots et de forgerons.',
       couverture: 'Medias/couverture.png',
       modeleDepart: ModeleDepart.monUnivers,
+      genre: GenreUnivers.fantasy,
       creeLe: DateTime.utc(2026, 11, 27, 10),
       typesPersonnalises: const <Object?>[
         <String, Object?>{'code': 'dynastie', 'libelle': 'Dynastie'},

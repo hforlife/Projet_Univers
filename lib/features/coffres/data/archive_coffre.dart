@@ -19,7 +19,7 @@ class ArchiveCoffre {
 
   /// Fichiers jamais exportés : l'index (reconstructible, et peut-être
   /// en cours d'écriture), les sauvegardes (une archive ne contient pas
-  /// les archives précédentes) et les fichiers temporaires.
+  /// les archives précédentes), la corbeille et les fichiers temporaires.
   static bool estExclu(String cheminRelatifPosix) {
     final String index = p.posix.join(
       StructureCoffre.dossierTechnique,
@@ -28,8 +28,12 @@ class ArchiveCoffre {
     const String sauvegardes =
         '${StructureCoffre.dossierTechnique}/'
         '${StructureCoffre.dossierSauvegardes}/';
+    const String corbeille =
+        '${StructureCoffre.dossierTechnique}/'
+        '${StructureCoffre.dossierCorbeille}/';
     return cheminRelatifPosix.startsWith(index) ||
         cheminRelatifPosix.startsWith(sauvegardes) ||
+        cheminRelatifPosix.startsWith(corbeille) ||
         p.posix
             .split(cheminRelatifPosix)
             .any(

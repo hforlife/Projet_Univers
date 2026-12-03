@@ -16,6 +16,7 @@ import 'package:projet_univers/features/entites/presentation/actions_fiches.dart
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 import 'package:projet_univers/features/espace/domain/section_espace.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'coque_espace.g.dart';
@@ -136,7 +137,7 @@ class BarreHaute extends StatelessWidget {
               ],
               PopupMenuButton<VoidCallback>(
                 key: ClesCoque.coffre,
-                tooltip: l10n.coffreChanger,
+                tooltip: l10n.coffreChanger(PorteeModeInterface.code(context)),
                 onSelected: (VoidCallback a) => a(),
                 itemBuilder: (BuildContext _) => menuCoffre,
                 child: Container(

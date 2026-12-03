@@ -23,8 +23,8 @@ void main() {
 
       expect(find.byType(AccueilScreen), findsOneWidget);
       expect(find.text('Projet Univers'), findsOneWidget);
-      expect(find.text('Créer un coffre'), findsOneWidget);
-      expect(find.text('Ouvrir un coffre'), findsOneWidget);
+      expect(find.text('Créer mon univers'), findsOneWidget);
+      expect(find.text('Ouvrir un univers'), findsOneWidget);
       expect(find.text('Système de pouvoir'), findsOneWidget);
       for (final TypeEntite type in TypeEntite.values) {
         expect(find.byKey(ValueKey<TypeEntite>(type)), findsOneWidget);
@@ -43,9 +43,9 @@ void main() {
     ) async {
       await monterApp(tester);
       for (final String libelle in <String>[
-        'Créer un coffre',
-        'Ouvrir un coffre',
-        'Importer un coffre (.zip)',
+        'Créer mon univers',
+        'Ouvrir un univers',
+        'Importer un univers (.zip)',
       ]) {
         final ButtonStyleButton bouton = tester.widget<ButtonStyleButton>(
           find.ancestor(
@@ -95,7 +95,7 @@ void main() {
       conteneur.read(routeurProvider).go(RouteApp.espace.chemin);
       await tester.pumpAndSettle();
       expect(find.byType(EspaceScreen), findsOneWidget);
-      expect(find.text('Aucun coffre ouvert'), findsOneWidget);
+      expect(find.text('Aucun univers ouvert'), findsOneWidget);
     });
 
     testWidgets('une route inconnue affiche « Page introuvable »', (
@@ -121,6 +121,7 @@ void main() {
         '/graphe',
         '/toile',
         '/sauvegardes',
+        '/corbeille',
         '/parametres',
       ]);
     });

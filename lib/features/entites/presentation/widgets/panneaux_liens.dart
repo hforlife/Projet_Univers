@@ -13,6 +13,7 @@ import 'package:projet_univers/features/entites/application/entites_providers.da
 import 'package:projet_univers/features/entites/domain/relation.dart';
 import 'package:projet_univers/features/entites/domain/retroliens.dart';
 import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 
 /// Libellé traduit d'un type de relation.
 String libelleRelation(
@@ -145,6 +146,8 @@ class _DialogueRelationState extends ConsumerState<_DialogueRelation> {
           in ref.watch(nomsFichesProvider).value ?? const <NomFiche>[])
         n.titre,
     }.toList()..sort();
+    // Mode Simple : les types existants suffisent, sans précision.
+    final bool avance = PorteeModeInterface.avance(context);
 
     return AlertDialog(
       title: Text(l10n.relationsAjouter),
@@ -162,10 +165,11 @@ class _DialogueRelationState extends ConsumerState<_DialogueRelation> {
                     value: t.code,
                     child: Text(libelleRelation(l10n, catalogue, t.code)),
                   ),
-                DropdownMenuItem<String>(
-                  value: _nouveau,
-                  child: Text(l10n.relationsNouveauType),
-                ),
+                if (avance)
+                  DropdownMenuItem<String>(
+                    value: _nouveau,
+                    child: Text(l10n.relationsNouveauType),
+                  ),
               ],
               validator: (String? v) =>
                   v == null || v == _nouveau ? l10n.relationsType : null,
@@ -204,11 +208,13 @@ class _DialogueRelationState extends ConsumerState<_DialogueRelation> {
                         (v ?? '').trim().isEmpty ? l10n.relationsCible : null,
                   ),
             ),
-            const SizedBox(height: Espacements.m),
-            TextFormField(
-              controller: _precision,
-              decoration: InputDecoration(labelText: l10n.relationsPrecision),
-            ),
+            if (avance) ...<Widget>[
+              const SizedBox(height: Espacements.m),
+              TextFormField(
+                controller: _precision,
+                decoration: InputDecoration(labelText: l10n.relationsPrecision),
+              ),
+            ],
           ],
         ),
       ),

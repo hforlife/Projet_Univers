@@ -9,6 +9,7 @@ import 'package:projet_univers/core/domain/type_entite.dart';
 ///   .univers/config.json
 ///   .univers/index.sqlite
 ///   .univers/sauvegardes/
+///   .univers/corbeille/
 ///   Personnages/ Lieux/ … Notes/ Chapitres/ Toiles/ Medias/
 /// ```
 abstract final class StructureCoffre {
@@ -18,6 +19,9 @@ abstract final class StructureCoffre {
   static const String fichierConfig = 'config.json';
   static const String fichierIndex = 'index.sqlite';
   static const String dossierSauvegardes = 'sauvegardes';
+
+  /// Fiches supprimées, gardées 30 jours (`.univers/corbeille/`).
+  static const String dossierCorbeille = 'corbeille';
 
   static const String dossierChapitres = 'Chapitres';
   static const String dossierMedias = 'Medias';

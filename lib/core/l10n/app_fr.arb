@@ -4,17 +4,373 @@
   "@appTitre": {
     "description": "Nom de l'application (provisoire)."
   },
+  "aideTitre": "Aide",
+  "@aideTitre": {
+    "description": "Titre du centre d'aide."
+  },
+  "aideOuvrir": "Aide (F1)",
+  "@aideOuvrir": {
+    "description": "Infobulle et menu : ouvrir l'aide."
+  },
+  "aideChercher": "Chercher dans l’aide",
+  "@aideChercher": {
+    "description": "Champ de recherche du centre d'aide."
+  },
+  "aideAucun": "Aucun sujet ne correspond. Essaie un autre mot.",
+  "@aideAucun": {
+    "description": "Recherche dans l'aide sans résultat."
+  },
+  "aideCompris": "Compris",
+  "@aideCompris": {
+    "description": "Bouton qui ferme une bulle d'aide pour de bon."
+  },
+  "aideEnSavoirPlus": "En savoir plus",
+  "@aideEnSavoirPlus": {
+    "description": "Bouton d'une bulle d'aide : ouvre l'aide à ce sujet."
+  },
+  "aideFermer": "Fermer l’aide",
+  "@aideFermer": {
+    "description": "Bouton de fermeture du centre d'aide."
+  },
+  "aideRevoirBulles": "Revoir les bulles d’aide",
+  "@aideRevoirBulles": {
+    "description": "Paramètres : réafficher toutes les bulles d'aide."
+  },
+  "aideBullesRevues": "Les bulles d’aide réapparaîtront.",
+  "@aideBullesRevues": {
+    "description": "Confirmation après « Revoir les bulles d'aide »."
+  },
+  "aideFichesTitre": "Les fiches",
+  "@aideFichesTitre": {
+    "description": "Centre d'aide : aideFichesTitre."
+  },
+  "aideFichesBulle": "Chaque personnage, lieu ou événement de ton univers est une fiche. Crée-en une avec « Nouvelle fiche ».",
+  "@aideFichesBulle": {
+    "description": "Centre d'aide : aideFichesBulle."
+  },
+  "aideFichesTexte": "Une fiche décrit un élément de ton univers : personnage, lieu, faction, objet, événement… Choisis son type à la création, donne-lui un titre, puis écris librement. Les fiches sont rangées par type ; la barre de couleurs en haut filtre la liste. Chaque fiche est un simple fichier texte (Markdown) que tu peux aussi ouvrir dans Obsidian.",
+  "@aideFichesTexte": {
+    "description": "Centre d'aide : aideFichesTexte."
+  },
+  "aideFicheTitre": "Écrire une fiche",
+  "@aideFicheTitre": {
+    "description": "Centre d'aide : aideFicheTitre."
+  },
+  "aideFicheBulle": "Écris librement : tout est enregistré tout seul. Tape [[ pour relier une autre fiche.",
+  "@aideFicheBulle": {
+    "description": "Centre d'aide : aideFicheBulle."
+  },
+  "aideFicheTexte": "Le texte s’enregistre automatiquement deux secondes après ta dernière frappe. L’onglet « Fiche » rassemble les informations utiles (statut, âge, lieu…) ; « Compléter » t’y emmène. Pour relier une fiche à une autre, écris son nom entre doubles crochets : [[Niani]]. Le lien apparaît dans le graphe et dans les rétroliens de l’autre fiche.",
+  "@aideFicheTexte": {
+    "description": "Centre d'aide : aideFicheTexte."
+  },
+  "aideLiensTitre": "Relier les fiches",
+  "@aideLiensTitre": {
+    "description": "Centre d'aide : aideLiensTitre."
+  },
+  "aideLiensTexte": "Deux façons de relier : un lien [[Nom]] dans le texte, ou une relation (« membre de », « allié de »…) avec « Relier à une autre fiche ». Si la fiche n’existe pas encore, le lien reste en attente et se répare dès que tu la crées. Les rétroliens montrent qui cite la fiche ouverte.",
+  "@aideLiensTexte": {
+    "description": "Centre d'aide : aideLiensTexte."
+  },
+  "aideRechercheTitre": "Rechercher",
+  "@aideRechercheTitre": {
+    "description": "Centre d'aide : aideRechercheTitre."
+  },
+  "aideRechercheBulle": "Cherche un mot dans toutes tes fiches, même sans accents. Ctrl+K ouvre la recherche rapide partout.",
+  "@aideRechercheBulle": {
+    "description": "Centre d'aide : aideRechercheBulle."
+  },
+  "aideRechercheTexte": "La recherche lit les titres, le texte et les informations de toutes les fiches. « evenement » trouve « Événement ». Des guillemets cherchent une expression exacte. Ctrl+K (Cmd+K sur Mac) ouvre la palette : tape le début d’un nom pour ouvrir une fiche ou lancer une action.",
+  "@aideRechercheTexte": {
+    "description": "Centre d'aide : aideRechercheTexte."
+  },
+  "aideTagsTitre": "Les tags",
+  "@aideTagsTitre": {
+    "description": "Centre d'aide : aideTagsTitre."
+  },
+  "aideTagsBulle": "Les tags classent tes fiches en arbre : magie/feu range « feu » sous « magie ».",
+  "@aideTagsBulle": {
+    "description": "Centre d'aide : aideTagsBulle."
+  },
+  "aideTagsTexte": "Ajoute des tags dans l’onglet « Fiche ». Une barre oblique crée une branche : arc/guerre se range sous « arc ». Touche un tag pour voir toutes les fiches qui le portent, y compris celles de ses branches.",
+  "@aideTagsTexte": {
+    "description": "Centre d'aide : aideTagsTexte."
+  },
+  "aideGrapheTitre": "Le graphe",
+  "@aideGrapheTitre": {
+    "description": "Centre d'aide : aideGrapheTitre."
+  },
+  "aideGrapheBulle": "Chaque point est une fiche, chaque trait un lien. Double-clique sur un point pour ouvrir la fiche.",
+  "@aideGrapheBulle": {
+    "description": "Centre d'aide : aideGrapheBulle."
+  },
+  "aideGrapheTexte": "Le graphe dessine les liens entre tes fiches. Fais glisser pour te déplacer, molette ou pincement pour zoomer. « Local » montre seulement les voisins d’une fiche. Décoche un type ou une relation pour l’enlever du dessin. En Mode Avancé : dispositions (radiale, hiérarchie, par faction), halos de faction et curseur d’époque.",
+  "@aideGrapheTexte": {
+    "description": "Centre d'aide : aideGrapheTexte."
+  },
+  "aideToilesTitre": "Les toiles",
+  "@aideToilesTitre": {
+    "description": "Centre d'aide : aideToilesTitre."
+  },
+  "aideToilesBulle": "Une toile est un tableau blanc : pose des fiches, des notes et des flèches pour réfléchir.",
+  "@aideToilesBulle": {
+    "description": "Centre d'aide : aideToilesBulle."
+  },
+  "aideToilesTexte": "Sur une toile, ajoute des cartes de fiche, des notes, des groupes et des flèches. Fais glisser pour déplacer, Suppr pour effacer, Ctrl+Z pour annuler. Les toiles sont au format .canvas d’Obsidian.",
+  "@aideToilesTexte": {
+    "description": "Centre d'aide : aideToilesTexte."
+  },
+  "aideChronologieTitre": "La chronologie",
+  "@aideChronologieTitre": {
+    "description": "Centre d'aide : aideChronologieTitre."
+  },
+  "aideChronologieBulle": "Les dates de tes fiches s’alignent ici, dans l’ordre. Donne une date de début à un événement pour le voir.",
+  "@aideChronologieBulle": {
+    "description": "Centre d'aide : aideChronologieBulle."
+  },
+  "aideChronologieTexte": "La chronologie range les fiches datées : début et fin des événements, naissance et mort des personnages. Tu peux créer tes propres calendriers (années, mois, ères) ; les dates de calendriers différents s’affichent ensemble, dans le bon ordre.",
+  "@aideChronologieTexte": {
+    "description": "Centre d'aide : aideChronologieTexte."
+  },
+  "aideManuscritTitre": "Le manuscrit",
+  "@aideManuscritTitre": {
+    "description": "Centre d'aide : aideManuscritTitre."
+  },
+  "aideManuscritBulle": "Écris ton histoire chapitre par chapitre ; les fiches citées sont reliées toutes seules.",
+  "@aideManuscritBulle": {
+    "description": "Centre d'aide : aideManuscritBulle."
+  },
+  "aideManuscritTexte": "Chaque chapitre est un fichier du dossier Manuscrit. Fais glisser les chapitres pour changer leur ordre. Le compteur suit le nombre de mots. Un nom de fiche écrit entre [[ ]] dans un chapitre devient un lien.",
+  "@aideManuscritTexte": {
+    "description": "Centre d'aide : aideManuscritTexte."
+  },
+  "aideAnnulerTitre": "Annuler et récupérer",
+  "@aideAnnulerTitre": {
+    "description": "Centre d'aide : aideAnnulerTitre."
+  },
+  "aideAnnulerTexte": "Ctrl+Z annule la dernière action, Ctrl+Maj+Z la rétablit. Une fiche supprimée va dans la corbeille pendant 30 jours : tu peux la restaurer depuis le menu « ⋮ ». Des sauvegardes automatiques de l’univers entier sont faites régulièrement.",
+  "@aideAnnulerTexte": {
+    "description": "Centre d'aide : aideAnnulerTexte."
+  },
+  "aideModesTitre": "Mode Simple et Mode Avancé",
+  "@aideModesTitre": {
+    "description": "Centre d'aide : aideModesTitre."
+  },
+  "aideModesTexte": "Le Mode Simple montre l’essentiel. Le Mode Avancé (dans les Paramètres) ajoute les champs personnalisés, les types de relation sur mesure, les options du graphe et le vocabulaire d’Obsidian (« coffre »). Tes fiches restent les mêmes dans les deux modes.",
+  "@aideModesTexte": {
+    "description": "Centre d'aide : aideModesTexte."
+  },
+  "aideRaccourcisTitre": "Raccourcis clavier",
+  "@aideRaccourcisTitre": {
+    "description": "Centre d'aide : aideRaccourcisTitre."
+  },
+  "aideRaccourcisTexte": "F1 : aide · Ctrl+K : recherche rapide · Ctrl+N : nouvelle fiche · Ctrl+Z / Ctrl+Maj+Z : annuler / rétablir · Ctrl+W : fermer l’onglet · Échap : quitter le mode concentration.",
+  "@aideRaccourcisTexte": {
+    "description": "Centre d'aide : aideRaccourcisTexte."
+  },
+  "historiqueAnnuler": "Annuler",
+  "@historiqueAnnuler": {
+    "description": "Menu : annuler la dernière action (Ctrl+Z)."
+  },
+  "historiqueRetablir": "Rétablir",
+  "@historiqueRetablir": {
+    "description": "Menu : rétablir l'action annulée (Ctrl+Maj+Z)."
+  },
+  "historiqueAnnulerAction": "Annuler : {action}",
+  "@historiqueAnnulerAction": {
+    "description": "Menu : annuler une action précise.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "historiqueRetablirAction": "Rétablir : {action}",
+  "@historiqueRetablirAction": {
+    "description": "Menu : rétablir une action précise.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "historiqueAnnule": "Annulé : {action}",
+  "@historiqueAnnule": {
+    "description": "Message après une annulation.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "historiqueRetabli": "Rétabli : {action}",
+  "@historiqueRetabli": {
+    "description": "Message après un rétablissement.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "historiqueRien": "Rien à annuler.",
+  "@historiqueRien": {
+    "description": "Ctrl+Z sans action à annuler."
+  },
+  "historiqueRienRetablir": "Rien à rétablir.",
+  "@historiqueRienRetablir": {
+    "description": "Ctrl+Maj+Z sans action à rétablir."
+  },
+  "actionCreationFiche": "création de « {titre} »",
+  "@actionCreationFiche": {
+    "description": "Nom d'une action annulable.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "actionSuppressionFiche": "suppression de « {titre} »",
+  "@actionSuppressionFiche": {
+    "description": "Nom d'une action annulable.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "actionDeplacementFiche": "déplacement de « {titre} »",
+  "@actionDeplacementFiche": {
+    "description": "Nom d'une action annulable.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "actionRenommageFiche": "renommage de « {titre} »",
+  "@actionRenommageFiche": {
+    "description": "Nom d'une action annulable.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "ficheMiseCorbeille": "« {titre} » est dans la corbeille.",
+  "@ficheMiseCorbeille": {
+    "description": "Message après la suppression d'une fiche.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "corbeilleTitre": "Corbeille",
+  "@corbeilleTitre": {
+    "description": "Titre de l'écran de la corbeille."
+  },
+  "corbeilleVide": "La corbeille est vide",
+  "@corbeilleVide": {
+    "description": "État vide de la corbeille."
+  },
+  "corbeilleVideDetail": "Une fiche supprimée reste ici 30 jours : tu peux la restaurer à tout moment.",
+  "@corbeilleVideDetail": {
+    "description": "Détail de l'état vide de la corbeille."
+  },
+  "corbeilleExplication": "Les fiches supprimées restent ici 30 jours, puis sont effacées.",
+  "@corbeilleExplication": {
+    "description": "En-tête de la corbeille."
+  },
+  "corbeilleRestaurer": "Restaurer",
+  "@corbeilleRestaurer": {
+    "description": "Bouton : remettre une fiche à sa place."
+  },
+  "corbeilleEffacer": "Effacer définitivement",
+  "@corbeilleEffacer": {
+    "description": "Bouton : effacer un élément de la corbeille."
+  },
+  "corbeilleVider": "Vider la corbeille",
+  "@corbeilleVider": {
+    "description": "Bouton : tout effacer."
+  },
+  "corbeilleViderConfirmation": "Effacer définitivement {nombre, plural, =1{la fiche} other{les {nombre} fiches}} de la corbeille ? Impossible de revenir en arrière.",
+  "@corbeilleViderConfirmation": {
+    "description": "Confirmation avant de vider la corbeille.",
+    "placeholders": {
+      "nombre": {
+        "type": "int"
+      }
+    }
+  },
+  "corbeilleEffacerConfirmation": "Effacer définitivement « {titre} » ? Impossible de revenir en arrière.",
+  "@corbeilleEffacerConfirmation": {
+    "description": "Confirmation avant d'effacer un élément.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "corbeilleElement": "{chemin} · supprimée le {date} · encore {jours, plural, =0{moins d’un jour} =1{1 jour} other{{jours} jours}}",
+  "@corbeilleElement": {
+    "description": "Détail d'un élément de la corbeille.",
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "jours": {
+        "type": "int"
+      }
+    }
+  },
+  "corbeilleRestauree": "« {titre} » est revenue à sa place.",
+  "@corbeilleRestauree": {
+    "description": "Message après une restauration.",
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "apercuLienAbsent": "« {nom} » n’existe pas encore. Touche le lien pour créer la fiche.",
+  "@apercuLienAbsent": {
+    "description": "Aperçu d'un lien vers une fiche absente.",
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "apercuLienVide": "Fiche encore vide.",
+  "@apercuLienVide": {
+    "description": "Aperçu d'une fiche sans texte."
+  },
   "accueilSousTitre": "Construis ton univers de fiction, fiche après fiche. Tout reste sur ton appareil.",
   "@accueilSousTitre": {
     "description": "Phrase d'accroche de l'écran d'accueil."
   },
-  "accueilCreerCoffre": "Créer un coffre",
+  "accueilCreerCoffre": "{mode, select, simple{Créer mon univers} other{Créer un coffre}}",
   "@accueilCreerCoffre": {
-    "description": "Bouton de création d'un coffre (un dossier = un univers)."
+    "description": "Bouton de création d'un coffre (un dossier = un univers).",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
-  "accueilOuvrirCoffre": "Ouvrir un coffre",
+  "accueilOuvrirCoffre": "{mode, select, simple{Ouvrir un univers} other{Ouvrir un coffre}}",
   "@accueilOuvrirCoffre": {
-    "description": "Bouton d'ouverture d'un coffre existant."
+    "description": "Bouton d'ouverture d'un coffre existant.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "accueilTypesFiches": "Types de fiches",
   "@accueilTypesFiches": {
@@ -56,13 +412,25 @@
   "@espaceTitre": {
     "description": "Titre de l'espace de travail d'un coffre."
   },
-  "espaceAucunCoffre": "Aucun coffre ouvert",
+  "espaceAucunCoffre": "{mode, select, simple{Aucun univers ouvert} other{Aucun coffre ouvert}}",
   "@espaceAucunCoffre": {
-    "description": "État vide de l'espace de travail."
+    "description": "État vide de l'espace de travail.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
-  "espaceAucunCoffreDetail": "Crée ou ouvre un coffre depuis l'accueil pour commencer à écrire.",
+  "espaceAucunCoffreDetail": "{mode, select, simple{Crée ou ouvre un univers depuis l'accueil pour commencer à écrire.} other{Crée ou ouvre un coffre depuis l'accueil pour commencer à écrire.}}",
   "@espaceAucunCoffreDetail": {
-    "description": "Explication de l'état vide de l'espace de travail."
+    "description": "Explication de l'état vide de l'espace de travail.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "parametresTitre": "Paramètres",
   "@parametresTitre": {
@@ -141,20 +509,47 @@
     "description": "Titre de l'écran affiché pour une route inconnue."
   },
   "accueilExemple": "Découvrir l'univers d'exemple",
-  "@accueilExemple": {"description": "Bouton : ouvrir une copie du coffre d'exemple livré (Les Terres de Kalaba)."},
+  "@accueilExemple": {
+    "description": "Bouton : ouvrir une copie du coffre d'exemple livré (Les Terres de Kalaba)."
+  },
   "fichesVoirPlus": "Voir plus ({reste} restantes)",
-  "@fichesVoirPlus": {"description": "Bouton : afficher le paquet suivant de fiches (grands coffres).", "placeholders": {"reste": {"type": "int"}}},
-  "accueilImporterZip": "Importer un coffre (.zip)",
+  "@fichesVoirPlus": {
+    "description": "Bouton : afficher le paquet suivant de fiches (grands coffres).",
+    "placeholders": {
+      "reste": {
+        "type": "int"
+      }
+    }
+  },
+  "accueilImporterZip": "{mode, select, simple{Importer un univers (.zip)} other{Importer un coffre (.zip)}}",
   "@accueilImporterZip": {
-    "description": "Bouton d'import d'un coffre archivé."
+    "description": "Bouton d'import d'un coffre archivé.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
-  "accueilCoffresRecents": "Coffres récents",
+  "accueilCoffresRecents": "{mode, select, simple{Univers récents} other{Coffres récents}}",
   "@accueilCoffresRecents": {
-    "description": "Titre de la liste des coffres récents."
+    "description": "Titre de la liste des coffres récents.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
-  "accueilAucunRecent": "Aucun coffre récent. Crée ton premier univers !",
+  "accueilAucunRecent": "{mode, select, simple{Aucun univers récent. Crée ton premier univers !} other{Aucun coffre récent. Crée ton premier univers !}}",
   "@accueilAucunRecent": {
-    "description": "État vide des coffres récents."
+    "description": "État vide des coffres récents.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "accueilRetirerRecent": "Retirer de la liste",
   "@accueilRetirerRecent": {
@@ -164,25 +559,49 @@
   "@accueilCoffreIntrouvable": {
     "description": "Le dossier d'un coffre récent n'existe plus."
   },
-  "accueilChoisirCoffre": "Choisir un coffre",
+  "accueilChoisirCoffre": "{mode, select, simple{Choisir un univers} other{Choisir un coffre}}",
   "@accueilChoisirCoffre": {
-    "description": "Titre de la liste des coffres de l'appareil (Android)."
+    "description": "Titre de la liste des coffres de l'appareil (Android).",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
-  "accueilAucunCoffreLocal": "Aucun coffre sur cet appareil. Crée-en un ou importe une archive.",
+  "accueilAucunCoffreLocal": "{mode, select, simple{Aucun univers sur cet appareil. Crée-en un ou importe une archive.} other{Aucun coffre sur cet appareil. Crée-en un ou importe une archive.}}",
   "@accueilAucunCoffreLocal": {
-    "description": "Aucun coffre dans le dossier de l'appli (Android)."
+    "description": "Aucun coffre dans le dossier de l'appli (Android).",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
-  "creationTitre": "Nouveau coffre",
+  "creationTitre": "{mode, select, simple{Nouvel univers} other{Nouveau coffre}}",
   "@creationTitre": {
-    "description": "Titre de l'assistant de création de coffre."
+    "description": "Titre de l'assistant de création de coffre.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "creationNom": "Nom de l'univers",
   "@creationNom": {
     "description": "Champ du nom du coffre."
   },
-  "creationNomAide": "C'est aussi le nom du dossier du coffre.",
+  "creationNomAide": "{mode, select, simple{C'est aussi le nom du dossier de l'univers.} other{C'est aussi le nom du dossier du coffre.}}",
   "@creationNomAide": {
-    "description": "Aide sous le champ du nom."
+    "description": "Aide sous le champ du nom.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "creationNomVide": "Donne un nom à ton univers.",
   "@creationNomVide": {
@@ -240,23 +659,35 @@
   "@creationChanger": {
     "description": "Bouton pour changer l'emplacement."
   },
-  "creationCreer": "Créer le coffre",
+  "creationCreer": "{mode, select, simple{Créer mon univers} other{Créer le coffre}}",
   "@creationCreer": {
-    "description": "Bouton de validation de l'assistant."
+    "description": "Bouton de validation de l'assistant.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "espaceExporter": "Exporter en ZIP",
   "@espaceExporter": {
     "description": "Action d'export du coffre ouvert."
   },
-  "espaceFermer": "Fermer le coffre",
+  "espaceFermer": "{mode, select, simple{Fermer l'univers} other{Fermer le coffre}}",
   "@espaceFermer": {
-    "description": "Action de fermeture du coffre ouvert."
+    "description": "Action de fermeture du coffre ouvert.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "espaceAucuneFiche": "Aucune fiche pour l'instant",
   "@espaceAucuneFiche": {
     "description": "État vide d'un coffre ouvert."
   },
-  "espaceAucuneFicheDetail": "La création des fiches arrive dans la prochaine version.",
+  "espaceAucuneFicheDetail": "Une fiche décrit un personnage, un lieu, un événement… Crée la première, elle apparaîtra ici.",
   "@espaceAucuneFicheDetail": {
     "description": "Explication de l'état vide d'un coffre ouvert."
   },
@@ -272,9 +703,15 @@
   "@erreurFormat": {
     "description": "Erreur : contenu illisible."
   },
-  "erreurIndex": "L'index du coffre n'a pas pu être ouvert.",
+  "erreurIndex": "{mode, select, simple{L'index de l'univers n'a pas pu être ouvert.} other{L'index du coffre n'a pas pu être ouvert.}}",
   "@erreurIndex": {
-    "description": "Erreur d'ouverture de l'index SQLite."
+    "description": "Erreur d'ouverture de l'index SQLite.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "erreurPreferences": "Impossible d'enregistrer les préférences.",
   "@erreurPreferences": {
@@ -284,12 +721,16 @@
   "@erreurInattendue": {
     "description": "Erreur non classée."
   },
-  "creationDossierFinal": "Le coffre sera créé dans : {chemin}",
+  "creationDossierFinal": "{mode, select, simple{L'univers sera créé dans : {chemin}} other{Le coffre sera créé dans : {chemin}}}",
   "@creationDossierFinal": {
     "description": "Chemin final du coffre.",
     "placeholders": {
       "chemin": {
         "type": "String"
+      },
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
       }
     }
   },
@@ -438,10 +879,6 @@
   "ficheSupprimer": "Supprimer la fiche",
   "@ficheSupprimer": {
     "description": "Action de suppression d'une fiche."
-  },
-  "ficheSupprimerConfirmation": "Le fichier sera supprimé du coffre. Continuer ?",
-  "@ficheSupprimerConfirmation": {
-    "description": "Confirmation de suppression."
   },
   "ficheDeplacer": "Déplacer vers…",
   "@ficheDeplacer": {
@@ -697,6 +1134,10 @@
   "@manuscritAucun": {
     "description": "Manuscrit vide."
   },
+  "manuscritAucunDetail": "Écris ton histoire chapitre par chapitre. Les fiches citées dans le texte sont reliées automatiquement.",
+  "@manuscritAucunDetail": {
+    "description": "Détail de l'état vide du manuscrit."
+  },
   "manuscritNouveau": "Nouveau chapitre",
   "@manuscritNouveau": {
     "description": "Bouton de création de chapitre."
@@ -800,9 +1241,15 @@
   "@explorateurTriType": {
     "description": "Tri par type puis titre."
   },
-  "explorateurRacine": "Racine du coffre",
+  "explorateurRacine": "{mode, select, simple{Dossier de l'univers} other{Racine du coffre}}",
   "@explorateurRacine": {
-    "description": "Dossier racine dans la vue par dossier."
+    "description": "Dossier racine dans la vue par dossier.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "explorateurGlisser": "Glisse une fiche sur un dossier pour l'y déplacer.",
   "@explorateurGlisser": {
@@ -812,21 +1259,41 @@
   "@explorateurAucunResultat": {
     "description": "Explorateur : filtre sans résultat."
   },
-  "rechercheChamp": "Rechercher dans le coffre…",
+  "rechercheChamp": "{mode, select, simple{Rechercher dans l'univers…} other{Rechercher dans le coffre…}}",
   "@rechercheChamp": {
-    "description": "Champ de recherche plein texte."
+    "description": "Champ de recherche plein texte.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "rechercheAucun": "Aucun résultat.",
   "@rechercheAucun": {
     "description": "Recherche sans résultat."
   },
+  "rechercheAucunDetail": "Vérifie l’orthographe, essaie un autre mot, ou crée la fiche qui manque.",
+  "@rechercheAucunDetail": {
+    "description": "Détail sous « Aucun résultat » dans la recherche."
+  },
   "rechercheAide": "Cherche dans les titres, les textes et les champs. Les accents sont ignorés.",
   "@rechercheAide": {
     "description": "Aide de la recherche."
   },
-  "tagsAucun": "Aucun tag dans ce coffre.",
+  "tagsAucun": "{mode, select, simple{Aucun tag dans cet univers.} other{Aucun tag dans ce coffre.}}",
   "@tagsAucun": {
-    "description": "Arbre des tags vide."
+    "description": "Arbre des tags vide.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
+  },
+  "tagsAucunDetail": "Ajoute des tags dans l’onglet « Fiche » d’une fiche (ex. : magie/feu) : ils apparaîtront ici, rangés en arbre.",
+  "@tagsAucunDetail": {
+    "description": "Détail de l'état vide de l'arbre des tags."
   },
   "tagsChoisir": "Choisis un tag pour voir ses fiches.",
   "@tagsChoisir": {
@@ -1025,17 +1492,35 @@
       }
     }
   },
-  "accueilImporterObsidian": "Importer un coffre Obsidian",
+  "accueilImporterObsidian": "{mode, select, simple{Importer depuis Obsidian} other{Importer un coffre Obsidian}}",
   "@accueilImporterObsidian": {
-    "description": "Bouton de l’accueil."
+    "description": "Bouton de l’accueil.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
-  "importEnCours": "Import du coffre Obsidian…",
+  "importEnCours": "{mode, select, simple{Import depuis Obsidian…} other{Import du coffre Obsidian…}}",
   "@importEnCours": {
-    "description": "Attente de l’import."
+    "description": "Attente de l’import.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
-  "importBilanTitre": "Coffre Obsidian importé",
+  "importBilanTitre": "{mode, select, simple{Import depuis Obsidian terminé} other{Coffre Obsidian importé}}",
   "@importBilanTitre": {
-    "description": "Titre du bilan d’import."
+    "description": "Titre du bilan d’import.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "importBilanNotes": "{notes} notes, {fichiers} fichiers copiés.",
   "@importBilanNotes": {
@@ -1094,9 +1579,15 @@
       }
     }
   },
-  "importBilanOrigine": "Le coffre d’origine n’a pas été modifié : l’appli travaille sur une copie.",
+  "importBilanOrigine": "{mode, select, simple{Le dossier Obsidian d’origine n’a pas été modifié : l’appli travaille sur une copie.} other{Le coffre d’origine n’a pas été modifié : l’appli travaille sur une copie.}}",
   "@importBilanOrigine": {
-    "description": "Bilan d’import."
+    "description": "Bilan d’import.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "actionOk": "OK",
   "@actionOk": {
@@ -1147,12 +1638,16 @@
   "@sauvegardeRestaurerTitre": {
     "description": "Confirmation."
   },
-  "sauvegardeRestaurerMessage": "Le coffre reviendra à son état du {date}. L’état actuel est d’abord sauvegardé : vous pourrez revenir en arrière.",
+  "sauvegardeRestaurerMessage": "{mode, select, simple{L'univers reviendra à son état du {date}. L’état actuel est d’abord sauvegardé : vous pourrez revenir en arrière.} other{Le coffre reviendra à son état du {date}. L’état actuel est d’abord sauvegardé : vous pourrez revenir en arrière.}}",
   "@sauvegardeRestaurerMessage": {
     "description": "Confirmation.",
     "placeholders": {
       "date": {
         "type": "String"
+      },
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
       }
     }
   },
@@ -1172,12 +1667,16 @@
   "@sauvegardeMotifAvant": {
     "description": "Motif."
   },
-  "sauvegardesExplication": "Le coffre est sauvegardé automatiquement toutes les 10 minutes quand il a changé. Les {nombre} dernières sauvegardes sont gardées dans .univers/sauvegardes/ (archives ZIP, sans l’index).",
+  "sauvegardesExplication": "{mode, select, simple{L'univers est sauvegardé automatiquement toutes les 10 minutes quand il a changé. Les {nombre} dernières sauvegardes sont gardées dans .univers/sauvegardes/ (archives ZIP, sans l’index).} other{Le coffre est sauvegardé automatiquement toutes les 10 minutes quand il a changé. Les {nombre} dernières sauvegardes sont gardées dans .univers/sauvegardes/ (archives ZIP, sans l’index).}}",
   "@sauvegardesExplication": {
     "description": "Explication.",
     "placeholders": {
       "nombre": {
         "type": "int"
+      },
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
       }
     }
   },
@@ -1185,9 +1684,15 @@
   "@sauvegardesAucune": {
     "description": "État vide."
   },
-  "sauvegardesAucuneDetail": "La première sauvegarde automatique est faite peu après l’ouverture du coffre.",
+  "sauvegardesAucuneDetail": "{mode, select, simple{La première sauvegarde automatique est faite peu après l’ouverture de l'univers.} other{La première sauvegarde automatique est faite peu après l’ouverture du coffre.}}",
   "@sauvegardesAucuneDetail": {
-    "description": "État vide."
+    "description": "État vide.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "espaceReconstruireIndex": "Reconstruire l’index",
   "@espaceReconstruireIndex": {
@@ -1687,9 +2192,15 @@
   "@calendriersAide": {
     "description": "Calendriers."
   },
-  "calendriersAucunCoffre": "Ouvre un coffre pour gérer ses calendriers.",
+  "calendriersAucunCoffre": "{mode, select, simple{Ouvre un univers pour gérer ses calendriers.} other{Ouvre un coffre pour gérer ses calendriers.}}",
   "@calendriersAucunCoffre": {
-    "description": "Calendriers."
+    "description": "Calendriers.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "calendriersParDefaut": "Par défaut",
   "@calendriersParDefaut": {
@@ -1927,9 +2438,15 @@
       }
     }
   },
-  "coffreChanger": "Changer de coffre",
+  "coffreChanger": "{mode, select, simple{Changer d'univers} other{Changer de coffre}}",
   "@coffreChanger": {
-    "description": "Espace."
+    "description": "Espace.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "description": "Code du mode d'interface : « simple » (vocabulaire sans jargon) ou « avance »."
+      }
+    }
   },
   "espaceMenu": "Plus d’actions",
   "@espaceMenu": {
@@ -2412,5 +2929,101 @@
   "parametresTailleTexteAide": "S’ajoute à la taille choisie dans les réglages du système.",
   "@parametresTailleTexteAide": {
     "description": "Paramètres."
+  },
+  "assistantEtape": "Étape {numero} sur {total}",
+  "@assistantEtape": {
+    "description": "Progression de l'assistant de création.",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "assistantSuivant": "Suivant",
+  "@assistantSuivant": {
+    "description": "Bouton : étape suivante."
+  },
+  "assistantRetour": "Retour",
+  "@assistantRetour": {
+    "description": "Bouton : étape précédente."
+  },
+  "assistantPlusOptions": "Plus d'options",
+  "@assistantPlusOptions": {
+    "description": "Options repliées de l'étape 1 (description, modèle, couverture, emplacement)."
+  },
+  "assistantNomTitre": "Comment s'appelle ton univers ?",
+  "@assistantNomTitre": {
+    "description": "Titre de l'étape 1."
+  },
+  "assistantNomAide": "Un nom provisoire suffit : tu pourras le changer plus tard.",
+  "@assistantNomAide": {
+    "description": "Aide de l'étape 1."
+  },
+  "assistantNomIndice": "Ex. : Les Royaumes du fleuve",
+  "@assistantNomIndice": {
+    "description": "Indice du champ du nom."
+  },
+  "assistantGenreTitre": "Quel genre d'histoire ?",
+  "@assistantGenreTitre": {
+    "description": "Titre de l'étape 2."
+  },
+  "assistantGenreAide": "Facultatif : choisis ce qui s'en approche le plus.",
+  "@assistantGenreAide": {
+    "description": "Aide de l'étape 2."
+  },
+  "assistantPersonnageTitre": "Qui est ton premier personnage ?",
+  "@assistantPersonnageTitre": {
+    "description": "Titre de l'étape 3."
+  },
+  "assistantPersonnageAide": "Donne-lui un nom : sa fiche s'ouvrira tout de suite. Tu peux aussi laisser vide.",
+  "@assistantPersonnageAide": {
+    "description": "Aide de l'étape 3."
+  },
+  "assistantPersonnageChamp": "Nom du personnage",
+  "@assistantPersonnageChamp": {
+    "description": "Champ de l'étape 3."
+  },
+  "assistantPersonnageIndice": "Ex. : Awa la tisserande",
+  "@assistantPersonnageIndice": {
+    "description": "Indice du champ du personnage."
+  },
+  "assistantPersonnageEchec": "L'univers est créé, mais la fiche du personnage n'a pas pu l'être.",
+  "@assistantPersonnageEchec": {
+    "description": "Échec de création du premier personnage."
+  },
+  "genreFantasy": "Fantasy",
+  "@genreFantasy": {
+    "description": "Genre d'univers."
+  },
+  "genreScienceFiction": "Science-fiction",
+  "@genreScienceFiction": {
+    "description": "Genre d'univers."
+  },
+  "genreHistorique": "Historique",
+  "@genreHistorique": {
+    "description": "Genre d'univers."
+  },
+  "genreContemporain": "Contemporain",
+  "@genreContemporain": {
+    "description": "Genre d'univers."
+  },
+  "genreMythes": "Mythes et légendes",
+  "@genreMythes": {
+    "description": "Genre d'univers."
+  },
+  "genreFantastique": "Fantastique",
+  "@genreFantastique": {
+    "description": "Genre d'univers."
+  },
+  "genreAventure": "Aventure",
+  "@genreAventure": {
+    "description": "Genre d'univers."
+  },
+  "genreAutre": "Autre",
+  "@genreAutre": {
+    "description": "Genre d'univers."
   }
 }

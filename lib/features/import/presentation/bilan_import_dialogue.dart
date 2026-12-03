@@ -6,6 +6,7 @@ import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
 import 'package:projet_univers/features/import/application/adoption_notes.dart';
 import 'package:projet_univers/features/import/application/import_obsidian.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 
 /// Clés des widgets, pour les tests.
 abstract final class ClesImport {
@@ -29,7 +30,11 @@ abstract final class AttenteImport {
             children: <Widget>[
               const CircularProgressIndicator(),
               const SizedBox(width: Espacements.l),
-              Expanded(child: Text(l10n.importEnCours)),
+              Expanded(
+                child: Text(
+                  l10n.importEnCours(PorteeModeInterface.code(context)),
+                ),
+              ),
             ],
           ),
         ),
@@ -63,7 +68,7 @@ abstract final class BilanImportDialogue {
       context: context,
       builder: (BuildContext context) => AlertDialog(
         key: ClesImport.bilan,
-        title: Text(l10n.importBilanTitre),
+        title: Text(l10n.importBilanTitre(PorteeModeInterface.code(context))),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -86,7 +91,7 @@ abstract final class BilanImportDialogue {
               ],
               const SizedBox(height: Espacements.m),
               Text(
-                l10n.importBilanOrigine,
+                l10n.importBilanOrigine(PorteeModeInterface.code(context)),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

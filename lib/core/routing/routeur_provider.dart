@@ -4,6 +4,7 @@ import 'package:projet_univers/core/routing/page_introuvable.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/features/accueil/presentation/accueil_screen.dart';
 import 'package:projet_univers/features/coffres/presentation/assistant_creation_screen.dart';
+import 'package:projet_univers/features/corbeille/presentation/corbeille_screen.dart';
 import 'package:projet_univers/features/entites/presentation/fiche_screen.dart';
 import 'package:projet_univers/features/entites/presentation/manuscrit_screen.dart';
 import 'package:projet_univers/features/espace/presentation/espace_screen.dart';
@@ -71,6 +72,12 @@ GoRouter routeur(Ref ref) {
         name: RouteApp.sauvegardes.name,
         builder: (BuildContext context, GoRouterState state) =>
             const SauvegardesScreen(),
+      ),
+      GoRoute(
+        path: RouteApp.corbeille.chemin,
+        name: RouteApp.corbeille.name,
+        builder: (BuildContext context, GoRouterState state) =>
+            const CorbeilleScreen(),
       ),
       GoRoute(
         path: RouteApp.parametres.chemin,

@@ -12,6 +12,7 @@ import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers
 import 'package:projet_univers/features/calendriers/presentation/editeur_calendrier.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:projet_univers/features/parametres/presentation/widgets/section_parametre.dart';
 
 /// Clés des widgets, pour les tests.
@@ -111,7 +112,9 @@ class SectionCalendriers extends ConsumerWidget {
     );
     return SectionParametre(
       titre: l10n.calendriersTitre,
-      aide: ouvert ? l10n.calendriersAide : l10n.calendriersAucunCoffre,
+      aide: ouvert
+          ? l10n.calendriersAide
+          : l10n.calendriersAucunCoffre(PorteeModeInterface.code(context)),
       child: !ouvert
           ? const SizedBox.shrink()
           : Column(

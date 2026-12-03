@@ -25,6 +25,7 @@ void main() {
     description: '',
     modele: ModeleDepart.monUnivers,
     imageCouverture: null,
+    genre: null,
   ))).valeurOuNull!;
 
   /// Fichiers d'un dossier (chemins relatifs posix → contenu).

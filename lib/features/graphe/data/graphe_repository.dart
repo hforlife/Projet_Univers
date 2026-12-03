@@ -28,22 +28,22 @@ class GrapheRepository {
     int profondeur = 2,
   }) async {
     final List<String> niveau1 = <String>[
-      for (final QueryRow r in await index.customSelect(
-        'SELECT cible_id AS v FROM liens WHERE source_id = ?1 '
-        'AND cible_id IS NOT NULL '
-        'UNION SELECT source_id FROM liens WHERE cible_id = ?1 '
-        'UNION SELECT cible_id FROM relations WHERE source_id = ?1 '
-        'AND cible_id IS NOT NULL '
-        'UNION SELECT source_id FROM relations WHERE cible_id = ?1',
-        variables: <Variable<Object>>[Variable<String>(id)],
-      ).get())
+      for (final QueryRow r
+          in await index
+              .customSelect(
+                'SELECT cible_id AS v FROM liens WHERE source_id = ?1 '
+                'AND cible_id IS NOT NULL '
+                'UNION SELECT source_id FROM liens WHERE cible_id = ?1 '
+                'UNION SELECT cible_id FROM relations WHERE source_id = ?1 '
+                'AND cible_id IS NOT NULL '
+                'UNION SELECT source_id FROM relations WHERE cible_id = ?1',
+                variables: <Variable<Object>>[Variable<String>(id)],
+              )
+              .get())
         r.read<String>('v'),
     ];
     // Arêtes qui touchent la fiche ou (profondeur 2) une voisine.
-    final List<String> bords = <String>[
-      id,
-      if (profondeur >= 2) ...niveau1,
-    ];
+    final List<String> bords = <String>[id, if (profondeur >= 2) ...niveau1];
     final List<(String, String)> liens = <(String, String)>[];
     final List<(String, String, String)> relations =
         <(String, String, String)>[];
@@ -56,20 +56,26 @@ class GrapheRepository {
       final List<Variable<Object>> v = <Variable<Object>>[
         for (final String x in <String>[...lot, ...lot]) Variable<String>(x),
       ];
-      for (final QueryRow r in await index.customSelect(
-        'SELECT DISTINCT source_id AS s, cible_id AS c FROM liens '
-        'WHERE cible_id IS NOT NULL '
-        'AND (source_id IN ($places) OR cible_id IN ($places))',
-        variables: v,
-      ).get()) {
+      for (final QueryRow r
+          in await index
+              .customSelect(
+                'SELECT DISTINCT source_id AS s, cible_id AS c FROM liens '
+                'WHERE cible_id IS NOT NULL '
+                'AND (source_id IN ($places) OR cible_id IN ($places))',
+                variables: v,
+              )
+              .get()) {
         liens.add((r.read<String>('s'), r.read<String>('c')));
       }
-      for (final QueryRow r in await index.customSelect(
-        'SELECT source_id AS s, cible_id AS c, type_relation AS t '
-        'FROM relations WHERE cible_id IS NOT NULL '
-        'AND (source_id IN ($places) OR cible_id IN ($places))',
-        variables: v,
-      ).get()) {
+      for (final QueryRow r
+          in await index
+              .customSelect(
+                'SELECT source_id AS s, cible_id AS c, type_relation AS t '
+                'FROM relations WHERE cible_id IS NOT NULL '
+                'AND (source_id IN ($places) OR cible_id IN ($places))',
+                variables: v,
+              )
+              .get()) {
         relations.add((
           r.read<String>('s'),
           r.read<String>('c'),
@@ -86,8 +92,8 @@ class GrapheRepository {
       if (profondeur >= 2)
         for (final (String a, String b) in liensUniques) ...<String>[a, b],
       if (profondeur >= 2)
-        for (final (String a, String b, String _) in relationsUniques)
-          ...<String>[a, b],
+        for (final (String a, String b, String _)
+            in relationsUniques) ...<String>[a, b],
     };
     final List<String> tous = ids.toList();
     final List<NoeudGraphe> noeuds = <NoeudGraphe>[];
@@ -96,13 +102,16 @@ class GrapheRepository {
         debut,
         math.min(debut + _lot, tous.length),
       );
-      for (final QueryRow r in await index.customSelect(
-        'SELECT id, titre, type, chemin FROM entites WHERE id IN '
-        '(${List<String>.filled(lot.length, '?').join(',')})',
-        variables: <Variable<Object>>[
-          for (final String x in lot) Variable<String>(x),
-        ],
-      ).get()) {
+      for (final QueryRow r
+          in await index
+              .customSelect(
+                'SELECT id, titre, type, chemin FROM entites WHERE id IN '
+                '(${List<String>.filled(lot.length, '?').join(',')})',
+                variables: <Variable<Object>>[
+                  for (final String x in lot) Variable<String>(x),
+                ],
+              )
+              .get()) {
         noeuds.add(
           NoeudGraphe(
             id: r.read<String>('id'),

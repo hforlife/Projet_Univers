@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/features/aide/presentation/section_aide.dart';
 import 'package:projet_univers/features/calendriers/presentation/section_calendriers.dart';
 import 'package:projet_univers/features/parametres/presentation/widgets/section_coffre.dart';
 import 'package:projet_univers/features/parametres/presentation/widgets/selecteur_langue.dart';
@@ -32,6 +33,8 @@ class ParametresScreen extends StatelessWidget {
               SelecteurTheme(),
               SizedBox(height: Espacements.l),
               SelecteurTailleTexte(),
+              SizedBox(height: Espacements.l),
+              SectionAide(),
               SizedBox(height: Espacements.l),
               SectionCoffre(),
               SizedBox(height: Espacements.l),

@@ -7,6 +7,8 @@ import 'package:projet_univers/features/graphe/application/graphe_providers.dart
 import 'package:projet_univers/features/graphe/application/moteur_graphe.dart';
 import 'package:projet_univers/features/graphe/domain/graphe_donnees.dart';
 import 'package:projet_univers/features/graphe/presentation/graphe_vue.dart';
+import 'package:projet_univers/features/parametres/domain/mode_interface.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Graphe fixe : Soundiata — Mali — Niani — Kirina, et une fiche isolée.
@@ -48,6 +50,7 @@ void main() {
   Future<void> monter(
     WidgetTester tester, {
     Size taille = const Size(900, 800),
+    ModeInterface mode = ModeInterface.avance,
   }) async {
     tester.view.physicalSize = taille;
     tester.view.devicePixelRatio = 1;
@@ -69,7 +72,10 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
             ...AppLocalizations.localizationsDelegates,
           ],
-          home: Scaffold(body: GrapheVue(surOuvrir: _ouvrir)),
+          home: PorteeModeInterface(
+            mode: mode,
+            child: Scaffold(body: GrapheVue(surOuvrir: _ouvrir)),
+          ),
         ),
       ),
     );
@@ -206,6 +212,24 @@ void main() {
     await tester.tap(find.text('Kirina').last);
     await tester.pump();
     expect(find.byKey(ClesGraphe.cheminTrouve), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('Mode Simple : ni dispositions, ni halos, ni réglages', (
+    WidgetTester tester,
+  ) async {
+    await monter(
+      tester,
+      taille: const Size(1500, 900),
+      mode: ModeInterface.simple,
+    );
+    expect(find.byKey(ClesGraphe.type('personnage')), findsOneWidget);
+    expect(find.byKey(ClesGraphe.disposition), findsNothing);
+    expect(find.byKey(ClesGraphe.halos), findsNothing);
+    expect(find.byKey(ClesGraphe.taille), findsNothing);
+    expect(find.byKey(ClesGraphe.orphelines), findsOneWidget);
+    expect(find.byTooltip('Réglages du graphe'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

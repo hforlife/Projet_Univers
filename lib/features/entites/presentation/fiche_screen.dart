@@ -20,6 +20,7 @@ import 'package:projet_univers/features/coffres/application/surveillance_coffre.
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/structure_coffre.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
+import 'package:projet_univers/features/corbeille/data/corbeille_repository.dart';
 import 'package:projet_univers/features/entites/application/entite_service.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/application/renommage_service.dart';
@@ -33,6 +34,7 @@ import 'package:projet_univers/features/entites/presentation/actions_fiches.dart
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/dialogues_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/editeur/editeur_markdown.dart';
+import 'package:projet_univers/features/entites/presentation/widgets/apercu_fiche_lien.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/champ_formulaire.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/graphe_local_mini.dart';
 import 'package:projet_univers/features/entites/presentation/widgets/images_fiche.dart';
@@ -41,9 +43,12 @@ import 'package:projet_univers/features/entites/presentation/widgets/panneaux_li
 import 'package:projet_univers/features/espace/application/onglets_controleur.dart';
 import 'package:projet_univers/features/export/application/preparation_pdf.dart';
 import 'package:projet_univers/features/export/presentation/actions_export.dart';
+import 'package:projet_univers/features/historique/domain/commande.dart';
+import 'package:projet_univers/features/historique/presentation/actions_historique.dart';
 import 'package:projet_univers/features/parametres/application/preferences_providers.dart';
 import 'package:projet_univers/features/parametres/domain/mode_interface.dart';
 import 'package:projet_univers/features/parametres/domain/preferences_app.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:projet_univers/features/toiles/application/toiles_providers.dart';
 import 'package:projet_univers/features/toiles/domain/resume_toile.dart';
 import 'package:projet_univers/features/toiles/presentation/toiles_vue.dart';
@@ -298,21 +303,30 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     final EntiteService? service = _service;
     if (f == null || service == null) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool ok = await DialoguesFiche.confirmer(
-      context,
-      titre: l10n.ficheSupprimer,
-      message: l10n.ficheSupprimerConfirmation,
-      action: l10n.ficheSupprimer,
-    );
-    if (!ok || !mounted) return;
+    // Pas de confirmation : la fiche va à la corbeille, et « Annuler »
+    // (message, Ctrl+Z) la ramène.
     _minuteur?.cancel();
-    final Result<void> r = await service.supprimer(f);
+    final Result<ElementCorbeille?> r = await service.supprimer(f);
     if (!mounted) return;
     switch (r) {
-      case Succes<void>():
+      case Succes<ElementCorbeille?>(:final ElementCorbeille? valeur):
+        if (valeur != null) {
+          ActionsHistorique.enregistrer(ref, CommandeSuppression(valeur));
+        }
+        // Le message survit à la fermeture de la fiche.
+        final VoidCallback annuler = ActionsHistorique.annulerPlusTard(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.ficheMiseCorbeille(f.titre)),
+            action: SnackBarAction(
+              label: l10n.historiqueAnnuler,
+              onPressed: annuler,
+            ),
+          ),
+        );
         setState(() => _abandon = true);
         _fermerEcran();
-      case Echec<void>(:final Failure failure):
+      case Echec<ElementCorbeille?>(:final Failure failure):
         afficherEchec(context, failure);
     }
   }
@@ -337,6 +351,14 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     if (!mounted) return;
     switch (r) {
       case Succes<ResultatRenommage>(:final ResultatRenommage valeur):
+        ActionsHistorique.enregistrer(
+          ref,
+          CommandeRenommage(
+            chemin: valeur.fiche.chemin!,
+            ancienTitre: f.titre,
+            nouveauTitre: valeur.fiche.titre,
+          ),
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -389,6 +411,16 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
     if (!mounted) return;
     switch (r) {
       case Succes<Entite>(:final Entite valeur):
+        if (valeur.chemin != f.chemin) {
+          ActionsHistorique.enregistrer(
+            ref,
+            CommandeDeplacement(
+              avant: f.chemin!,
+              apres: valeur.chemin!,
+              titre: valeur.titre,
+            ),
+          );
+        }
         setState(() => _fiche = valeur);
         if (widget.enOnglet) {
           ref
@@ -560,6 +592,7 @@ class _FicheScreenState extends ConsumerState<FicheScreen> {
       noms: noms,
       existe: existe,
       surLien: (String nom) => unawaited(_ouvrirLien(nom)),
+      apercuLien: (String nom) => ApercuFicheLien(nom: nom),
       disposition: disposition,
       surChangement: _modifierCorps,
     );
@@ -1397,14 +1430,16 @@ class _Formulaire extends StatelessWidget {
                     surModification((Entite f) => f.avecValeur(c.cle, v)),
               ),
             ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: surAjouterChamp,
-            icon: const Icon(Icons.add),
-            label: Text(l10n.ficheAjouterChamp),
+        // Champs personnalisés : Mode Avancé seulement.
+        if (PorteeModeInterface.avance(context))
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: surAjouterChamp,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.ficheAjouterChamp),
+            ),
           ),
-        ),
         if (autres.isNotEmpty) ...<Widget>[
           TitreSection(l10n.ficheAutresChamps),
           for (final MapEntry<String, Object?> e in autres)

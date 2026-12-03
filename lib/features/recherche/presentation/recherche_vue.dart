@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/widgets/etat_vide.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/domain/registre_types.dart';
 import 'package:projet_univers/features/entites/domain/type_fiche.dart';
 import 'package:projet_univers/features/entites/presentation/actions_fiches.dart';
 import 'package:projet_univers/features/entites/presentation/apparence_fiche.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
 import 'package:projet_univers/features/recherche/data/recherche_repository.dart';
 import 'package:projet_univers/features/recherche/domain/resultat_recherche.dart';
@@ -97,7 +99,7 @@ class _RechercheVueState extends ConsumerState<RechercheVue> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search),
-              hintText: l10n.rechercheChamp,
+              hintText: l10n.rechercheChamp(PorteeModeInterface.code(context)),
               helperText: l10n.rechercheAide,
             ),
             onChanged: _surSaisie,
@@ -113,7 +115,17 @@ class _RechercheVueState extends ConsumerState<RechercheVue> {
             null => const SizedBox.shrink(),
             final List<ResultatRecherche> liste
                 when liste.isEmpty && _saisie.isNotEmpty =>
-              Center(child: Text(l10n.rechercheAucun)),
+              EtatVide(
+                icone: Icons.search_off,
+                titre: l10n.rechercheAucun,
+                detail: l10n.rechercheAucunDetail,
+                action: FilledButton.icon(
+                  onPressed: () =>
+                      ActionsFiches.creerAvecTitre(context, ref, _saisie),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.paletteCreer(_saisie)),
+                ),
+              ),
             final List<ResultatRecherche> liste => ListView.builder(
               itemCount: liste.length,
               itemBuilder: (BuildContext context, int i) {

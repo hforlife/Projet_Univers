@@ -31,6 +31,7 @@ class EditeurMarkdown extends StatefulWidget {
     required this.existe,
     required this.surLien,
     required this.disposition,
+    this.apercuLien,
     super.key,
   });
 
@@ -45,6 +46,9 @@ class EditeurMarkdown extends StatefulWidget {
   final bool Function(String nom) existe;
   final ValueChanged<String> surLien;
   final DispositionEditeur disposition;
+
+  /// Mini-fiche au survol d'un lien de l'aperçu (voir [ApercuMarkdown]).
+  final Widget Function(String nom)? apercuLien;
 
   @override
   State<EditeurMarkdown> createState() => _EditeurMarkdownState();
@@ -99,6 +103,7 @@ class _EditeurMarkdownState extends State<EditeurMarkdown> {
       texte: _texte,
       existe: widget.existe,
       surLien: widget.surLien,
+      apercuLien: widget.apercuLien,
     );
     final Widget pied = Padding(
       padding: const EdgeInsets.symmetric(

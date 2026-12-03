@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 
 /// Coffres présents dans le dossier de l'appli (Android), à choisir dans
 /// une feuille du bas.
@@ -40,7 +41,7 @@ class ListeCoffresLocaux extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Espacements.m),
             child: Text(
-              l10n.accueilChoisirCoffre,
+              l10n.accueilChoisirCoffre(PorteeModeInterface.code(context)),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
@@ -48,7 +49,9 @@ class ListeCoffresLocaux extends ConsumerWidget {
           if (racines.isEmpty)
             Padding(
               padding: const EdgeInsets.all(Espacements.m),
-              child: Text(l10n.accueilAucunCoffreLocal),
+              child: Text(
+                l10n.accueilAucunCoffreLocal(PorteeModeInterface.code(context)),
+              ),
             )
           else
             Flexible(

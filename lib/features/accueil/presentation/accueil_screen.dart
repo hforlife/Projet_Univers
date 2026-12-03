@@ -12,6 +12,7 @@ import 'package:projet_univers/features/accueil/presentation/widgets/apercu_type
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/presentation/actions_coffres.dart';
 import 'package:projet_univers/features/coffres/presentation/widgets/section_coffres_recents.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 
 /// Écran d'accueil : grande invitation (« Crée ton univers. »), actions
 /// sur les coffres, coffres récents et types de fiches.
@@ -76,12 +77,16 @@ class AccueilScreen extends ConsumerWidget {
               ),
               onPressed: () => context.push(RouteApp.nouveauCoffre.chemin),
               icon: const Icon(Icons.auto_awesome_outlined),
-              label: Text(l10n.accueilCreerCoffre),
+              label: Text(
+                l10n.accueilCreerCoffre(PorteeModeInterface.code(context)),
+              ),
             ),
             OutlinedButton.icon(
               onPressed: () => ActionsCoffres.choisirEtOuvrir(context, ref),
               icon: const Icon(Icons.folder_open_outlined),
-              label: Text(l10n.accueilOuvrirCoffre),
+              label: Text(
+                l10n.accueilOuvrirCoffre(PorteeModeInterface.code(context)),
+              ),
             ),
           ],
         ),
@@ -98,7 +103,9 @@ class AccueilScreen extends ConsumerWidget {
             TextButton.icon(
               onPressed: () => ActionsCoffres.importerZip(context, ref),
               icon: const Icon(Icons.unarchive_outlined),
-              label: Text(l10n.accueilImporterZip),
+              label: Text(
+                l10n.accueilImporterZip(PorteeModeInterface.code(context)),
+              ),
             ),
             // Android : pas de sélecteur de dossier libre ; un coffre
             // Obsidian s'importe en ZIP.
@@ -107,7 +114,11 @@ class AccueilScreen extends ConsumerWidget {
                 key: const Key('accueil.importerObsidian'),
                 onPressed: () => ActionsCoffres.importerObsidian(context, ref),
                 icon: const Icon(Icons.drive_folder_upload_outlined),
-                label: Text(l10n.accueilImporterObsidian),
+                label: Text(
+                  l10n.accueilImporterObsidian(
+                    PorteeModeInterface.code(context),
+                  ),
+                ),
               ),
           ],
         ),

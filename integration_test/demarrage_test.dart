@@ -79,6 +79,7 @@ void main() {
           description: 'Créé par le test de démarrage.',
           modele: ModeleDepart.monUnivers,
           imageCouverture: null,
+          genre: null,
         ));
     expect(r.failureOuNull, isNull, reason: '${r.failureOuNull}');
     await c.read(synchronisationFichesProvider.future);

@@ -194,12 +194,12 @@ rendu du graphe par lots avec drawRawAtlas ou Vertices et étiquettes selon le z
 ### Lot 2 — Simple pour tout le monde
 **Durée** : 2 semaines
 **Tâches**
-- [ ] Mode Simple / Mode Avancé (réglage global, Simple par défaut) et vocabulaire adapté à chaque mode.
-- [ ] Accueil guidé à la première ouverture : « Créer mon premier univers » en 3 étapes (nom, genre, premier personnage), avec un univers d'exemple à explorer.
-- [ ] États vides explicatifs sur chaque écran, avec une action.
-- [ ] Bulles d'aide au premier usage de chaque outil, aide F1 par écran, recherche dans l'aide.
-- [ ] Annuler / rétablir partout + corbeille de 30 jours.
-- [ ] Aperçu au survol des `[[liens]]` (mini-fiche) ; appui long sur mobile.
+- [x] Mode Simple / Mode Avancé (réglage global, Simple par défaut) et vocabulaire adapté à chaque mode.
+- [x] Accueil guidé à la première ouverture : « Créer mon premier univers » en 3 étapes (nom, genre, premier personnage), avec un univers d'exemple à explorer.
+- [x] États vides explicatifs sur chaque écran, avec une action.
+- [x] Bulles d'aide au premier usage de chaque outil, aide F1 par écran, recherche dans l'aide.
+- [x] Annuler / rétablir partout + corbeille de 30 jours.
+- [x] Aperçu au survol des `[[liens]]` (mini-fiche) ; appui long sur mobile.
 - [ ] Tests d'utilisabilité : 5 personnes qui ne connaissent pas l'outil, chronométrées sur 5 tâches.
 
 **Critère de réception** : 4 personnes sur 5 créent un univers, une fiche, un lien et la retrouvent dans le graphe en moins de 10 minutes, sans aide.
@@ -339,7 +339,7 @@ et des objectifs de la section 3.
 | --- | --- | --- | --- |
 | 0 — Reprise et stabilisation V2 | Fait | 2026-12-02 | 2026-12-02 |
 | 1 — Performances et fluidité | En pause (objectifs restants : fiche, graphe, toile, mémoire) | 2026-12-02 | |
-| 2 — Simple pour tout le monde | À faire | | |
+| 2 — Simple pour tout le monde | Fait, sauf les tests avec 5 personnes (protocole prêt : `docs/protocole_test_utilisabilite.md`). Ctrl+Z global : fiches créées, supprimées, déplacées, renommées ; le texte et les toiles gardent leur propre historique | 2026-12-02 | 2026-12-03 |
 | 3 — Liste des fiches et graphe global | À faire | | |
 | 4 — Cartes simples | À faire | | |
 | 5 — Éditeur de cartes | À faire | | |

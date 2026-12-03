@@ -8,6 +8,7 @@ import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/domain/coffre_recent.dart';
 import 'package:projet_univers/features/coffres/presentation/actions_coffres.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 
 /// Liste des coffres récents de l'écran d'accueil.
 class SectionCoffresRecents extends ConsumerWidget {
@@ -22,11 +23,13 @@ class SectionCoffresRecents extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        TitreSection(l10n.accueilCoffresRecents),
+        TitreSection(
+          l10n.accueilCoffresRecents(PorteeModeInterface.code(context)),
+        ),
         const SizedBox(height: Espacements.s),
         if (recents.isEmpty)
           Text(
-            l10n.accueilAucunRecent,
+            l10n.accueilAucunRecent(PorteeModeInterface.code(context)),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

@@ -8,6 +8,7 @@ import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
+import 'package:projet_univers/core/widgets/etat_vide.dart';
 import 'package:projet_univers/features/calendriers/application/calendriers_providers.dart';
 import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
@@ -26,7 +27,10 @@ import 'package:projet_univers/features/espace/domain/explorateur.dart';
 import 'package:projet_univers/features/espace/domain/vue_ensemble.dart';
 import 'package:projet_univers/features/espace/presentation/coque_espace.dart';
 import 'package:projet_univers/features/espace/presentation/vue_fiches.dart';
+import 'package:projet_univers/features/historique/domain/commande.dart';
+import 'package:projet_univers/features/historique/presentation/actions_historique.dart';
 import 'package:projet_univers/features/import/application/adoption_notes.dart';
+import 'package:projet_univers/features/parametres/presentation/portee_mode_interface.dart';
 import 'package:projet_univers/features/recherche/application/recherche_providers.dart';
 
 /// Section « Fiches » : explorateur par type ou par dossier, tri, filtres,
@@ -34,6 +38,7 @@ import 'package:projet_univers/features/recherche/application/recherche_provider
 /// Clés des widgets, pour les tests.
 abstract final class ClesExplorateur {
   static const Key sansIdentifiant = Key('explorateur.sansIdentifiant');
+  static const Key vide = Key('explorateur.vide');
 }
 
 class ExplorateurVue extends ConsumerStatefulWidget {
@@ -78,6 +83,14 @@ class _ExplorateurVueState extends ConsumerState<ExplorateurVue> {
     if (!mounted) return;
     switch (r) {
       case Succes<Entite>(:final Entite valeur):
+        ActionsHistorique.enregistrer(
+          ref,
+          CommandeDeplacement(
+            avant: fiche.chemin,
+            apres: valeur.chemin!,
+            titre: valeur.titre,
+          ),
+        );
         ref
             .read(ongletsProvider.notifier)
             .remplacer(fiche.chemin, valeur.chemin!);
@@ -290,11 +303,15 @@ class _ExplorateurVueState extends ConsumerState<ExplorateurVue> {
               ),
             ),
           if (toutes.isEmpty && !synchro.isLoading)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.note_add_outlined),
-                title: Text(l10n.espaceAucuneFiche),
-                subtitle: Text(l10n.espaceAucuneFicheDetail),
+            EtatVide(
+              key: ClesExplorateur.vide,
+              icone: Icons.note_add_outlined,
+              titre: l10n.espaceAucuneFiche,
+              detail: l10n.espaceAucuneFicheDetail,
+              action: FilledButton.icon(
+                onPressed: () => ActionsFiches.creer(context, ref),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.ficheNouvelle),
               ),
             )
           else ...<Widget>[
@@ -673,6 +690,9 @@ class _VueDossiers extends StatelessWidget {
 
   Widget _dossier(BuildContext context, NoeudDossier d, int profondeur) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final String nomRacine = l10n.explorateurRacine(
+      PorteeModeInterface.code(context),
+    );
     final ThemeData theme = Theme.of(context);
     return DragTarget<ResumeFiche>(
       key: ValueKey<String>('dossier-${d.chemin}'),
@@ -705,8 +725,7 @@ class _VueDossiers extends StatelessWidget {
                     : Icons.folder_outlined,
               ),
               title: Text(
-                '${d.chemin.isEmpty ? l10n.explorateurRacine : d.nom} '
-                '(${d.total})',
+                '${d.chemin.isEmpty ? nomRacine : d.nom} (${d.total})',
               ),
               children: <Widget>[
                 for (final NoeudDossier s in d.sousDossiers)

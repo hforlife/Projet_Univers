@@ -6,6 +6,7 @@ import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/result/failure.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
+import 'package:projet_univers/core/widgets/etat_vide.dart';
 import 'package:projet_univers/features/coffres/presentation/message_echec.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
 import 'package:projet_univers/features/entites/application/manuscrit_service.dart';
@@ -114,8 +115,15 @@ class _ManuscritScreenState extends ConsumerState<ManuscritScreen> {
       body: switch ((chapitres, erreur)) {
         (_, final Failure e) => Center(child: Text(messageEchec(l10n, e))),
         (null, _) => const Center(child: CircularProgressIndicator()),
-        (final List<Chapitre> liste, _) when liste.isEmpty => Center(
-          child: Text(l10n.manuscritAucun),
+        (final List<Chapitre> liste, _) when liste.isEmpty => EtatVide(
+          icone: Icons.menu_book_outlined,
+          titre: l10n.manuscritAucun,
+          detail: l10n.manuscritAucunDetail,
+          action: FilledButton.icon(
+            onPressed: _creer,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.manuscritNouveau),
+          ),
         ),
         (final List<Chapitre> liste, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

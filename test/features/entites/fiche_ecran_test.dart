@@ -163,6 +163,8 @@ void main() {
     final TabBar barre = tester.widget<TabBar>(find.byType(TabBar));
     expect(barre.controller!.index, barre.tabs.length - 1);
     expect(find.byKey(ClesFicheEcran.champ('statut')), findsOneWidget);
+    // Mode Simple : pas de champ personnalisé.
+    expect(find.text('Ajouter un champ'), findsNothing);
     await demonter(tester);
   });
 
@@ -179,6 +181,12 @@ void main() {
     );
     // L'en-tête « Graphe local » garde son sélecteur de profondeur.
     expect(find.byKey(ClesFicheEcran.profondeurGraphe), findsOneWidget);
+    // Champs personnalisés : proposés dans l'onglet « Fiche ».
+    await tester.tap(find.byKey(ClesFicheEcran.completer));
+    for (int i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Ajouter un champ'), findsOneWidget);
     await demonter(tester);
   });
 
