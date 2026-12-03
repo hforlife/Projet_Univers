@@ -120,6 +120,7 @@ void main() {
         '/manuscrit',
         '/graphe',
         '/toile',
+        '/carte',
         '/sauvegardes',
         '/corbeille',
         '/parametres',

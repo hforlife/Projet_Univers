@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:projet_univers/core/routing/page_introuvable.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/features/accueil/presentation/accueil_screen.dart';
+import 'package:projet_univers/features/cartes/presentation/cartes_vue.dart';
 import 'package:projet_univers/features/coffres/presentation/assistant_creation_screen.dart';
 import 'package:projet_univers/features/corbeille/presentation/corbeille_screen.dart';
 import 'package:projet_univers/features/entites/presentation/fiche_screen.dart';
@@ -64,6 +65,13 @@ GoRouter routeur(Ref ref) {
         path: RouteApp.toile.chemin,
         name: RouteApp.toile.name,
         builder: (BuildContext context, GoRouterState state) => ToileScreen(
+          chemin: state.uri.queryParameters[RouteApp.parametreChemin] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: RouteApp.carte.chemin,
+        name: RouteApp.carte.name,
+        builder: (BuildContext context, GoRouterState state) => CarteScreen(
           chemin: state.uri.queryParameters[RouteApp.parametreChemin] ?? '',
         ),
       ),

@@ -244,12 +244,12 @@ curseur d'époque qui filtre par evenements_dates. Tout doit tenir les objectifs
 ### Lot 4 — Cartes simples (image + repères)
 **Durée** : 2,5 semaines
 **Tâches**
-- [ ] Importer une image (PNG, JPG, WebP) comme fond de carte, découpée en tuiles pour les grandes images.
-- [ ] Repères reliés aux fiches (icône selon le type de lieu), zones (polygones colorés), trajets (lignes avec flèche et durée).
-- [ ] Clic sur un repère : aperçu de la fiche ; double-clic : ouverture.
-- [ ] Cartes imbriquées : un repère peut ouvrir une sous-carte, avec un fil d'Ariane (Monde › Alabasta › Alubarna).
-- [ ] Cartes par époque : plusieurs versions d'une carte reliées à une date, synchronisées avec le curseur d'époque.
-- [ ] Dans la fiche Lieu : une mini-carte qui montre où il se trouve.
+- [x] Importer une image (PNG, JPG, WebP) comme fond de carte, découpée en tuiles pour les grandes images.
+- [x] Repères reliés aux fiches (icône selon le type de lieu), zones (polygones colorés), trajets (lignes avec flèche et durée).
+- [x] Clic sur un repère : aperçu de la fiche ; double-clic : ouverture.
+- [x] Cartes imbriquées : un repère peut ouvrir une sous-carte, avec un fil d'Ariane (Monde › Alabasta › Alubarna).
+- [x] Cartes par époque : plusieurs versions d'une carte reliées à une date, synchronisées avec le curseur d'époque.
+- [x] Dans la fiche Lieu : une mini-carte qui montre où il se trouve.
 
 **Critère de réception** : une carte 8K importée s'affiche et se déplace à 60 images/s, et tous les repères ouvrent la bonne fiche.
 
@@ -341,7 +341,7 @@ et des objectifs de la section 3.
 | 1 — Performances et fluidité | En pause (objectifs restants : fiche, graphe, toile, mémoire) | 2026-12-02 | |
 | 2 — Simple pour tout le monde | Fait, sauf les tests avec 5 personnes (protocole prêt : `docs/protocole_test_utilisabilite.md`). Ctrl+Z global : fiches créées, supprimées, déplacées, renommées ; le texte et les toiles gardent leur propre historique | 2026-12-02 | 2026-12-03 |
 | 3 — Liste des fiches et graphe global | Fait (objectifs de performance à remesurer sur machine calme, avec le lot 1) | 2026-12-03 | 2026-12-03 |
-| 4 — Cartes simples | À faire | | |
+| 4 — Cartes simples | Fait. Mesure 8K (8192×4608, 300 repères) : 3,9 ms par image en médiane, 6,6 ms à 90 % (objectif 16,7 ms) ; import 6 s, dans un isolat. Écarts : pas de tables `cartes` / `carte_reperes` dans l'index (les cartes, peu nombreuses, sont lues depuis `Cartes/*.carte`) ; les fonds datés suivent le curseur d'époque commun (graphe et cartes), et non `evenements_dates` | 2026-12-03 | 2026-12-03 |
 | 5 — Éditeur de cartes | À faire | | |
 | 6 — Manuscrit avancé | À faire | | |
 | 7 — Finition et livraison | À faire | | |

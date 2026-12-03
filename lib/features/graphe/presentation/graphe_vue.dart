@@ -11,6 +11,7 @@ import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/calendriers/application/calendriers_providers.dart';
+import 'package:projet_univers/features/calendriers/application/epoque_courante.dart';
 import 'package:projet_univers/features/calendriers/data/requetes_dates.dart';
 import 'package:projet_univers/features/calendriers/domain/calendrier.dart';
 import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
@@ -122,7 +123,15 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
   bool _cheminIntrouvable = false;
 
   /// Période retenue (jours absolus), `null` : tout.
-  RangeValues? _epoque;
+  /// Époque commune au graphe et aux cartes (fond daté affiché).
+  RangeValues? get _epoque {
+    final (int, int)? e = ref.read(epoqueCouranteProvider);
+    return e == null ? null : RangeValues(e.$1.toDouble(), e.$2.toDouble());
+  }
+
+  void _choisirEpoque(RangeValues? r) => ref
+      .read(epoqueCouranteProvider.notifier)
+      .choisir(r == null ? null : (r.start.round(), r.end.round()));
   List<(int, List<int>)> _groupes = const <(int, List<int>)>[];
 
   /// Largeur à partir de laquelle filtres et fiche sont en panneaux.
@@ -168,7 +177,10 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
       g = c == null ? GrapheDonnees.vide() : g.local(c, _profondeur);
     }
     if (!_orphelines) g = g.sansOrphelins();
-    final RangeValues? epoque = _epoque;
+    // Mode Simple : pas de filtre par époque (le curseur est masqué).
+    final RangeValues? epoque = PorteeModeInterface.avance(context)
+        ? _epoque
+        : null;
     if (epoque != null) {
       // Une fiche datée hors de la période disparaît ; une fiche sans
       // date reste.
@@ -345,6 +357,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
     final ThemeData theme = Theme.of(context);
     final RegistreTypes registre = ref.watch(registreTypesProvider);
     final ReglagesGraphe reglages = ref.watch(reglagesGrapheControleurProvider);
+    ref.watch(epoqueCouranteProvider);
     final GrapheDonnees? base = ref.watch(grapheCoffreProvider).value;
 
     if (base != null) {
@@ -1314,7 +1327,14 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
         .reduce(math.max)
         .toDouble();
     if (max <= min) return null;
-    final RangeValues v = _epoque ?? RangeValues(min, max);
+    final RangeValues? e = _epoque;
+    // L'époque peut venir d'une carte : bornée à celle des fiches.
+    final RangeValues v = e == null
+        ? RangeValues(min, max)
+        : RangeValues(
+            e.start.clamp(min, max),
+            math.max(e.start, e.end).clamp(min, max),
+          );
     final CatalogueCalendriers catalogue = ref.watch(
       catalogueCalendriersProvider,
     );
@@ -1344,7 +1364,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
                     values: v,
                     min: min,
                     max: max,
-                    onChanged: (RangeValues r) => setState(() => _epoque = r),
+                    onChanged: _choisirEpoque,
                   ),
                 ),
                 Text(
@@ -1356,7 +1376,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
                     tooltip: l10n.filtreRetirer,
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.close, size: 16),
-                    onPressed: () => setState(() => _epoque = null),
+                    onPressed: () => _choisirEpoque(null),
                   ),
               ],
             ),

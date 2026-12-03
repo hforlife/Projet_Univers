@@ -56,6 +56,7 @@ abstract final class PresentationSection {
     SectionEspace.tags => Icons.sell_outlined,
     SectionEspace.graphe => Icons.hub_outlined,
     SectionEspace.toiles => Icons.gesture,
+    SectionEspace.cartes => Icons.map_outlined,
     SectionEspace.chronologie => Icons.timeline,
     SectionEspace.manuscrit => Icons.menu_book_outlined,
   };
@@ -66,6 +67,7 @@ abstract final class PresentationSection {
     SectionEspace.tags => l10n.sectionTags,
     SectionEspace.graphe => l10n.sectionGraphe,
     SectionEspace.toiles => l10n.sectionToiles,
+    SectionEspace.cartes => l10n.sectionCartes,
     SectionEspace.chronologie => l10n.sectionChronologie,
     SectionEspace.manuscrit => l10n.sectionManuscrit,
   };
@@ -288,6 +290,7 @@ class RailEspace extends StatelessWidget {
     SectionEspace.fiches,
     SectionEspace.graphe,
     SectionEspace.toiles,
+    SectionEspace.cartes,
     SectionEspace.chronologie,
     SectionEspace.manuscrit,
   ];

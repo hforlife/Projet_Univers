@@ -81,14 +81,19 @@ class CorbeilleRepository {
           'supprimeLe': date.toUtc().toIso8601String(),
         }),
       );
-      final File source = File(_absolu(chemin));
       final String cible = p.join(d.path, p.posix.basename(chemin));
-      try {
-        await source.rename(cible);
-      } on FileSystemException {
-        // Autre volume : copie puis suppression.
-        await source.copy(cible);
-        await source.delete();
+      // Un dossier (carte `.carte/`) ou un fichier (fiche).
+      if (FileSystemEntity.isDirectorySync(_absolu(chemin))) {
+        await Directory(_absolu(chemin)).rename(cible);
+      } else {
+        final File source = File(_absolu(chemin));
+        try {
+          await source.rename(cible);
+        } on FileSystemException {
+          // Autre volume : copie puis suppression.
+          await source.copy(cible);
+          await source.delete();
+        }
       }
       return e;
     },
@@ -155,10 +160,14 @@ class CorbeilleRepository {
     return await Result.capturer<String>(
       () async {
         final String cible = _cheminLibre(e.chemin);
-        final File source = File(p.join(d.path, p.posix.basename(e.chemin)));
-        final File destination = File(_absolu(cible));
-        await destination.parent.create(recursive: true);
-        await source.rename(destination.path);
+        final String source = p.join(d.path, p.posix.basename(e.chemin));
+        final String destination = _absolu(cible);
+        await Directory(p.dirname(destination)).create(recursive: true);
+        if (FileSystemEntity.isDirectorySync(source)) {
+          await Directory(source).rename(destination);
+        } else {
+          await File(source).rename(destination);
+        }
         await d.delete(recursive: true);
         return cible;
       },

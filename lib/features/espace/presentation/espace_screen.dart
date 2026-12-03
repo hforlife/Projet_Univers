@@ -16,6 +16,7 @@ import 'package:projet_univers/core/widgets/etat_vide.dart';
 import 'package:projet_univers/features/aide/domain/sujet_aide.dart';
 import 'package:projet_univers/features/aide/presentation/aide.dart';
 import 'package:projet_univers/features/calendriers/presentation/chronologie_vue.dart';
+import 'package:projet_univers/features/cartes/presentation/cartes_vue.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/data/plateforme_coffres.dart';
@@ -106,6 +107,11 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
           libelle: l10n.sectionToiles,
           icone: Icons.gesture,
           lancer: () => _choisirSection(SectionEspace.toiles),
+        ),
+        ActionPalette(
+          libelle: l10n.sectionCartes,
+          icone: Icons.map_outlined,
+          lancer: () => _choisirSection(SectionEspace.cartes),
         ),
         ActionPalette(
           libelle: l10n.sectionChronologie,
@@ -220,6 +226,7 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     SectionEspace.tags => SujetAide.tags,
     SectionEspace.graphe => SujetAide.graphe,
     SectionEspace.toiles => SujetAide.toiles,
+    SectionEspace.cartes => SujetAide.cartes,
     SectionEspace.chronologie => SujetAide.chronologie,
     SectionEspace.manuscrit => SujetAide.manuscrit,
   };
@@ -250,6 +257,7 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
     SectionEspace.tags => const ArbreTagsVue(),
     SectionEspace.graphe => const GrapheVue(),
     SectionEspace.toiles => const ToilesVue(),
+    SectionEspace.cartes => const CartesVue(),
     SectionEspace.chronologie => const ChronologieVue(),
     SectionEspace.manuscrit => const ManuscritScreen(avecBarre: false),
   };

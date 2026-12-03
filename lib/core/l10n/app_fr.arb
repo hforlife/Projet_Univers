@@ -120,6 +120,18 @@
   "@aideToilesTexte": {
     "description": "Centre d'aide : aideToilesTexte."
   },
+  "aideCartesTitre": "Cartes",
+  "@aideCartesTitre": {
+    "description": "Titre du sujet d'aide sur les cartes."
+  },
+  "aideCartesTexte": "Importe une image (PNG, JPG ou WebP) : elle devient le fond d’une carte, découpée pour rester fluide même en très grand format. Pose des repères reliés à tes fiches de lieux, dessine des zones et des trajets (avec leur durée). Un clic sur un repère montre la fiche, un double-clic l’ouvre. Un repère peut ouvrir une sous-carte ; le fil d’Ariane permet de remonter. Ajoute des fonds datés pour montrer le monde à différentes époques : ils suivent le curseur d’époque du graphe.",
+  "@aideCartesTexte": {
+    "description": "Texte du sujet d'aide sur les cartes."
+  },
+  "aideCartesBulle": "Importe l’image de ton monde, puis pose des repères reliés à tes lieux.",
+  "@aideCartesBulle": {
+    "description": "Bulle de premier usage de la section Cartes."
+  },
   "aideChronologieTitre": "La chronologie",
   "@aideChronologieTitre": {
     "description": "Centre d'aide : aideChronologieTitre."
@@ -1825,6 +1837,202 @@
   "sectionToiles": "Toiles",
   "@sectionToiles": {
     "description": "Section de l’espace : tableaux blancs."
+  },
+  "sectionCartes": "Cartes",
+  "@sectionCartes": {
+    "description": "Section Cartes de l'espace."
+  },
+  "cartesVideTitre": "Aucune carte pour l’instant",
+  "@cartesVideTitre": {
+    "description": "Section Cartes vide."
+  },
+  "cartesVideDetail": "Importe une image (PNG, JPG ou WebP) : elle devient le fond d’une carte où placer tes lieux.",
+  "@cartesVideDetail": {
+    "description": "Détail de la section Cartes vide."
+  },
+  "carteImporter": "Importer une image",
+  "@carteImporter": {
+    "description": "Bouton d'import d'une carte."
+  },
+  "carteImportEnCours": "Découpage de l’image…",
+  "@carteImportEnCours": {
+    "description": "Attente pendant l'import d'une carte."
+  },
+  "carteNouvelleTitre": "Nouvelle carte",
+  "@carteNouvelleTitre": {
+    "description": "Titre du dialogue de nom de carte."
+  },
+  "carteNom": "Nom de la carte",
+  "@carteNom": {
+    "description": "Champ du nom de la carte."
+  },
+  "carteIntrouvable": "Cette carte est introuvable",
+  "@carteIntrouvable": {
+    "description": "Carte absente."
+  },
+  "carteToutes": "Toutes les cartes",
+  "@carteToutes": {
+    "description": "Retour à la liste des cartes."
+  },
+  "carteImporterSousCarte": "Importer une sous-carte…",
+  "@carteImporterSousCarte": {
+    "description": "Menu d'une carte."
+  },
+  "carteAjouterVersion": "Ajouter un fond daté…",
+  "@carteAjouterVersion": {
+    "description": "Menu d'une carte : autre fond pour une époque."
+  },
+  "carteVersionDate": "Date (ex. 1250)",
+  "@carteVersionDate": {
+    "description": "Champ de la date d'un fond."
+  },
+  "carteSupprimer": "Mettre la carte à la corbeille",
+  "@carteSupprimer": {
+    "description": "Menu d'une carte."
+  },
+  "carteFondPrincipal": "Fond principal",
+  "@carteFondPrincipal": {
+    "description": "Puce du fond d'origine."
+  },
+  "carteOutilNaviguer": "Se déplacer",
+  "@carteOutilNaviguer": {
+    "description": "Outil de la carte."
+  },
+  "carteOutilRepere": "Repère",
+  "@carteOutilRepere": {
+    "description": "Outil de la carte."
+  },
+  "carteOutilZone": "Zone",
+  "@carteOutilZone": {
+    "description": "Outil de la carte."
+  },
+  "carteOutilTrajet": "Trajet",
+  "@carteOutilTrajet": {
+    "description": "Outil de la carte."
+  },
+  "carteAideRepere": "Touche la carte pour poser un repère.",
+  "@carteAideRepere": {
+    "description": "Consigne de l'outil repère."
+  },
+  "carteAideZone": "Touche la carte pour poser les coins de la zone, puis « Terminer ».",
+  "@carteAideZone": {
+    "description": "Consigne de l'outil zone."
+  },
+  "carteAideTrajet": "Touche la carte pour tracer le trajet, puis « Terminer ».",
+  "@carteAideTrajet": {
+    "description": "Consigne de l'outil trajet."
+  },
+  "carteTerminer": "Terminer",
+  "@carteTerminer": {
+    "description": "Fin d'une zone ou d'un trajet."
+  },
+  "carteAbandonner": "Abandonner",
+  "@carteAbandonner": {
+    "description": "Abandon d'une zone ou d'un trajet."
+  },
+  "carteAnnuler": "Annuler la dernière modification",
+  "@carteAnnuler": {
+    "description": "Bouton d'annulation de la carte."
+  },
+  "carteRecentrer": "Voir toute la carte",
+  "@carteRecentrer": {
+    "description": "Bouton de recadrage."
+  },
+  "carteOuvrirFiche": "Ouvrir la fiche",
+  "@carteOuvrirFiche": {
+    "description": "Aperçu d'un repère."
+  },
+  "carteOuvrirSousCarte": "Ouvrir la sous-carte",
+  "@carteOuvrirSousCarte": {
+    "description": "Aperçu d'un repère."
+  },
+  "carteModifier": "Modifier",
+  "@carteModifier": {
+    "description": "Aperçu d'un élément de carte."
+  },
+  "carteSupprimerElement": "Supprimer",
+  "@carteSupprimerElement": {
+    "description": "Aperçu d'un élément de carte."
+  },
+  "carteFicheIntrouvable": "La fiche de ce repère n’existe plus.",
+  "@carteFicheIntrouvable": {
+    "description": "Repère dont la fiche a disparu."
+  },
+  "carteRepereTitre": "Repère",
+  "@carteRepereTitre": {
+    "description": "Titre du dialogue de repère."
+  },
+  "carteRepereFiche": "Fiche du lieu",
+  "@carteRepereFiche": {
+    "description": "Champ du dialogue de repère."
+  },
+  "carteRepereLibelle": "Nom affiché",
+  "@carteRepereLibelle": {
+    "description": "Champ du dialogue de repère."
+  },
+  "carteRepereIcone": "Icône",
+  "@carteRepereIcone": {
+    "description": "Champ du dialogue de repère."
+  },
+  "carteRepereSousCarte": "Sous-carte",
+  "@carteRepereSousCarte": {
+    "description": "Champ du dialogue de repère."
+  },
+  "carteAucune": "Aucune",
+  "@carteAucune": {
+    "description": "Pas de sous-carte."
+  },
+  "carteLibelle": "Nom",
+  "@carteLibelle": {
+    "description": "Nom d'une zone ou d'un trajet."
+  },
+  "carteDuree": "Durée (ex. 3 jours à cheval)",
+  "@carteDuree": {
+    "description": "Durée d'un trajet."
+  },
+  "carteCouleur": "Couleur",
+  "@carteCouleur": {
+    "description": "Couleur d'une zone ou d'un trajet."
+  },
+  "carteDialogueAnnuler": "Annuler",
+  "@carteDialogueAnnuler": {
+    "description": "Bouton des dialogues de carte."
+  },
+  "carteDialogueValider": "Valider",
+  "@carteDialogueValider": {
+    "description": "Bouton des dialogues de carte."
+  },
+  "carteSurLesCartes": "Sur les cartes",
+  "@carteSurLesCartes": {
+    "description": "Bloc mini-carte d'une fiche."
+  },
+  "carteIconeRoyaume": "Royaume",
+  "@carteIconeRoyaume": {
+    "description": "Icône de repère."
+  },
+  "carteIconeRegion": "Région",
+  "@carteIconeRegion": {
+    "description": "Icône de repère."
+  },
+  "carteIconeVille": "Ville",
+  "@carteIconeVille": {
+    "description": "Icône de repère."
+  },
+  "carteIconeVillage": "Village",
+  "@carteIconeVillage": {
+    "description": "Icône de repère."
+  },
+  "carteIconeBatiment": "Bâtiment",
+  "@carteIconeBatiment": {
+    "description": "Icône de repère."
+  },
+  "carteIconeNature": "Nature",
+  "@carteIconeNature": {
+    "description": "Icône de repère."
+  },
+  "carteIconeAutre": "Autre",
+  "@carteIconeAutre": {
+    "description": "Icône de repère."
   },
   "toilesNouvelle": "Nouvelle toile",
   "@toilesNouvelle": {

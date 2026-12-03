@@ -15,6 +15,8 @@ import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/calendriers/application/calendriers_providers.dart';
 import 'package:projet_univers/features/calendriers/domain/catalogue_calendriers.dart';
+import 'package:projet_univers/features/cartes/application/cartes_providers.dart';
+import 'package:projet_univers/features/cartes/presentation/mini_carte.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/application/surveillance_coffre.dart';
 import 'package:projet_univers/features/coffres/domain/config_coffre.dart';
@@ -1018,6 +1020,11 @@ class _ColonneDroite extends ConsumerWidget {
       children: <Widget>[
         if (id != null)
           _CarteGrapheLocal(id: id, surModification: surModification),
+        if (id != null && ref.watch(reperesDeFicheProvider(id)).isNotEmpty)
+          CarteSection(
+            titre: l10n.carteSurLesCartes,
+            child: MiniCarte(ficheId: id),
+          ),
         CarteSection(
           titre: l10n.relationsTitre,
           child: PanneauRelations(
@@ -1067,6 +1074,7 @@ class _Liens extends StatelessWidget {
           TitreSection(l10n.retroliensTitre),
           PanneauRetroliens(id: id),
           _PresenteDansToiles(id: id),
+          MiniCarte(ficheId: id, titre: TitreSection(l10n.carteSurLesCartes)),
         ],
       ],
     );

@@ -37,6 +37,20 @@ AAAA-MM-JJ.
   Avec un seul type affiché, ses champs deviennent des colonnes triables.
 - Santé de l'univers : « liens vers des fiches absentes » ouvre la liste
   des fiches concernées.
+- **Cartes** (nouvelle section du rail) : importer une image (PNG, JPG,
+  WebP), découpée en tuiles de 512 px sur plusieurs niveaux de zoom pour
+  rester fluide même en 8K. Déplacement et zoom à la souris, à la molette
+  ou au doigt. Repères reliés aux fiches (icône selon la catégorie du
+  lieu), zones colorées, trajets avec flèche et durée ; annuler la
+  dernière modification ; enregistrement automatique. Clic sur un repère :
+  aperçu de la fiche ; double-clic : la fiche s'ouvre.
+- Sous-cartes : un repère ouvre une autre carte, avec un fil d'Ariane
+  (Monde › Alabasta › Alubarna). Fonds datés : plusieurs images d'une même
+  carte selon l'époque, qui suivent le curseur d'époque du graphe.
+- Fiche d'un lieu : bloc « Sur les cartes » avec une mini-carte centrée sur
+  son repère.
+- Format : une carte est un dossier `Cartes/<Nom>.carte/` (`carte.json`,
+  `tuiles/`, `apercu.png`) ; une carte supprimée va à la corbeille.
 
 ### Améliorations
 

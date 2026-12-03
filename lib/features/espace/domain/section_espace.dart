@@ -6,6 +6,7 @@ enum SectionEspace {
   tags,
   graphe,
   toiles,
+  cartes,
   chronologie,
   manuscrit,
 }

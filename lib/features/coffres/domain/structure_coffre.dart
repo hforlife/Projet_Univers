@@ -29,6 +29,9 @@ abstract final class StructureCoffre {
   /// Toiles (tableaux blancs, fichiers `.canvas`) créées par l'appli.
   static const String dossierToiles = 'Toiles';
 
+  /// Cartes : un dossier `<Titre>.carte/` par carte (carte.json, tuiles).
+  static const String dossierCartes = 'Cartes';
+
   /// Dossiers visibles créés pour un nouveau coffre, dans l'ordre.
   static List<String> get dossiersStandard => <String>[
     for (final TypeEntite type in TypeEntite.values) type.dossier,

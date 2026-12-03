@@ -46,10 +46,9 @@ void main() {
 
   test('deux membres : une gélule ; un triangle : arrondi', () {
     const double m = HaloGraphe.marge;
-    final Rect g = halo(const <Offset>[
-      Offset.zero,
-      Offset(200, 0),
-    ]).contour().getBounds();
+    final Rect g = halo(const <Offset>[Offset.zero, Offset(200, 0)])
+        .contour()
+        .getBounds();
     expect(g.width, closeTo(200 + 2 * m, 0.5));
     expect(g.height, closeTo(2 * m, 0.5));
     final Path t = halo(const <Offset>[
