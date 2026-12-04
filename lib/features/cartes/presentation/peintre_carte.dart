@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/features/cartes/domain/camera_carte.dart';
 import 'package:projet_univers/features/cartes/domain/carte.dart';
 import 'package:projet_univers/features/cartes/editeur/domain/dessin_carte.dart';
@@ -390,6 +391,7 @@ class PeintreCarte extends CustomPainter {
       (texte, gras, couleurs.texte, couleurs.contourTexte),
       () {
         final TextStyle style = TextStyle(
+          fontFamily: Polices.texte,
           fontSize: 12,
           fontWeight: gras ? FontWeight.w700 : FontWeight.w600,
         );

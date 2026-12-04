@@ -51,6 +51,8 @@ jobs:
     needs: qualite
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     strategy:
       fail-fast: false
       matrix:
@@ -59,16 +61,22 @@ jobs:
           - cible: linux
             os: ubuntu-latest
             commande: tool/paquet_linux.sh && tool/appimage_linux.sh
-          # Un APK par architecture (téléphones : arm64).
+          # Un APK par architecture (téléphones : arm64) et un AAB (Play
+          # Store). Signés avec la clé de publication si les secrets
+          # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+          # ANDROID_KEY_ALIAS et ANDROID_KEY_PASSWORD existent.
           - cible: apk
             os: ubuntu-latest
             commande: |
               flutter build apk --release --split-per-abi
+              flutter build appbundle --release
               mkdir -p build/paquets
               for abi in arm64-v8a armeabi-v7a x86_64; do
                 cp "build/app/outputs/flutter-apk/app-$abi-release.apk" \
                   "build/paquets/Projet_Univers-$VERSION-android-$abi.apk"
               done
+              cp build/app/outputs/bundle/release/app-release.aab \
+                "build/paquets/Projet_Univers-$VERSION-android.aab"
           # Installateur Inno Setup (.exe).
           - cible: windows
             os: windows-latest
@@ -112,6 +120,17 @@ jobs:
           flutter pub get
           flutter gen-l10n
           dart run build_runner build --delete-conflicting-outputs --force-jit
+      - name: Clé de publication Android
+        if: matrix.cible == 'apk' && env.ANDROID_KEYSTORE_BASE64 != ''
+        shell: bash
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/publication.jks
+          {
+            echo "storeFile=publication.jks"
+            echo "storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+            echo "keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}"
+            echo "keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}"
+          } > android/key.properties
       - name: Version
         shell: bash
         run: |
@@ -220,6 +239,8 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Guide du débutant (PDF)
+        run: cp docs/Guide_Projet_Univers.pdf dist/
       - name: Sommes de contrôle
         run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Notes (section du CHANGELOG)

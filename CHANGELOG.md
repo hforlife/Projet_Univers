@@ -3,10 +3,24 @@
 Toutes les versions notables de Projet Univers. Dates au format
 AAAA-MM-JJ.
 
-## [Non publié]
+## [3.0.0] — 2026-12-04
+
+La version « facile et rapide » : Mode Simple, cartes du monde (import
+et éditeur), manuscrit complet, aide et guide illustré, et une appli
+nettement plus fluide sur un grand univers.
 
 ### Nouveautés
 
+- **Guide du débutant illustré** (accueil, centre d'aide, Paramètres ›
+  Aide) : dix minutes pour tout découvrir, avec des captures de
+  l'univers d'exemple ; bouton « Enregistrer le guide en PDF ». Le même
+  guide est publié en PDF avec chaque version
+  (`docs/Guide_Projet_Univers.pdf`).
+- **Univers d'exemple enrichi** : une carte du monde dessinée (*Les
+  Terres de Kalaba* : fleuve, montagnes, désert, forêt, repères reliés
+  aux fiches, route des caravanes), une sous-carte (*Pays de Djéliba*) et
+  un manuscrit de trois chapitres (terminé, relu, brouillon) avec
+  objectifs et résumés.
 - **Mode Simple / Mode Avancé** (Paramètres › Interface). Le Mode Simple,
   par défaut, n'affiche que l'essentiel : l'aperçu à côté du texte de la
   fiche est masqué (il reste à un clic), pas de champs personnalisés, de
@@ -45,8 +59,9 @@ AAAA-MM-JJ.
   dernière modification ; enregistrement automatique. Clic sur un repère :
   aperçu de la fiche ; double-clic : la fiche s'ouvre.
 - Sous-cartes : un repère ouvre une autre carte, avec un fil d'Ariane
-  (Monde › Alabasta › Alubarna). Fonds datés : plusieurs images d'une même
-  carte selon l'époque, qui suivent le curseur d'époque du graphe.
+  (Les Terres de Kalaba › Pays de Djéliba). Fonds datés : plusieurs
+  images d'une même carte selon l'époque, qui suivent le curseur
+  d'époque du graphe.
 - Fiche d'un lieu : bloc « Sur les cartes » avec une mini-carte centrée sur
   son repère.
 - Format : une carte est un dossier `Cartes/<Nom>.carte/` (`carte.json`,
@@ -142,8 +157,25 @@ AAAA-MM-JJ.
 - Graphe global à 5 000 nœuds : environ 3 fois plus fluide (étiquettes
   des halos qui n'étaient plus mises en cache, caméra qui ne reconstruit
   plus tout l'écran, couleurs et groupes calculés une fois).
+- Ouverture d'une fiche : 158 → 61 ms (90 % des ouvertures). Sur
+  ordinateur, les écrans s'affichent sans animation de transition :
+  l'animation imposait une image calculée hors champ à chaque ouverture.
+- Graphe global à 5 000 nœuds : 26 → 90 images/s. Les halos de faction
+  et l'ordre des étiquettes ne sont plus recalculés à chaque image, et le
+  survol d'un nœud ne redessine que le graphe.
 - Benchmark automatique : `tool/benchmark.sh` (mode profile), rapport
   JSON dans `build/perf/`, échec si une mesure régresse de plus de 10 %.
+  Nouvelle étape : une carte 8K ouverte (fluidité et mémoire).
+
+### Installateurs
+
+- Linux : `.deb` (Debian, Ubuntu, Mint) et AppImage ; Windows : `.exe`
+  (Inno Setup) ; macOS : `.dmg` ; Android : un APK par architecture et,
+  nouveau, un **AAB** pour le Play Store. Les paquets Android sont signés
+  avec la clé de publication si les secrets de la CI
+  (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) existent, sinon avec la
+  clé de débogage.
 
 ## [2.0.0] — 2026-12-01
 

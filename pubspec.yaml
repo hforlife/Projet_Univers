@@ -1,7 +1,7 @@
 name: projet_univers
 description: "Projet Univers — atelier local pour construire des univers de fiction."
 publish_to: 'none'
-version: 2.0.0+20
+version: 3.0.0+30
 
 environment:
   sdk: ^3.14.0
@@ -72,6 +72,9 @@ flutter:
     # tool/pack_tampons/generer_pack_test.dart.
     - assets/cartes/packs/depart/
     - assets/cartes/packs/depart/images/
+    # Guide du débutant (texte et captures), lu dans l'appli.
+    - GUIDE.md
+    - assets/guide/images/
   # Polices de l'interface (licence SIL OFL 1.1, livrées avec l'appli :
   # aucun téléchargement, l'appli reste 100 % locale).
   fonts:

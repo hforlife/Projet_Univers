@@ -11,6 +11,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,6 +66,7 @@ Future<void> chargerPolices() async {
       '$a/NotoSerif-$g.ttf',
   ]);
   await famille('NotoSerifDisplay', <String>['$a/NotoSerifDisplay-Bold.ttf']);
+  await famille('NotoSerifCarte', <String>['$a/NotoSerif-Italic.ttf']);
   // flutter_tester est dans …/bin/cache/artifacts/engine/<plateforme>/.
   String dossier = p.dirname(Platform.resolvedExecutable);
   String? icones;
@@ -416,6 +418,156 @@ void main() {
         await patienter(tester, 3);
         await tester.tap(find.byKey(ClesFicheEcran.cartePartage));
         await patienter(tester, 6);
+      },
+    );
+  });
+
+  for (final String carte in <String>[
+    'Les Terres de Kalaba',
+    'Pays de Djéliba',
+  ]) {
+    testWidgets('carte $carte', (WidgetTester tester) async {
+      await capturer(
+        tester,
+        nom: 'carte_${carte.split(' ').last.toLowerCase()}',
+        theme: ModeTheme.clair,
+        taille: const Size(1440, 900),
+        scenario: (ProviderContainer c) async {
+          await ouvrirDemo(tester, c, demo: kalaba);
+          await aller(
+            tester,
+            c,
+            Uri(
+              path: RouteApp.carte.chemin,
+              queryParameters: <String, String>{
+                RouteApp.parametreChemin: 'Cartes/$carte.carte',
+              },
+            ).toString(),
+          );
+          await patienter(tester, 30);
+        },
+      );
+    });
+  }
+
+  // --- Captures du guide du débutant (GUIDE.md) --------------------------
+  //
+  // Univers d'exemple original (Kalaba), thème par défaut. Converties en
+  // JPEG dans assets/guide/images/ par tool/guide_test.dart.
+
+  // Attend la fin des chargements (plus d'indicateur de progression), puis
+  // [puis] étapes de plus.
+  Future<void> charge(WidgetTester t, {int puis = 4, int max = 100}) async {
+    for (int i = 0; i < max; i++) {
+      await patienter(t, 1);
+      if (find.byType(CircularProgressIndicator).evaluate().isEmpty &&
+          find.byType(LinearProgressIndicator).evaluate().isEmpty) {
+        break;
+      }
+    }
+    await patienter(t, puis);
+  }
+
+  String route(RouteApp r, String chemin) => Uri(
+    path: r.chemin,
+    queryParameters: <String, String>{RouteApp.parametreChemin: chemin},
+  ).toString();
+
+  final Map<String, Future<void> Function(WidgetTester, ProviderContainer)>
+  guide = <String, Future<void> Function(WidgetTester, ProviderContainer)>{
+    'accueil': (WidgetTester t, ProviderContainer c) async {},
+    'fiches': (WidgetTester t, ProviderContainer c) async {
+      await ouvrirDemo(t, c, demo: kalaba);
+      await aller(t, c, RouteApp.espace.chemin);
+      await patienter(t);
+    },
+    'fiche': (WidgetTester t, ProviderContainer c) async {
+      await ouvrirDemo(t, c, demo: kalaba);
+      await aller(t, c, RouteApp.espace.chemin);
+      c.read(ongletsProvider.notifier).ouvrir('Personnages/Awa Kanté.md');
+      await charge(t);
+    },
+    'graphe': (WidgetTester t, ProviderContainer c) async {
+      await ouvrirDemo(t, c, demo: kalaba);
+      await aller(t, c, RouteApp.graphe.chemin);
+      for (int i = 0; i < 60; i++) {
+        await t.pump(const Duration(milliseconds: 50));
+      }
+    },
+    'toile': (WidgetTester t, ProviderContainer c) async {
+      await ouvrirDemo(t, c, demo: kalaba);
+      await aller(t, c, route(RouteApp.toile, 'Toiles/Généalogie.canvas'));
+      await patienter(t, 4);
+    },
+    'carte': (WidgetTester t, ProviderContainer c) async {
+      await ouvrirDemo(t, c, demo: kalaba);
+      await aller(
+        t,
+        c,
+        route(RouteApp.carte, 'Cartes/Les Terres de Kalaba.carte'),
+      );
+      await charge(t, puis: 20);
+    },
+    'editeur': (WidgetTester t, ProviderContainer c) async {
+      await ouvrirDemo(t, c, demo: kalaba);
+      await aller(
+        t,
+        c,
+        route(RouteApp.editeurCarte, 'Cartes/Pays de Djéliba.carte'),
+      );
+      await charge(t, puis: 20, max: 600);
+    },
+    'chronologie': (WidgetTester t, ProviderContainer c) async {
+      await ouvrirDemo(t, c, demo: kalaba);
+      await aller(t, c, RouteApp.espace.chemin);
+      await t.tap(find.byKey(ClesCoque.section(SectionEspace.chronologie)));
+      await patienter(t, 8);
+    },
+    'manuscrit': (WidgetTester t, ProviderContainer c) async {
+      await ouvrirDemo(t, c, demo: kalaba);
+      await aller(t, c, RouteApp.manuscrit.chemin);
+      await charge(t);
+      await t.tap(find.byKey(ClesManuscrit.vueTableau));
+      await patienter(t, 3);
+    },
+    'lecture': (WidgetTester t, ProviderContainer c) async {
+      await ouvrirDemo(t, c, demo: kalaba);
+      await aller(
+        t,
+        c,
+        route(RouteApp.lecture, 'Chapitres/01 - Le chant interdit.md'),
+      );
+      await charge(t);
+    },
+  };
+  for (final MapEntry<
+        String,
+        Future<void> Function(WidgetTester, ProviderContainer)
+      >
+      e
+      in guide.entries) {
+    testWidgets('guide ${e.key}', (WidgetTester tester) async {
+      await capturer(
+        tester,
+        nom: 'guide_${e.key}',
+        theme: ModeTheme.sombre,
+        taille: const Size(1440, 900),
+        scenario: (ProviderContainer c) => e.value(tester, c),
+      );
+    });
+  }
+
+  testWidgets('écran du guide', (WidgetTester tester) async {
+    await capturer(
+      tester,
+      nom: 'ecran_guide',
+      theme: ModeTheme.sombre,
+      taille: const Size(1440, 900),
+      scenario: (ProviderContainer c) async {
+        await aller(tester, c, RouteApp.guide.chemin);
+        await charge(tester);
+        await tester.drag(find.byType(Markdown), const Offset(0, -520));
+        await charge(tester);
       },
     );
   });

@@ -125,6 +125,7 @@ void main() {
         '/carte/editer',
         '/sauvegardes',
         '/corbeille',
+        '/guide',
         '/parametres',
       ]);
     });

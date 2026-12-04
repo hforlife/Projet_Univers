@@ -4127,5 +4127,30 @@
   "cartePartageEnregistrer": "Enregistrer l'image",
   "@cartePartageEnregistrer": {
     "description": "Bouton : enregistrer l'image PNG."
+  },
+  "guideTitre": "Guide du débutant",
+  "@guideTitre": {
+    "description": "Titre de l'écran du guide illustré."
+  },
+  "guideOuvrir": "Guide du débutant",
+  "@guideOuvrir": {
+    "description": "Bouton qui ouvre le guide illustré."
+  },
+  "guidePdf": "Enregistrer le guide en PDF",
+  "@guidePdf": {
+    "description": "Bouton du guide : export PDF."
+  },
+  "guidePdfTermine": "Guide enregistré : {chemin}",
+  "@guidePdfTermine": {
+    "description": "Message après l'export PDF du guide.",
+    "placeholders": {
+      "chemin": {
+        "type": "String"
+      }
+    }
+  },
+  "guidePied": "Version 3.0 · Tout reste sur ton appareil.",
+  "@guidePied": {
+    "description": "Sous-titre de la page de titre du guide en PDF."
   }
 }

@@ -1,7 +1,7 @@
 ; Installateur Windows de Projet Univers (Inno Setup 6), construit en CI :
 ;
 ;   flutter build windows --release
-;   iscc /DVersion=2.0.0 windows\installateur.iss
+;   iscc /DVersion=3.0.0 windows\installateur.iss
 ;
 ; Produit build\paquets\Projet_Univers-<version>-windows-setup.exe.
 ; Installation par utilisateur (pas de droits administrateur requis).

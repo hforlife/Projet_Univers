@@ -6,6 +6,7 @@ import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/features/aide/application/aide_providers.dart';
 import 'package:projet_univers/features/aide/presentation/aide.dart';
+import 'package:projet_univers/features/aide/presentation/guide_screen.dart';
 import 'package:projet_univers/features/parametres/presentation/widgets/section_parametre.dart';
 
 /// Paramètres : ouvrir l'aide, réafficher les bulles de premier usage.
@@ -27,6 +28,11 @@ class SectionAide extends ConsumerWidget {
             onPressed: () => unawaited(ouvrirAide(context)),
             icon: const Icon(Icons.help_outline),
             label: Text(l10n.aideOuvrir),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => ouvrirGuide(context),
+            icon: const Icon(Icons.menu_book_outlined),
+            label: Text(l10n.guideOuvrir),
           ),
           OutlinedButton.icon(
             key: revoir,

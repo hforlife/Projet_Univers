@@ -31,6 +31,8 @@ const List<(String, num, bool)> objectifs = <(String, num, bool)>[
   ('graphe.images_par_seconde_90pc', 60, false),
   ('toile.images_par_seconde_90pc', 60, false),
   ('saisie.pire_image_ms', 100, true),
+  ('carte_8k.images_par_seconde_90pc', 60, false),
+  // Univers de 10 000 fiches (l'objectif en vise 5 000), carte 8K ouverte.
   ('memoire_propre_mo', 300, true),
 ];
 

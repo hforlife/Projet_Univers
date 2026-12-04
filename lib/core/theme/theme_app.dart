@@ -13,20 +13,18 @@ import 'package:projet_univers/core/theme/style_univers.dart';
 ///
 /// Les thèmes sont construits une seule fois (champs `final` statiques).
 abstract final class ThemeApp {
-  /// Transitions entre écrans. Sur ordinateur, sans « instantané » : la
-  /// transition par zoom photographiait le nouvel écran à sa première
-  /// image, et le fil de l'interface attendait ce rendu (ouverture d'une
-  /// fiche plus lente, lot V3-1). Le GPU d'un ordinateur dessine les deux
-  /// écrans sans peine. Ailleurs : les transitions par défaut.
+  /// Transitions entre écrans. Sur ordinateur, changement d'écran
+  /// instantané, comme dans un éditeur de texte : sans animation, la route
+  /// poussée est complète dès sa première image, et le contrôleur des
+  /// « Hero » n'impose plus une image hors champ pour mesurer (ouverture
+  /// d'une fiche plus rapide, lot V3-7). Ailleurs : les transitions par
+  /// défaut.
   static final PageTransitionsTheme transitions = PageTransitionsTheme(
     builders: <TargetPlatform, PageTransitionsBuilder>{
       ...const PageTransitionsTheme().builders,
-      TargetPlatform.windows: const ZoomPageTransitionsBuilder(
-        allowSnapshotting: false,
-      ),
-      TargetPlatform.linux: const ZoomPageTransitionsBuilder(
-        allowSnapshotting: false,
-      ),
+      TargetPlatform.windows: const TransitionInstantanee(),
+      TargetPlatform.linux: const TransitionInstantanee(),
+      TargetPlatform.macOS: const TransitionInstantanee(),
     },
   );
 
@@ -348,4 +346,22 @@ abstract final class ThemeApp {
       ),
     );
   }
+}
+
+/// Transition sans animation (durée nulle) : l'écran suivant s'affiche
+/// directement.
+class TransitionInstantanee extends PageTransitionsBuilder {
+  const new();
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }

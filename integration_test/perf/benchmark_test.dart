@@ -19,16 +19,23 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 import 'package:projet_univers/app/projet_univers_app.dart';
 import 'package:projet_univers/core/preferences/shared_preferences_provider.dart';
 import 'package:projet_univers/core/result/result.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/core/routing/routeur_provider.dart';
+import 'package:projet_univers/features/cartes/application/cartes_providers.dart';
+import 'package:projet_univers/features/cartes/data/carte_repository.dart';
+import 'package:projet_univers/features/cartes/domain/carte.dart';
+import 'package:projet_univers/features/cartes/presentation/visionneuse_carte.dart';
 import 'package:projet_univers/features/coffres/application/coffre_ouvert.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/entites/application/entites_providers.dart';
@@ -285,11 +292,49 @@ void main() {
     c.read(routeurProvider).pop();
     await _attendre(tester, const Duration(seconds: 1));
 
-    // --- 9. Mémoire --------------------------------------------------------
+    // --- 9. Carte 8K (8192 × 4608) ouverte ---------------------------------
+    // Objectif mémoire de la section 3 : univers et carte 8K ouverte.
+    const String carte8k = 'Cartes/Monde 8K.carte';
+    if (!File(p.join(racine, carte8k, 'carte.json')).existsSync()) {
+      final String png = p.join(Directory.systemTemp.path, 'monde_8k.png');
+      await compute(_ecrireImage8k, png);
+      final Result<Carte> r = await CarteRepository(racine)
+          .importer(image: png, titre: 'Monde 8K');
+      expect(r.failureOuNull, isNull);
+      File(png).deleteSync();
+    }
+    // Comme l'appli après un import : la liste des cartes est relue.
+    c.invalidate(cartesProvider);
+    unawaited(
+      c
+          .read(routeurProvider)
+          .push(
+            Uri(
+              path: RouteApp.carte.chemin,
+              queryParameters: <String, String>{
+                RouteApp.parametreChemin: carte8k,
+              },
+            ).toString(),
+          ),
+    );
+    await _pomperJusqua(
+      tester,
+      () => find.byKey(ClesCarte.vue).evaluate().isNotEmpty,
+    );
+    await _attendre(tester, const Duration(seconds: 2));
+    noter(
+      'carte_8k',
+      (await mesurerImages(() => _manipuler(tester, find.byKey(ClesCarte.vue))))
+          .versJson(),
+    );
+    await _attendre(tester, const Duration(seconds: 2));
+
+    // --- 10. Mémoire (carte 8K ouverte) ------------------------------------
     noter('memoire_max_mo', _mo(ProcessInfo.maxRss));
     if (_memoirePropre() case final int propre) {
       noter('memoire_propre_mo', _mo(propre));
     }
+    c.read(routeurProvider).pop();
 
     binding.reportData = <String, Object>{'mesures': mesures};
     await coffres.fermer();
@@ -355,6 +400,27 @@ Future<void> _manipuler(WidgetTester tester, Finder zone) async {
     await tester.pump(const Duration(milliseconds: 16));
     k++;
   }
+}
+
+/// Image 8192 × 4608 : relief bruité et bandes (comme une vraie carte,
+/// des tuiles qui ne se compressent pas toutes en aplats).
+void _ecrireImage8k(String chemin) {
+  final img.Image image = img.Image(width: 8192, height: 4608);
+  final math.Random hasard = math.Random(8);
+  for (int y = 0; y < 4608; y += 8) {
+    for (int x = 0; x < 8192; x += 8) {
+      final int v = 90 + hasard.nextInt(60) + (x ~/ 512) * 4;
+      img.fillRect(
+        image,
+        x1: x,
+        y1: y,
+        x2: x + 7,
+        y2: y + 7,
+        color: img.ColorRgb8(v, 120 + (y ~/ 512) * 6, 200 - v ~/ 2),
+      );
+    }
+  }
+  File(chemin).writeAsBytesSync(img.encodePng(image, level: 1));
 }
 
 /// RssAnon + RssShmem en octets (Linux, Android), sinon `null`.

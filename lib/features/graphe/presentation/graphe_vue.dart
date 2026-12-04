@@ -111,7 +111,10 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
   Object? _cleAffiche;
   bool _plafonne = false;
   int? _selection;
-  int? _survol;
+
+  /// Nœud survolé : seul le canevas se redessine (le survol changeait de
+  /// nœud à chaque mouvement de souris et reconstruisait tout l'écran).
+  final ValueNotifier<int?> _survol = ValueNotifier<int?>(null);
 
   DispositionGraphe _disposition = DispositionGraphe.forces;
   bool _halos = true;
@@ -166,6 +169,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
     _cache.dispose();
     _positions.dispose();
     _cameraVue.dispose();
+    _survol.dispose();
     super.dispose();
   }
 
@@ -210,7 +214,7 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
         : _affiche.noeuds[_selection!].id;
     _affiche = g;
     _selection = idSelection == null ? null : g.indiceDe(idSelection);
-    _survol = null;
+    _survol.value = null;
     _chemin = null;
     _groupes = g.groupes(DispositionsGraphe.typesGroupes);
     if (_disposition == DispositionGraphe.forces) {
@@ -602,10 +606,10 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
             _positions.value,
             _camera,
           );
-          if (i != _survol) setState(() => _survol = i);
+          _survol.value = i;
         },
         onExit: (_) {
-          if (_survol != null) setState(() => _survol = null);
+          _survol.value = null;
         },
         child: GestureDetector(
           key: ClesGraphe.canevas,
@@ -638,33 +642,30 @@ class _GrapheVueState extends ConsumerState<GrapheVue> {
             final int? i = noeudSous(o, _affiche, _positions.value, _camera);
             if (i != null) _ouvrir(i);
           },
-          child: ValueListenableBuilder<CameraGraphe>(
-            valueListenable: _cameraVue,
-            builder: (BuildContext context, CameraGraphe camera, Widget? _) =>
-                CustomPaint(
-                  painter: PeintreGraphe(
-                    groupes: _halos ? _groupes : const <(int, List<int>)>[],
-                    couleursHalos: palette,
-                    tailleSelonLiens: _tailleLiens,
-                    stylesPointilles: stylesPointilles,
-                    chemin: _chemin,
-                    graphe: _affiche,
-                    positions: _positions,
-                    camera: camera,
-                    couleursTypes: couleursTypes,
-                    couleurDefaut: theme.colorScheme.outline,
-                    couleursAretes: couleursAretes,
-                    couleurLien: theme.colorScheme.outline.withValues(
-                      alpha: 0.5,
-                    ),
-                    couleurSelection: theme.colorScheme.onSurface,
-                    styleEtiquette: styleEtiquette,
-                    cache: _cache,
-                    selection: _selection,
-                    survol: _survol,
-                  ),
-                  child: const SizedBox.expand(),
-                ),
+          child: ListenableBuilder(
+            listenable: Listenable.merge(<Listenable>[_cameraVue, _survol]),
+            builder: (BuildContext context, Widget? _) => CustomPaint(
+              painter: PeintreGraphe(
+                groupes: _halos ? _groupes : const <(int, List<int>)>[],
+                couleursHalos: palette,
+                tailleSelonLiens: _tailleLiens,
+                stylesPointilles: stylesPointilles,
+                chemin: _chemin,
+                graphe: _affiche,
+                positions: _positions,
+                camera: _camera,
+                couleursTypes: couleursTypes,
+                couleurDefaut: theme.colorScheme.outline,
+                couleursAretes: couleursAretes,
+                couleurLien: theme.colorScheme.outline.withValues(alpha: 0.5),
+                couleurSelection: theme.colorScheme.onSurface,
+                styleEtiquette: styleEtiquette,
+                cache: _cache,
+                selection: _selection,
+                survol: _survol.value,
+              ),
+              child: const SizedBox.expand(),
+            ),
           ),
         ),
       ),

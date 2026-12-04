@@ -9,6 +9,7 @@ import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/core/theme/style_univers.dart';
 import 'package:projet_univers/core/widgets/decor_univers.dart';
 import 'package:projet_univers/features/accueil/presentation/widgets/apercu_types_fiches.dart';
+import 'package:projet_univers/features/aide/presentation/guide_screen.dart';
 import 'package:projet_univers/features/coffres/application/coffres_providers.dart';
 import 'package:projet_univers/features/coffres/presentation/actions_coffres.dart';
 import 'package:projet_univers/features/coffres/presentation/widgets/section_coffres_recents.dart';
@@ -99,6 +100,12 @@ class AccueilScreen extends ConsumerWidget {
               onPressed: () => ActionsCoffres.ouvrirExemple(context, ref),
               icon: const Icon(Icons.travel_explore_outlined),
               label: Text(l10n.accueilExemple),
+            ),
+            TextButton.icon(
+              key: const Key('accueil.guide'),
+              onPressed: () => ouvrirGuide(context),
+              icon: const Icon(Icons.menu_book_outlined),
+              label: Text(l10n.guideOuvrir),
             ),
             TextButton.icon(
               onPressed: () => ActionsCoffres.importerZip(context, ref),

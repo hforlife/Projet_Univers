@@ -15,3 +15,7 @@ tags:
   # ignorées automatiquement si l'outil est absent.
   libreoffice:
     timeout: 3x
+  # Outils de génération (tool/*_test.dart : cartes de l'exemple, guide),
+  # lancés à la main, jamais par `flutter test` seul (hors de test/).
+  outil:
+    timeout: 10x

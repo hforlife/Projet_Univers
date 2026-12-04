@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:projet_univers/core/routing/page_introuvable.dart';
 import 'package:projet_univers/core/routing/route_app.dart';
 import 'package:projet_univers/features/accueil/presentation/accueil_screen.dart';
+import 'package:projet_univers/features/aide/presentation/guide_screen.dart';
 import 'package:projet_univers/features/cartes/editeur/presentation/editeur_carte_screen.dart';
 import 'package:projet_univers/features/cartes/presentation/cartes_vue.dart';
 import 'package:projet_univers/features/coffres/presentation/assistant_creation_screen.dart';
@@ -106,6 +107,12 @@ GoRouter routeur(Ref ref) {
         name: RouteApp.corbeille.name,
         builder: (BuildContext context, GoRouterState state) =>
             const CorbeilleScreen(),
+      ),
+      GoRoute(
+        path: RouteApp.guide.chemin,
+        name: RouteApp.guide.name,
+        builder: (BuildContext context, GoRouterState state) =>
+            const GuideScreen(),
       ),
       GoRoute(
         path: RouteApp.parametres.chemin,

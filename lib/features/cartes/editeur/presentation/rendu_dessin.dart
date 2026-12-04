@@ -666,17 +666,23 @@ class RenduDessin extends ChangeNotifier {
       for (final String l in lettres) _glyphe(l, t, encre).width + espace,
     ];
     final double total = largeurs.fold(0, (double s, double l) => s + l);
-    double pos = math.max(0, (m.length - total) / 2);
+    // Centré ; un texte plus long que son chemin le prolonge aux deux
+    // bouts, dans le sens de la courbe (au lieu d'empiler les lettres).
+    double pos = (m.length - total) / 2;
     for (int i = 0; i < lettres.length; i++) {
-      final double milieu = (pos + largeurs[i] / 2).clamp(0, m.length);
-      final ui.Tangent? tg = m.getTangentForOffset(milieu);
+      final double milieu = pos + largeurs[i] / 2;
+      final ui.Tangent? tg = m.getTangentForOffset(milieu.clamp(0, m.length));
       pos += largeurs[i];
       if (tg == null || lettres[i].trim().isEmpty) continue;
+      final double depasse = milieu < 0
+          ? milieu
+          : math.max(0, milieu - m.length);
+      final Offset position = tg.position + tg.vector * depasse;
       final TextPainter plein = _glyphe(lettres[i], t, encre);
       final Offset o = Offset(-plein.width / 2, -plein.height * 0.72);
       canvas
         ..save()
-        ..translate(tg.position.dx, tg.position.dy)
+        ..translate(position.dx, position.dy)
         ..rotate(-tg.angle);
       if (t.ombre) {
         _glyphe(

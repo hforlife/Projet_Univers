@@ -12,6 +12,7 @@ enum RouteApp {
   editeurCarte(chemin: '/carte/editer'),
   sauvegardes(chemin: '/sauvegardes'),
   corbeille(chemin: '/corbeille'),
+  guide(chemin: '/guide'),
   parametres(chemin: '/parametres');
 
   new({required this.chemin});

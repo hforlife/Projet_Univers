@@ -221,6 +221,76 @@ class CacheEtiquettes {
     );
   }
 
+  // Halos : ils ne dépendent que des positions et des groupes, pas de la
+  // caméra. Les recalculer (enveloppes convexes, contours) à chaque image
+  // coûtait plus que tout le reste du dessin (lot V3-7).
+  (GrapheDonnees, Float32List, List<(int, List<int>)>, List<Color>)? _cleHalos;
+  List<(HaloGraphe, Path)> _halos = const <(HaloGraphe, Path)>[];
+  double _limiteHalos = 0;
+
+  /// Halos compacts (rayon au plus 30 % de l'étendue du graphe : un
+  /// groupe dispersé n'est pas lisible), avec leur contour.
+  (List<(HaloGraphe, Path)>, double) halos(
+    GrapheDonnees g,
+    Float32List p,
+    List<(int, List<int>)> groupes,
+    List<Color> couleurs,
+  ) {
+    final ancienne = _cleHalos;
+    if (ancienne != null &&
+        identical(ancienne.$1, g) &&
+        identical(ancienne.$2, p) &&
+        identical(ancienne.$3, groupes) &&
+        identical(ancienne.$4, couleurs)) {
+      return (_halos, _limiteHalos);
+    }
+    _cleHalos = (g, p, groupes, couleurs);
+    final List<HaloGraphe> tous = groupes.isEmpty || couleurs.isEmpty
+        ? const <HaloGraphe>[]
+        : HaloGraphe.calculer(g, p, groupes, couleurs);
+    double minX = double.infinity;
+    double maxX = -double.infinity;
+    double minY = double.infinity;
+    double maxY = -double.infinity;
+    if (tous.isNotEmpty) {
+      for (int i = 0; i < g.noeuds.length; i++) {
+        minX = math.min(minX, p[2 * i]);
+        maxX = math.max(maxX, p[2 * i]);
+        minY = math.min(minY, p[2 * i + 1]);
+        maxY = math.max(maxY, p[2 * i + 1]);
+      }
+    }
+    _limiteHalos = tous.isEmpty ? 0 : 0.3 * math.max(maxX - minX, maxY - minY);
+    _halos = <(HaloGraphe, Path)>[
+      for (final HaloGraphe h in tous)
+        if (h.rayon <= _limiteHalos) (h, h.contour()),
+    ];
+    return (_halos, _limiteHalos);
+  }
+
+  GrapheDonnees? _graphePourDegres;
+  List<int> _parDegre = const <int>[];
+
+  /// Indices des nœuds, les plus connectés d'abord (ordre des étiquettes).
+  List<int> parDegre(GrapheDonnees g) {
+    if (identical(_graphePourDegres, g)) return _parDegre;
+    _graphePourDegres = g;
+    return _parDegre = List<int>.generate(g.noeuds.length, (int i) => i)
+      ..sort((int a, int b) => g.degres[b].compareTo(g.degres[a]));
+  }
+
+  Uint8List _visibles = Uint8List(0);
+
+  /// Drapeaux « visible à l'écran » des [n] nœuds, remis à zéro.
+  Uint8List visibles(int n) {
+    if (_visibles.length < n) {
+      _visibles = Uint8List(n);
+    } else {
+      _visibles.fillRange(0, n, 0);
+    }
+    return _visibles;
+  }
+
   final Map<Object, TamponPoints> _tampons = <Object, TamponPoints>{};
 
   /// Couleurs des sommets des arêtes.
@@ -386,34 +456,14 @@ class PeintreGraphe extends CustomPainter {
     // l'écran, avec sa couleur. Tracer des milliers de traits un par un
     // coûtait ~50 ms par image à un GPU intégré ; un lot de triangles,
     // presque rien.
-    List<HaloGraphe> halos = groupes.isEmpty || couleursHalos.isEmpty
-        ? const <HaloGraphe>[]
-        : HaloGraphe.calculer(graphe, p, groupes, couleursHalos);
-    if (halos.isNotEmpty) {
-      // Un groupe dispersé sur tout le graphe (simulation) n'est pas un
-      // groupe lisible : seuls les halos compacts sont dessinés.
-      double minX = double.infinity;
-      double maxX = -double.infinity;
-      double minY = double.infinity;
-      double maxY = -double.infinity;
-      for (int i = 0; i < n; i++) {
-        minX = math.min(minX, p[2 * i]);
-        maxX = math.max(maxX, p[2 * i]);
-        minY = math.min(minY, p[2 * i + 1]);
-        maxY = math.max(maxY, p[2 * i + 1]);
+    // Halos en cache ; hors de l'écran : ni contour ni étiquette.
+    final List<HaloGraphe> halos = <HaloGraphe>[];
+    for (final (HaloGraphe h, Path contour)
+        in cache.halos(graphe, p, groupes, couleursHalos).$1) {
+      if (!vue.overlaps(Rect.fromCircle(center: h.centre, radius: h.rayon))) {
+        continue;
       }
-      final double limite = 0.3 * math.max(maxX - minX, maxY - minY);
-      // Hors de l'écran : ni cercle ni étiquette.
-      halos = <HaloGraphe>[
-        for (final HaloGraphe h in halos)
-          if (h.rayon <= limite &&
-              vue.overlaps(Rect.fromCircle(center: h.centre, radius: h.rayon)))
-            h,
-      ];
-    }
-    for (final HaloGraphe h in halos) {
-      // Enveloppe convexe lissée des membres.
-      final Path contour = h.contour();
+      halos.add(h);
       canvas
         ..drawPath(contour, Paint()..color = h.couleur.withValues(alpha: 0.07))
         ..drawPath(
@@ -520,7 +570,8 @@ class PeintreGraphe extends CustomPainter {
     // calculés une fois par graphe. Mesuré sur un GPU intégré (Intel UHD
     // 620) : c'est la méthode la moins chère ; une image de cercle teintée
     // par nœud (drawAtlas) coûtait près de trois fois plus.
-    final List<int> visibles = <int>[];
+    final Uint8List visible = cache.visibles(n);
+    int nbVisibles = 0;
     final int nbGroupes = pre.groupes.length;
     for (final TamponPoints t in pre.tampons) {
       t.longueur = 0;
@@ -529,11 +580,12 @@ class PeintreGraphe extends CustomPainter {
       final double x = p[2 * i];
       final double y = p[2 * i + 1];
       if (x < gauche || x > droite || y < haut || y > bas) continue;
-      visibles.add(i);
+      visible[i] = 1;
+      nbVisibles++;
       final bool estompe = focus != null && !focus.contains(i);
       pre.tampons[pre.groupeDe[i] + (estompe ? nbGroupes : 0)].ajouter2(x, y);
     }
-    stats?.noeuds = visibles.length;
+    stats?.noeuds = nbVisibles;
     final Paint point = Paint()..strokeCap = StrokeCap.round;
     // Les estompés d'abord : les nœuds en évidence passent dessus.
     for (int g = 2 * nbGroupes - 1; g >= 0; g--) {
@@ -561,14 +613,21 @@ class PeintreGraphe extends CustomPainter {
 
     // Étiquettes, en coordonnées écran : les nœuds en évidence toujours,
     // les autres à partir d'un certain zoom, les plus connectés d'abord.
-    final List<int> etiquettes = <int>[
-      if (focus != null) ...focus.where(visibles.contains),
-      if (e >= seuilEtiquettes)
-        ...(<int>[...visibles]..sort(
-              (int a, int b) => graphe.degres[b].compareTo(graphe.degres[a]),
-            ))
-            .where((int i) => focus == null || !focus.contains(i)),
-    ].take(maxEtiquettes).toList();
+    final List<int> etiquettes = <int>[];
+    if (focus != null) {
+      for (final int i in focus) {
+        if (etiquettes.length >= maxEtiquettes) break;
+        if (visible[i] == 1) etiquettes.add(i);
+      }
+    }
+    if (e >= seuilEtiquettes) {
+      for (final int i in cache.parDegre(graphe)) {
+        if (etiquettes.length >= maxEtiquettes) break;
+        if (visible[i] == 1 && (focus == null || !focus.contains(i))) {
+          etiquettes.add(i);
+        }
+      }
+    }
     // Une étiquette qui en chevaucherait une plus prioritaire n'est pas
     // dessinée : lisible même quand le graphe est dense.
     final List<Rect> posees = <Rect>[];

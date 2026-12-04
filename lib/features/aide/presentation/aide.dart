@@ -6,6 +6,7 @@ import 'package:projet_univers/core/l10n/generated/app_localizations.dart';
 import 'package:projet_univers/core/theme/jetons_design.dart';
 import 'package:projet_univers/features/aide/application/aide_providers.dart';
 import 'package:projet_univers/features/aide/domain/sujet_aide.dart';
+import 'package:projet_univers/features/aide/presentation/guide_screen.dart';
 
 /// Clés de test du centre d'aide et des bulles.
 abstract final class ClesAide {
@@ -14,6 +15,7 @@ abstract final class ClesAide {
   static Key sujet(SujetAide s) => Key('aide.sujet.${s.name}');
   static Key bulle(SujetAide s) => Key('aide.bulle.${s.name}');
   static const Key compris = Key('aide.compris');
+  static const Key guide = Key('aide.guide');
 }
 
 /// Ouvre le centre d'aide, déplié sur [sujet] s'il est donné.
@@ -68,6 +70,15 @@ class _CentreAideState extends State<CentreAide> {
               const SizedBox(width: Espacements.s),
               Expanded(
                 child: Text(l10n.aideTitre, style: theme.textTheme.titleLarge),
+              ),
+              TextButton.icon(
+                key: ClesAide.guide,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  ouvrirGuide(context);
+                },
+                icon: const Icon(Icons.menu_book_outlined),
+                label: Text(l10n.guideOuvrir),
               ),
               IconButton(
                 tooltip: l10n.aideFermer,

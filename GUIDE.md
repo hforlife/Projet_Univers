@@ -1,148 +1,228 @@
-# Guide de Projet Univers
+# Guide du débutant
 
 Projet Univers est un atelier pour construire un univers de fiction :
-personnages, lieux, factions, événements, leurs liens, leur histoire et
-le manuscrit qui les raconte. Tout reste sur ton appareil. Pas de
-compte, pas de serveur.
+ses personnages, ses lieux, ses peuples, son histoire, ses cartes, et
+le livre qui le raconte. Tout reste sur ton appareil : pas de compte,
+pas de serveur, pas d'abonnement.
+
+Ce guide se lit en dix minutes. Il suit l'univers d'exemple livré avec
+l'appli, *Les Terres de Kalaba*.
 
 ## 1. Premiers pas
 
-À l'accueil :
+![L'accueil](assets/guide/images/accueil.jpg)
+
+À l'accueil, trois chemins :
 
 - **Découvrir l'univers d'exemple** ouvre une copie des *Terres de
-  Kalaba* : une quarantaine de fiches liées, deux toiles, un calendrier
-  inventé. C'est le plus rapide pour voir ce que fait l'appli. Tu peux
-  modifier cette copie librement.
-- **Créer un coffre** : un nom, une description, un modèle de départ.
-- **Ouvrir un coffre** : un dossier existant, y compris un coffre
-  Obsidian (l'appli y ajoute seulement un dossier `.univers/`).
-- **Importer un coffre (.zip)** ou **Importer un coffre Obsidian** : une
-  copie est faite, l'original n'est jamais modifié.
+  Kalaba* : des fiches reliées, deux toiles, une carte du monde, un
+  calendrier inventé et un manuscrit de trois chapitres. C'est le plus
+  rapide pour voir ce que fait l'appli. Modifie cette copie comme tu
+  veux : l'original reste intact.
+- **Créer mon univers** : un nom, une courte description, un modèle de
+  départ (vide, ou un univers original avec des notes pour bien
+  démarrer).
+- **Ouvrir un univers** ou **Importer un univers (.zip)** : pour
+  reprendre un univers existant ou reçu de quelqu'un.
 
-Un **coffre** est un simple dossier de fichiers Markdown (`.md`). Tu
-peux l'ouvrir dans Obsidian, le synchroniser, le sauvegarder comme
-n'importe quel dossier.
+Un univers est un simple dossier de fichiers texte. Tu peux le copier,
+le sauvegarder ou l'envoyer comme n'importe quel dossier.
 
-## 2. L'espace de travail
+> **Astuce.** La touche **F1** ouvre l'aide à tout moment. Une petite
+> bulle explique aussi chaque outil la première fois que tu l'ouvres.
 
-La barre de gauche (en bas sur téléphone) mène aux grandes sections.
+## 2. Mode Simple et Mode Avancé
 
-### Fiches
+L'appli démarre en **Mode Simple** : seul l'essentiel est affiché.
+Le **Mode Avancé** (Réglages › Interface) ajoute les champs
+personnalisés, les types de relation sur mesure, les options fines du
+graphe et des cartes, et le vocabulaire d'Obsidian (« coffre »). Tes
+fiches restent les mêmes dans les deux modes : tu peux changer quand tu
+veux.
 
-- Trois vues : **Cartes**, **Tableau** (colonnes triables), **Par type**.
+## 3. Les fiches
+
+![La liste des fiches](assets/guide/images/fiches.jpg)
+
+Chaque personnage, lieu, peuple, objet ou événement est une **fiche**.
+
+- La barre de gauche (en bas sur téléphone) mène aux grandes sections :
+  Fiches, Recherche, Graphe, Toiles, Cartes, Chronologie, Manuscrit.
 - La **barre de couleurs** montre la répartition par type ; un clic
   filtre sur un type, un second clic retire le filtre.
-- **Santé de l'univers** (à droite sur grand écran) : fiches orphelines
-  (sans lien), sans objectif, à compléter. Un clic les affiche.
-- Bouton **+** : nouvelle fiche, d'un type au choix.
+- **Nouvelle fiche** (ou **Ctrl+N**) : choisis un type, donne un titre,
+  écris.
 
-### Une fiche
+### Écrire une fiche
 
-- En-tête : type, titre, alias, statut.
-- Les **champs** remplis s'affichent en cartes ; **+ Compléter** montre
-  ceux qui restent.
-- Onglet **Histoire** : texte libre en Markdown. Le bouton « Aperçu »
-  bascule entre écriture et lecture.
-- **Liens** : tape `[[` pour lier une autre fiche (ou une toile).
-  Les liens entrants (« rétroliens ») et les relations apparaissent à
-  droite, avec un petit graphe local.
-- **Questions guides** : une question à la fois pour t'aider à creuser
-  le personnage ou le lieu. Elles se masquent depuis la fiche.
-- Menu de la fiche : renommer, déplacer, exporter en PDF, supprimer.
+![Une fiche](assets/guide/images/fiche.jpg)
 
-### Graphe
+- Écris librement : le texte s'enregistre tout seul, deux secondes
+  après ta dernière frappe.
+- L'onglet **Fiche** rassemble les informations utiles (statut, âge,
+  lieu, dates…) ; **Compléter** montre celles qui restent.
+- Pour relier une autre fiche, écris son nom entre doubles crochets :
+  `[[Cité de Djéliba]]`. Une liste s'ouvre dès `[[`. Si la fiche
+  n'existe pas encore, le lien attend et se répare dès que tu la crées.
+- À droite : les **rétroliens** (qui cite cette fiche), les relations
+  (« allié de », « membre de »…) et un petit graphe des voisins.
+- Les **questions guides** proposent une question à la fois pour
+  creuser un personnage ou un lieu.
+- Le menu de la fiche (les trois points) : renommer, exporter en PDF,
+  lire, créer une carte à partager, supprimer (la corbeille garde la
+  fiche 30 jours).
 
-Toutes les fiches et leurs liens.
+## 4. Le graphe
 
-- **Filtres** (à gauche) : types montrés, relations (« allié de »,
-  « ennemi de » en pointillés…), options d'affichage.
-- **Dispositions** : forces, radial, hiérarchie, par faction (halos).
-- Clic sur une fiche : son panneau à droite, avec **Chemin le plus court
-  vers…** une autre fiche.
-- **Curseur d'époque** : ne garder que ce qui existe à une date donnée.
+![Le graphe](assets/guide/images/graphe.jpg)
 
-### Toiles
+Chaque point est une fiche, chaque trait un lien.
 
-Un tableau blanc infini, au format JSON Canvas (lisible par Obsidian).
+- Fais glisser pour te déplacer, molette ou pincement pour zoomer.
+- Double-clic sur un point : la fiche s'ouvre.
+- **Local** ne montre que les voisins d'une fiche ; **Global** montre
+  tout l'univers.
+- Décoche un type ou une relation pour l'enlever du dessin.
+- En Mode Avancé : dispositions (radiale, hiérarchie, par faction),
+  halos de faction, curseur d'époque.
 
-- Double-clic sur le fond : carte de texte. Boutons « Ajouter une
-  fiche » (panneau des fiches) et « Ajouter une image ».
-- Relier deux cartes : tirer une flèche depuis les poignées rondes
+## 5. Les toiles
+
+![Une toile](assets/guide/images/toile.jpg)
+
+Une toile est un tableau blanc infini pour réfléchir : arbre
+généalogique, alliances, intrigue.
+
+- Double-clic sur le fond : une note. **Ajouter une fiche** pose une
+  carte de fiche.
+- Pour relier deux cartes, tire une flèche depuis les poignées rondes
   d'une carte sélectionnée.
 - Clic droit (appui long sur téléphone) : copier, dupliquer, grouper,
-  couleur, supprimer.
-- **Dispositions automatiques** : arbre, radial, généalogie, alliances.
-- **Exporter** : PNG, SVG ou PDF, la vue visible ou toute la toile.
+  couleur, supprimer. **Ctrl+Z** annule.
+- Des modèles sont prêts : généalogie, alliances, intrigue en trois
+  actes, voyage du héros.
+- **Exporter** : image PNG ou SVG, ou PDF.
 
-### Chronologie
+## 6. Les cartes
 
-- La frise montre les fiches datées (événements, naissances, morts…) sur
-  le calendrier de ton choix.
-- Molette ou pincer : zoomer du jour au millénaire. Glisser le fond :
-  se déplacer.
+![La carte du monde](assets/guide/images/carte.jpg)
+
+Deux façons de créer une carte :
+
+- **Importer une image** (PNG, JPG ou WebP) : ton dessin, ou une carte
+  faite ailleurs, devient le fond.
+- **Dessiner une carte** : l'éditeur intégré (ci-dessous).
+
+Sur une carte, pose des **repères** reliés à tes fiches de lieux,
+dessine des **zones** (un royaume, un désert) et des **trajets** avec
+leur durée (« 12 jours de caravane »). Un clic sur un repère montre la
+fiche, un double-clic l'ouvre. Un repère peut ouvrir une **sous-carte**
+(une région, une ville) ; le fil d'Ariane en haut permet de remonter.
+
+### Dessiner sa carte
+
+![L'éditeur de cartes](assets/guide/images/editeur.jpg)
+
+- Le **pinceau** peint un terrain : eau, sable, herbe, forêt,
+  montagne… La gomme rend l'eau.
+- Les **tampons** posent montagnes, villes, arbres, baobabs, cases d'un
+  clic, ou en semis avec la dispersion.
+- Le **texte** écrit un nom de lieu ; « Courber » le pose sur un arc.
+- En Mode Avancé : génération d'une île ou d'un continent de départ,
+  calques, contour des côtes, ombres, vieillissement, rose des vents,
+  échelle.
+- **Exporter** enregistre une image PNG, jusqu'à 8K.
+
+## 7. La chronologie
+
+![La chronologie](assets/guide/images/chronologie.jpg)
+
+La chronologie range les fiches datées : événements, naissances, morts.
+
+- Molette ou pincement : du jour au millénaire. Glisse le fond pour te
+  déplacer.
+- Glisse un événement pour changer sa date ; double-clic pour en créer
+  un à cette date.
 - **Couloirs** : par type, par faction ou par personnage.
-- Glisser un événement change sa date, directement dans son fichier.
-- Double-clic : créer un événement à cette date.
-- Bascule **Frise / Liste**, et **Exporter** comme les toiles.
+- Réglages › Calendriers : crée le calendrier de ton monde (mois, jours,
+  ères, années bissextiles). Les dates de calendriers différents
+  s'affichent ensemble, dans le bon ordre.
 
-### Calendriers
+## 8. Le manuscrit
 
-Paramètres > Calendriers : crée le calendrier de ton monde (mois et
-leur durée, jours de la semaine, ères, années bissextiles). Une ère peut
-compter à rebours, comme « avant J.-C. ». Le champ date d'une fiche
-choisit son calendrier, son ère et sa précision (jour, mois, année,
-siècle, approximative).
+![Le manuscrit sur le tableau de liège](assets/guide/images/manuscrit.jpg)
 
-### Manuscrit
+Écris ton histoire chapitre par chapitre. Chaque chapitre est une fiche
+du dossier *Chapitres* ; un nom écrit entre `[[ ]]` devient un lien vers
+la fiche.
 
-Tes chapitres, dans l'ordre, avec le compte des mots. Ils peuvent citer
-tes fiches par des liens `[[…]]`.
+- **Liste** ou **Tableau de liège** : fais glisser les chapitres pour
+  changer leur ordre.
+- Un **statut** par chapitre (idée, brouillon, relu, terminé) et, si tu
+  veux, un objectif de mots. Le bandeau du haut montre tes mots du jour
+  et ceux de la semaine.
+- **Versions…** : une version est gardée toute seule pendant que tu
+  écris. Compare deux versions mot à mot, reviens en arrière sans
+  risque.
+- **Exporter…** : EPUB, PDF ou DOCX, avec page de titre.
 
-## 3. Rechercher et naviguer
+### Lire
 
-- **Ctrl+K** (Cmd+K sur Mac) : la palette. Tape un nom pour ouvrir une
-  fiche ou une toile, « créer X » pour en créer une, ou une action.
-- **Recherche** : plein texte dans tout le coffre.
-- **Tags** : `#tag` dans le texte ou dans le champ tags ; l'écran Tags
-  les range en arbre (`#royaume/nord`).
+![Le mode lecture](assets/guide/images/lecture.jpg)
 
-## 4. Sauvegarder et partager
+**Lire** met le texte en page comme un livre, chapitre après chapitre.
+Le mode **Wiki** fait de même pour une fiche, avec ses liens. Le menu
+d'une fiche (les trois points) crée aussi une **carte à partager** : une
+image soignée de la fiche, pour les réseaux.
 
-- **Sauvegardes** (icône horloge) : automatiques toutes les 10 minutes
-  si le coffre a changé, les 10 dernières sont gardées. Restaurer est
-  sans risque : l'état actuel est d'abord sauvegardé.
-- **Exporter le coffre** en ZIP : pour l'envoyer ou le passer sur un
-  autre appareil (sur Android, c'est le moyen d'échanger un coffre).
-- **PDF d'une fiche**, **PNG/SVG/PDF** d'une toile ou de la frise.
+## 9. Rechercher
 
-## 5. Paramètres
+- **Ctrl+K** (Cmd+K sur Mac) : la recherche rapide. Tape le début d'un
+  nom pour ouvrir une fiche, ou une action (« créer… »).
+- **Recherche** : plein texte dans tout l'univers, même sans accents
+  (« evenement » trouve « Événement »). Des guillemets cherchent une
+  expression exacte.
+- **Tags** : `magie/feu` range « feu » sous « magie ».
 
-- Langue, thème clair ou sombre, **taille du texte** (90 à 130 %).
-- Calendriers du coffre.
-- Coffre : informations et fermeture.
+## 10. Sauvegarder et partager
 
-## 6. Raccourcis clavier
+- **Sauvegardes automatiques** toutes les 10 minutes si l'univers a
+  changé ; les 10 dernières sont gardées. Restaurer est sans risque :
+  l'état actuel est d'abord sauvegardé.
+- **Exporter en ZIP** : pour envoyer ton univers ou le passer sur un
+  autre appareil (sur Android, c'est le moyen d'échanger un univers).
+- **PDF** d'une fiche ; **PNG, SVG ou PDF** d'une toile ou de la
+  frise ; **PNG** d'une carte dessinée ; **EPUB, PDF ou DOCX** du
+  manuscrit.
+
+## 11. Raccourcis clavier
 
 | Raccourci | Action |
 |---|---|
-| Ctrl+K | Palette de commandes |
+| F1 | Aide |
+| Ctrl+K | Recherche rapide |
+| Ctrl+N | Nouvelle fiche |
+| Ctrl+Z / Ctrl+Maj+Z | Annuler / rétablir |
 | Ctrl+W | Fermer l'onglet de fiche |
 | Échap | Quitter le mode concentration |
-| `[[` | Lier une fiche ou une toile |
-| Tab / Maj+Tab | Passer d'un élément à l'autre |
-| Toiles : Suppr, Ctrl+Z / Ctrl+Y, Ctrl+C / V / D / A | Supprimer, annuler / rétablir, copier / coller / dupliquer / tout sélectionner |
-| Toiles : Ctrl+0, Ctrl+= , Ctrl+- | Tout voir, zoomer, dézoomer |
+| `[[` | Relier une fiche |
+| Toiles : Suppr, Ctrl+C / V / D | Supprimer, copier / coller / dupliquer |
+| Toiles et cartes : Ctrl+0 | Tout voir |
 
-## 7. Questions fréquentes
+## 12. Questions fréquentes
 
-**Où sont mes fichiers ?** Dans le dossier du coffre (par défaut
+**Où sont mes fichiers ?** Dans le dossier de l'univers (par défaut
 `Documents/Projet Univers/` sur ordinateur). Sur Android, dans le
 dossier de l'appli : passe par l'export ZIP.
 
-**Puis-je modifier mes fiches dans Obsidian en même temps ?** Oui.
-Les modifications faites ailleurs sont détectées et la fiche ouverte se
+**Puis-je ouvrir mon univers dans Obsidian ?** Oui. Les fiches sont des
+fichiers Markdown, les toiles sont au format d'Obsidian. Les
+modifications faites ailleurs sont détectées et la fiche ouverte se
 recharge.
 
-**L'index est-il important ?** Non : `.univers/index.sqlite` se
-reconstruit à partir des fichiers (palette : « Reconstruire l'index »).
-Seuls les `.md` et les `.canvas` comptent.
+**J'ai supprimé une fiche par erreur.** Ctrl+Z tout de suite, ou la
+corbeille (menu des trois points, en haut de l'espace) pendant 30
+jours.
+
+**L'appli envoie-t-elle mes textes quelque part ?** Non. Rien ne quitte
+ton appareil, sauf ce que tu exportes toi-même.

@@ -308,7 +308,58 @@ Ce coffre de démonstration montre tout ce que fait Projet Univers :
 - le graphe, la liste des fiches et la santé de l'univers.
 
 # chapitre Le chant interdit
+statut: termine
+objectif: 400
+resume: Awa entend pour la première fois le chant que les griots n'ont plus le droit de chanter.
+
 Les tambours de [[Cité de Djéliba|Djéliba]] se taisaient depuis trois lunes quand [[Awa Kanté]] entendit pour la première fois le chant interdit.
 
+Il montait du fleuve, à l'heure où les pirogues rentrent et où les femmes rincent les calebasses. Une voix de vieille femme, très basse, qui ne prononçait aucun mot connu et que tout le monde, pourtant, semblait comprendre. Les enfants s'arrêtèrent de jouer. Les chiens se couchèrent. Sur la place des griots, l'ombre du grand baobab se mit à bouger alors qu'il n'y avait pas un souffle de vent.
+
+Awa posa sa jarre. Elle connaissait cette voix : c'était celle de sa grand-mère, morte l'hiver de l'[[Éclipse rouge]].
+
+« Ne réponds pas », dit quelqu'un derrière elle. [[Kadi la Prophétesse]] se tenait dans l'encadrement d'une porte, les yeux fermés, les mains serrées sur son bâton. « Celui qui répond au chant interdit appartient au chant. »
+
+Mais Awa avait déjà ouvert la bouche. Et la note qui en sortit n'était pas la sienne.
+
+> Une ombre qu'on tisse ne ment jamais : elle garde la forme de ce qui l'a projetée.
+
+Cette nuit-là, pour la première fois depuis trois lunes, un tambour répondit.
+
 # chapitre La cité muette
+statut: relu
+objectif: 400
+resume: Awa quitte Djéliba avec Sékou pour comprendre ce qui a volé la voix de la cité.
+
 [[Sékou le Forgeron|Sékou]] l'attendait au pied de la [[Montagne des Forges]], la [[Lame de Sékou|lame]] encore tiède.
+
+« Tu as chanté », dit-il sans se retourner. Ce n'était pas une question.
+
+Ils marchèrent jusqu'au soir le long du [[Fleuve Kalaba]]. Derrière eux, la cité restait silencieuse : plus un marchand ne criait ses prix, plus une mère n'appelait ses enfants. Les gens se parlaient avec les mains, comme si la moindre parole risquait de réveiller quelque chose. Depuis le [[Retour du Masque]], chaque mot prononcé trop fort disparaissait — on voyait les lèvres bouger, et rien n'arrivait jusqu'à l'oreille.
+
+Sékou fit halte près d'un puits à sec. Il sortit de sa besace un morceau de fer noir, à peine plus grand qu'un doigt.
+
+— Mon maître l'a trouvé dans la gorge du dernier griot qui a tenté de chanter. Il dit que c'est un morceau du [[Le Masque Sans Nom|Masque]].
+
+Awa le prit. Le métal était froid comme une pierre de rivière, et, tout au fond, très loin, elle crut entendre quelqu'un pleurer.
+
+— Alors il faut aller à [[Niani-la-Neuve]], dit-elle. La reine doit savoir.
+
+— La reine sait, répondit Sékou. C'est bien ce qui m'inquiète.
+
+# chapitre La traversée
+statut: brouillon
+objectif: 400
+resume: La caravane traverse le Désert du Silence ; Awa apprend à tisser sa première ombre.
+
+La caravane quitta la rive au lever du jour. Douze chameaux, trois familles de sel, un vieux guide qui ne parlait qu'aux étoiles, et eux deux.
+
+Le [[Désert du Silence]] portait bien son nom. Le sable avalait les pas, le vent avalait les voix. Au troisième jour, Awa s'aperçut qu'elle n'entendait même plus battre son propre cœur.
+
+Le soir, près des braises, elle essaya ce que sa grand-mère lui avait appris sans le dire : regarder son ombre, longtemps, jusqu'à ce qu'elle cesse d'être une tache et devienne une étoffe. Puis tirer un fil.
+
+L'ombre se souleva. Pas beaucoup — la hauteur d'une main. Elle prit la forme d'un petit oiseau, maladroit, qui fit trois pas sur le sable avant de se défaire.
+
+Sékou avait tout vu. Il ne dit rien, mais il posa sa lame entre eux deux, à plat, comme on pose un serment.
+
+*(À continuer : l'arrivée à [[Niani-la-Neuve]] et l'audience chez [[Reine Nyéléni]].)*
