@@ -67,7 +67,7 @@ void main() {
     void etape(String e) => print('ÉTAPE $e');
     etape('accueil');
     // Accueil.
-    expect(find.text('Créer un coffre'), findsOneWidget);
+    expect(find.text('Créer mon univers'), findsOneWidget);
 
     etape('création du coffre');
     // Création d'un coffre (comme l'assistant), puis l'espace.
