@@ -85,17 +85,7 @@ jobs:
               choco install innosetup -y --no-progress
               MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
                 /DVersion=$VERSION windows/installateur.iss
-          # Image disque (.dmg), appli non signée.
-          - cible: macos
-            os: macos-latest
-            commande: |
-              flutter build macos --release
-              mkdir -p build/dmg build/paquets
-              cp -R build/macos/Build/Products/Release/projet_univers.app \
-                "build/dmg/Projet Univers.app"
-              ln -s /Applications build/dmg/Applications
-              hdiutil create -volname "Projet Univers" -srcfolder build/dmg \
-                -ov -format UDZO "build/paquets/Projet_Univers-$VERSION-macos.dmg"
+          # macOS (.dmg) : pas livré pour l'instant (versions 3.x).
     steps:
       - uses: actions/checkout@v4
       - name: Dépendances système Linux
@@ -162,8 +152,6 @@ jobs:
             os: ubuntu-latest
           - cible: windows
             os: windows-latest
-          - cible: macos
-            os: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Dépendances système Linux

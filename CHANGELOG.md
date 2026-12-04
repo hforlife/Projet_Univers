@@ -170,8 +170,8 @@ nettement plus fluide sur un grand univers.
 ### Installateurs
 
 - Linux : `.deb` (Debian, Ubuntu, Mint) et AppImage ; Windows : `.exe`
-  (Inno Setup) ; macOS : `.dmg` ; Android : un APK par architecture et,
-  nouveau, un **AAB** pour le Play Store. Les paquets Android sont signés
+  (Inno Setup) ; Android : un APK par architecture et, nouveau, un
+  **AAB** pour le Play Store. Pas de version macOS pour cette version. Les paquets Android sont signés
   avec la clé de publication si les secrets de la CI
   (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
   `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) existent, sinon avec la
